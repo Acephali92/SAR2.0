@@ -143,6 +143,10 @@ Dazu kommen die Alerts #5–#7 in `scripts/check-links.mjs`. Sie sind im Code mi
 
 Das Titelbild aus dem CMS liegt als `data.image` vor (`src/lib/payload-loader.ts`) und wird bisher nur als `ogImage` genutzt (`src/layouts/ArticleLayout.astro`). Sobald die Redaktion die Platzierung entschieden hat ([`REDAKTION-TODO.md`](./REDAKTION-TODO.md)), muss es im Layout gerendert werden.
 
+### Fixture-Termine beim CMS-Start übernehmen
+
+Solange das CMS nicht online ist, baut die Seite aus `src/content/_fixtures/`. Dort ist nach der Migration der Termin `friedenswelle-2026` dazugekommen (Friedenswelle am 12. Dezember 2026). Der Seed-Import (`cms/scripts/seed-import.ts`) liest die Fixtures nicht. Ohne manuelles Anlegen im CMS fehlt der Termin nach dem ersten Build mit `PAYLOAD_URL`, und `/aktionen/friedenswelle-2026/` gibt 404. Ist er dann schon vorbei, mit dem Status „Abgeschlossen“ anlegen.
+
 ### Nicht automatisch getestet
 
 - Der Payload-Loader mit echtem `PAYLOAD_URL`. CI und lokale Prüfungen nutzen die Fixtures unter `src/content/_fixtures/`.
