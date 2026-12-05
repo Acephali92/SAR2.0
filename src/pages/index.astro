@@ -7,6 +7,8 @@
 
 import PageLayout from '@layouts/PageLayout.astro';
 import VideoConsent from '@components/content/VideoConsent.astro';
+import AufrufBilanz from '@components/content/AufrufBilanz.astro';
+import NeuerAufrufKarte from '@components/content/NeuerAufrufKarte.astro';
 
 // Dokumentarfilm am Ende der Startseite. Quelle aller Angaben:
 // https://nuoflix.de/ramstein--das-letzte-gefecht (abgerufen 2026-11-10).
@@ -27,8 +29,8 @@ const heroSlides = [
     id: 'appell',
     image: '/images/slide1.jpg',
     headline: 'Airbase Ramstein schliessen.',
-    subline: 'Kein Drohnenkrieg von deutschem Boden.',
-    ctaLine: 'Unterzeichne jetzt den Appell.',
+    subline: 'Kein Krieg von deutschem Boden. Stationierungsabkommen kündigen.',
+    ctaLine: 'Unterzeichne jetzt den neuen Aufruf.',
     ctaText: 'Jetzt unterzeichnen',
     ctaHref: '/mitmachen/aufruf/',
     ctaColor: 'cyan', // cyan-blue button
@@ -185,6 +187,23 @@ const heroSlides = [
     <!-- Progress Bar (optional visual timer) -->
     <div class="absolute bottom-0 left-0 z-20 h-1 w-full bg-black/20">
       <div id="progress-bar" class="h-full w-0 bg-brand-red transition-all ease-linear" />
+    </div>
+  </section>
+
+  <!-- Erfolgsband: erster Aufruf abgeschlossen, Hinweis auf den neuen Aufruf (Vorstandsbeschluss) -->
+  <section
+    class="relative isolate overflow-hidden bg-slate-950 py-16 md:py-20"
+    aria-labelledby="bilanz-band-title"
+  >
+    <div class="pointer-events-none absolute -left-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-brand-red/20 blur-3xl" aria-hidden="true"></div>
+    <div class="container mx-auto px-4 md:px-6">
+      <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
+        <div class="lg:col-span-7">
+          <AufrufBilanz variant="band" headingId="bilanz-band-title" />
+        </div>
+        <NeuerAufrufKarte class="lg:col-span-5" />
+      </div>
     </div>
   </section>
 

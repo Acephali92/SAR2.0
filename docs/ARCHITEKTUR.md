@@ -81,7 +81,7 @@ flowchart TD
         PAGE[PageLayout.astro<br/>Header + Footer wrapper]
         ART[ArticleLayout.astro<br/>Long-form with ToC]
         EVT[EventLayout.astro<br/>Event metadata display]
-        MIT[MitmachenLayout.astro<br/>Engagement pages<br/>außer mitglied-werden]
+        MIT[MitmachenLayout.astro<br/>Engagement pages<br/>außer aufruf, mitglied-werden]
         ARG[ArgumentLayout.astro<br/>Warum Ramstein articles]
 
         BASE --> PAGE
@@ -94,7 +94,7 @@ flowchart TD
     subgraph COMPONENTS["Component Categories"]
         GLOBAL[global/<br/>Header, Footer]
         UI[ui/<br/>Button, Card, Badge]
-        CONTENT[content/<br/>Callout, EventCard,<br/>PersonCard, SourceLink]
+        CONTENT[content/<br/>Callout, EventCard,<br/>PersonCard, SourceLink,<br/>VideoConsent, AufrufBilanz,<br/>NeuerAufrufKarte]
     end
 
     PAGE --> GLOBAL
@@ -236,6 +236,8 @@ SAR2.0/
 │   │   ├── seiten/                  # impressum, kontakt, ueber-uns, fakten, datenschutz, presse
 │   │   └── _fixtures/                # beitraege.json, termine.json - Fallback-Daten ohne laufendes cms/ (CI, lokal)
 │   │
+│   ├── data/
+│   │   └── aufrufe.ts              # Zahlen und Texte der Aufrufe (25.305 Unterschriften, neuer Aufruf) - einzige Quelle
 │   ├── lib/
 │   │   └── payload-loader.ts       # Content-Layer-Loader gegen die Payload-API (Build-Zeit-only)
 │   ├── pages/                      # Datei-basiertes Routing (+ [...slug].astro pro Collection)
@@ -243,7 +245,7 @@ SAR2.0/
 │   ├── components/
 │   │   ├── global/                 # Header, Footer
 │   │   ├── ui/                     # Button, Card, Badge
-│   │   └── content/                # Callout, EventCard, PersonCard, SourceLink
+│   │   └── content/                # Callout, EventCard, PersonCard, SourceLink, VideoConsent, AufrufBilanz, NeuerAufrufKarte
 │   │
 │   └── styles/
 │       └── global.css              # Tailwind-Direktiven + CSS Custom Properties (Design-Tokens)

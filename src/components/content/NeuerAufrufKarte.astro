@@ -1,0 +1,49 @@
+---
+/**
+ * @component NeuerAufrufKarte
+ * @description Hinweiskarte auf den neuen Aufruf „Ramstein schließen“ (Oktober 2026) auf
+ *              ramsteinschliessen.de. Den ausdrücklichen Hinweis hat der Vorstand beschlossen.
+ *              Angaben und Zitat aus src/data/aufrufe.ts.
+ */
+
+import { aufrufNeu } from '@/data/aufrufe';
+
+interface Props {
+  /** Überschriftenebene passend zur Seite */
+  as?: 'h2' | 'h3';
+  class?: string;
+}
+
+const { as: Heading = 'h2', class: className = '' } = Astro.props;
+
+const icons = {
+  external: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />`,
+} as const;
+---
+
+<div class:list={['rounded-lg bg-white p-7 text-slate-900 shadow-2xl sm:p-8', className]}>
+  <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-red px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white">
+    Neu <span aria-hidden="true">·</span> {aufrufNeu.stand}
+  </p>
+  <Heading class="mb-3 text-3xl font-bold leading-tight text-slate-900">{aufrufNeu.titel}</Heading>
+  <p class="mb-4 leading-relaxed text-slate-700">
+    Der neue Aufruf richtet sich an Bundesregierung und Bundestag:
+  </p>
+  <blockquote class="mb-6 border-l-4 border-brand-red pl-4 text-lg font-semibold leading-snug text-slate-900">
+    „{aufrufNeu.kernforderung} …“
+  </blockquote>
+  <a
+    href={aufrufNeu.url}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand-red px-6 py-4 text-lg font-bold text-white no-underline shadow-lg transition-colors hover:bg-brand-red-active focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-red/40 focus-visible:ring-offset-2 motion-reduce:transition-none"
+  >
+    Jetzt unterzeichnen
+    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.external} />
+    <span class="sr-only">(auf {aufrufNeu.domain}, öffnet in neuem Tab)</span>
+  </a>
+  <p class="mt-3 text-sm leading-relaxed text-slate-600">
+    Unterschreiben Sie {aufrufNeu.wege} auf <span class="font-semibold">{aufrufNeu.domain}</span>.
+    Dort gelten deren Datenschutzhinweise.
+  </p>
+</div>
