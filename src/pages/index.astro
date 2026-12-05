@@ -9,6 +9,11 @@ import PageLayout from '@layouts/PageLayout.astro';
 import VideoConsent from '@components/content/VideoConsent.astro';
 import AufrufBilanz from '@components/content/AufrufBilanz.astro';
 import NeuerAufrufKarte from '@components/content/NeuerAufrufKarte.astro';
+import { getCollection } from 'astro:content';
+import { naechsterTermin, formatTerminDatum } from '@/lib/termine';
+
+// "Nächste Aktion": der nächste anstehende Termin aus der Collection (CMS bzw. Fixture).
+const naechsteAktion = naechsterTermin(await getCollection('termine'), new Date());
 
 // Dokumentarfilm am Ende der Startseite. Quelle aller Angaben:
 // https://nuoflix.de/ramstein--das-letzte-gefecht (abgerufen 2026-11-10).
@@ -284,28 +289,31 @@ const heroSlides = [
     </div>
   </section>
 
-  <!-- Next Event Section -->
-  <section class="bg-gradient-to-r from-amber-50 to-orange-50 py-16 md:py-20">
-    <div class="container mx-auto px-4 md:px-6">
-      <div class="flex flex-col items-center gap-8 text-center md:flex-row md:justify-between md:text-left">
-        <div>
-          <p class="mb-2 text-sm font-bold uppercase tracking-wider text-amber-600">
-            Nächste Aktion
-          </p>
-          <h2 class="mb-2 text-3xl font-bold text-slate-900 md:text-4xl">Friedenswoche 2026</h2>
-          <p class="text-lg text-slate-600">
-            20. – 28. Juni 2026 · Ramstein
-          </p>
+  <!-- Next Event Section: entfällt, wenn kein Termin ansteht -->
+  {naechsteAktion && (
+    <section class="bg-gradient-to-r from-amber-50 to-orange-50 py-16 md:py-20">
+      <div class="container mx-auto px-4 md:px-6">
+        <div class="flex flex-col items-center gap-8 text-center md:flex-row md:justify-between md:text-left">
+          <div>
+            <p class="mb-2 text-sm font-bold uppercase tracking-wider text-amber-600">
+              Nächste Aktion
+            </p>
+            <h2 class="mb-2 text-3xl font-bold text-slate-900 md:text-4xl">{naechsteAktion.data.title}</h2>
+            <p class="text-lg text-slate-600">
+              {formatTerminDatum(naechsteAktion.data.startDate, naechsteAktion.data.endDate)}
+              · {naechsteAktion.data.location.city ?? naechsteAktion.data.location.name}
+            </p>
+          </div>
+          <a
+            href={`/aktionen/${naechsteAktion.id}/`}
+            class="inline-flex items-center gap-2 rounded-full bg-amber-500 px-10 py-4 text-lg font-bold text-white no-underline shadow-lg transition-all duration-300 hover:bg-amber-400 hover:shadow-xl hover:scale-105"
+          >
+            Mehr erfahren
+          </a>
         </div>
-        <a
-          href="/aktionen/friedenswoche-2026/"
-          class="inline-flex items-center gap-2 rounded-full bg-amber-500 px-10 py-4 text-lg font-bold text-white no-underline shadow-lg transition-all duration-300 hover:bg-amber-400 hover:shadow-xl hover:scale-105"
-        >
-          Mehr erfahren
-        </a>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <!-- Call to Action Section -->
   <section class="py-20 md:py-28">
