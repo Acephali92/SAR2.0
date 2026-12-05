@@ -10,14 +10,12 @@ Was nicht hierher gehört:
 
 ## Unbelegte Aussagen
 
-- **Unterschriftenzahl des Aufrufs:** `src/content/mitmachen/aufruf.md` („Bereits 24.978 Unterschriften“, Description „über 24.900“) und `src/layouts/MitmachenLayout.astro` (Zähler und Hinweistext beim Aufruf) nennen eine Zahl ohne Quelle und ohne Datum. Seit unterschrieben wird auf ramsteinschliessen.de, veraltet sie. Zu entscheiden: aktuelle Zahl mit Stand und Quelle (z. B. von ramsteinschliessen.de) eintragen oder streichen.
-
 - **Mitgliedsbeitrag bestätigen:** `src/pages/mitmachen/mitglied-werden.astro` nennt 120 € im Jahr, ermäßigt 60 € („ab 5 € im Monat“), weitere Ermäßigungen möglich. Quelle ist der Antrag auf Fördermitgliedschaft von 05/2023 aus den alten WordPress-Uploads. Vom Verein bestätigen lassen, dass die Beträge noch gelten. Die alte Angabe „Höhe selbst bestimmen, Mindestbeitrag 5 €“ hatte keine Quelle und ist gestrichen.
 
 ## Inhaltliche Lücken
 
 - **Pressearchiv verweist auf die alte Website:** `src/content/seiten/presse.md` verlinkt „Ältere Pressemitteilungen“ auf `https://www.stoppramstein.de/presse/`. Die alte Seite ist nicht mehr erreichbar, nach dem Umzug zeigt die Adresse auf die neue Seite. Ältere Pressemitteilungen werden mit der Migration der Altdaten übernommen (Branch `feat/wordpress-altdaten`). Danach den Link auf die neue Stelle setzen.
-- **Gendersprache im Aufruf-Text:** `src/content/mitmachen/aufruf.md` enthält „Mitarbeiter*innen“ und „Bürger*innen“, entgegen der Projektregel. Weil das der Wortlaut des unterzeichneten Aufrufs ist, nicht eigenmächtig ändern: Die Redaktion entscheidet, ob der Text angepasst oder als Zitat des Originals gekennzeichnet wird.
+- **Gendersprache im Aufruf-Text:** `src/content/mitmachen/aufruf.md` enthält jetzt den unveränderten Originaltext des ersten Aufrufs von 2015, mit „MitarbeiterInnen“ und „BürgerInnen“. `/mitmachen/aufruf/` zeigt ihn als Archiv und kennzeichnet ihn als Wortlaut der früheren Website. Die Redaktion bestätigt, dass das als Zitat so stehen bleibt.
 
 - **Laufzeit des Films „Ramstein – Das letzte Gefecht“:** Weder NuoFlix noch YouTube nennen sie auf der Filmseite. Bei Bedarf beim Filmemacher erfragen und im Film-Abschnitt der Startseite (`src/pages/index.astro`, Objekt `film`) ergänzen.
 
@@ -25,6 +23,10 @@ Was nicht hierher gehört:
 - **Bildnachweis Mitgliedsseite:** Die Fotos `public/images/mitglied-werden-hero-*` (Demonstrationszug am durchgestrichenen Air-Base-Wegweiser) und `public/images/mitglied-werden-gemeinschaft-*` (Lagerfeuer) stammen aus der Kampagne. Falls gewünscht, Urheber und Jahr als Bildnachweis ergänzen.
 
 ## Offene Entscheidungen
+
+- **Bildnachweis Hero `/mitmachen/aufruf/` vervollständigen:** Das Drohnenfoto (`public/images/aufruf-hero-*`) stammt von Defence Images und steht unter CC BY-NC 2.0. Die Seite nennt „Foto: Defence Images, CC BY-NC 2.0, bearbeitet“ mit Link zur Lizenz. Die Lizenz verlangt, soweit möglich, auch Titel und Adresse der Originalseite sowie den Fotografen, falls genannt. Beides nachreichen und in `heroImage` in `src/pages/mitmachen/aufruf.astro` ergänzen. „NC“ heißt: keine kommerzielle Nutzung. Für die Seite des gemeinnützigen Vereins ist das gegeben, das Bild darf aber nicht in Merchandise oder bezahlte Anzeigen wandern. Aufnahmeort ist nicht Ramstein; Bildunterschriften dürfen keinen Ort behaupten.
+- **Beschluss zu den Aufrufen belegen:** Vorstand und Datenschutzbeauftragter haben beschlossen, ausdrücklich auf den neuen Aufruf auf ramsteinschliessen.de hinzuweisen und vom ersten Aufruf nur das Ergebnis zu veröffentlichen (25.305 Unterschriften, 59 Erstunterzeichnende), keine Namen. Datum und Fundstelle (z. B. Protokoll) außerhalb des Repositorys ablegen und hier nachtragen. Zu klären bleibt, wie lange die Rohdaten der alten Unterschriften aufbewahrt und wann sie gelöscht werden.
+- **Neuer Aufruf aktuell halten:** Titel, Wortlaut und Unterschriftswege in `src/data/aufrufe.ts` stammen von ramsteinschliessen.de (abgerufen am 05.12.2026). Ändert sich der Aufruf dort, hier nachziehen. Die Seite zeigt keinen Zähler. Falls ramsteinschliessen.de später einen veröffentlicht, kann die Redaktion ihn mit Stand und Quelle ergänzen.
 
 - **Bildrechte Film „Ramstein – Das letzte Gefecht“ belegen:** Norbert Fleischer (Filmemacher) und Frank Höger (Herausgeber) haben erlaubt, das Vorschaubild selbst zu hosten (`public/images/film-ramstein-das-letzte-gefecht.*`). Die Erlaubnis schriftlich (z. B. E-Mail) außerhalb des Repositorys ablegen, damit sie bei Nachfragen vorliegt.
 - **Datenschutz-Abschnitt zum Odysee-Video prüfen:** `src/content/seiten/datenschutz.md`, „Video von Odysee (nur nach Klick)“. Bei der rechtlichen Prüfung der Datenschutzerklärung mitprüfen: Rechtsgrundlage für die Übermittlung in die USA, den Anbieter und die Google-Dienste, die der Odysee-Player nach dem Klick nachlädt (Tag Manager, Analytics, DoubleClick, geprüft am 2026-11-10). Space Odysee Inc., New York, ist der Name aus der Datenschutzerklärung von Odysee (Stand 2025-02-13). Er wurde nur über ein Suchergebnis ermittelt, weil die Seite ohne JavaScript leer bleibt.

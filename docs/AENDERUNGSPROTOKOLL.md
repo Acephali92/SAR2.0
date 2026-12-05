@@ -2,6 +2,24 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-05
+
+### Neuer Aufruf „Ramstein schließen“ und Bilanz des ersten Aufrufs
+
+Vorstand und Datenschutzbeauftragter haben beschlossen: Die Seite weist ausdrücklich auf den neuen Aufruf „Ramstein schließen“ (Oktober 2026) auf ramsteinschliessen.de hin. Der erste Aufruf „Kampagne Stopp Ramstein: Kein Drohnenkrieg!“ gilt als erfolgreich abgeschlossen. Von ihm wird nur das Ergebnis veröffentlicht, keine Namen. Bisher stand die veraltete Zahl 24.978 ohne Quelle an drei Stellen.
+
+- *Fix:*
+  - `src/data/aufrufe.ts` ist die einzige Quelle für Zahlen und Texte: 25.305 bestätigte Unterschriften vom 30.07.2015 bis 21.09.2026, 59 Erstunterzeichnende, Summen je Jahr, Angaben und vollständiger Wortlaut des neuen Aufrufs.
+  - `/mitmachen/aufruf/` hat eine eigene Route (`src/pages/mitmachen/aufruf.astro`), `[...slug].astro` lässt den Eintrag aus, die URL bleibt gleich. Aufbau: Hero zum neuen Aufruf mit Teaser zur Bilanz → neuer Aufruf im vollständigen Wortlaut (Forderung hervorgehoben, Quelle mit Abrufdatum, Sprunglink aus dem Hero) → Bilanz → Wortlaut des ersten Aufrufs als Archiv (`<details>`) → Abschluss → Kontakt.
+  - Neue Komponenten: `AufrufBilanz.astro` (Varianten `band` und `section`, Jahresverlauf als CSS-Balken mit Tabelle, ohne JavaScript) und `NeuerAufrufKarte.astro`.
+  - Hero-Foto: Kampfdrohne (Defence Images, CC BY-NC 2.0, Nachweis im Hero). Mit sharp in Graustufen gebracht und abgedunkelt; ab 1280 px eine 2:1-Fassung mit der Drohne rechts und einem Verlauf ins Dunkle links (`aufruf-hero-wide-*`), darunter der 16:9-Ausschnitt über dem Text (`aufruf-hero-*`). Der Hinweis auf die Bilanz steht als Streifen am unteren Rand des Hero.
+  - Startseite: Erfolgsband direkt unter dem Slider. Das erste Slide wirbt für den neuen Aufruf.
+  - `/mitmachen/`: Kennzahl 25.305. Der Button „Aufruf unterzeichnen“ zeigte noch auf `mailto:` und führt jetzt zu `/mitmachen/aufruf/`.
+  - `MitmachenLayout`: Die nicht mehr gerenderte `petition`-Konfiguration liest die Zahl ebenfalls aus `aufrufe.ts`.
+- *Inhalt:* `src/content/mitmachen/aufruf.md` enthält jetzt den unveränderten Originaltext aus `stoppramstein_content/aufruf.md` statt der überarbeiteten Fassung.
+- *Datenschutz:* Es gibt keine Namen und keinen Import aus den Rohdaten. Die Summen je Jahr wurden einmalig lokal gezählt (Summe 25.305).
+- *Nachweis:* `npm run verify` ist grün. Im Build steht 24.978 nirgends mehr. Firefox (headless) bei 390 und 1440 px: keine Überläufe, Bilanz ab `lg` zweispaltig. Die Balkenfarbe amber-600 auf slate-900 hat der Palettenvalidator (Helligkeit, Kontrast) bestanden.
+
 ## 2026-11-20
 
 ### Mitgliedsseite als eigene Landingpage

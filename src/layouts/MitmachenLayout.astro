@@ -23,6 +23,7 @@ import BaseLayout from './BaseLayout.astro';
 import Header from '@components/global/Header.astro';
 import Footer from '@components/global/Footer.astro';
 import Button from '@components/ui/Button.astro';
+import { aufruf2015, zahl } from '@/data/aufrufe';
 
 // ---------------------------------------------------------------------------
 // Type Definitions
@@ -65,8 +66,9 @@ const ctaConfig: Record<string, CtaConfig> = {
     accentColor: 'text-amber-500',
     accentBg: 'bg-amber-500',
     accentBgLight: 'bg-amber-500/20',
-    stat: { value: '24.978', label: 'Unterschriften' },
-    highlight: 'Werden Sie Teil der über 24.900 Menschen, die bereits unterschrieben haben.',
+    // Wird nicht mehr gerendert (/mitmachen/aufruf/ hat eine eigene Seite), Zahl nur aus src/data/aufrufe.ts.
+    stat: { value: zahl(aufruf2015.unterschriften), label: 'Unterschriften 2015–2026' },
+    highlight: `Unser erster Aufruf endete mit ${zahl(aufruf2015.unterschriften)} Unterschriften. Jetzt den neuen Aufruf unterzeichnen.`,
   },
   spenden: {
     label: 'Jetzt spenden',

@@ -1,0 +1,375 @@
+---
+/**
+ * @page Aufruf
+ * @description Landingpage /mitmachen/aufruf/: weist ausdrücklich auf den neuen Aufruf
+ *              „Ramstein schließen“ (Oktober 2026, ramsteinschliessen.de) hin und zeigt den
+ *              ersten Aufruf „Kein Drohnenkrieg!“ als erfolgreich abgeschlossene Aktion.
+ *              Eigene Seite statt MitmachenLayout; [...slug].astro lässt den Eintrag aus.
+ *
+ * Aufbau: Hero (Foto, neuer Aufruf, Streifen zur Bilanz) → neuer Aufruf im Wortlaut → Bilanz
+ *         2015–2026 → Wortlaut des ersten Aufrufs (Archiv) → Abschluss → Kontakt.
+ *
+ * Grundlage: Beschluss von Vorstand und Datenschutzbeauftragtem (Dezember 2026):
+ * - ausdrücklicher Hinweis auf ramsteinschliessen.de
+ * - erster Aufruf als abgeschlossene Aktion, nur das Ergebnis, keine Namen
+ *
+ * Quellen: Zahlen und Wortlaut des neuen Aufrufs in src/data/aufrufe.ts, Wortlaut des ersten Aufrufs in
+ * src/content/mitmachen/aufruf.md (aus stoppramstein_content/aufruf.md).
+ *
+ * Hero-Foto: Defence Images, Lizenz CC BY-NC 2.0 (Nachweis im Hero sichtbar, Pflicht der
+ * Lizenz). Bearbeitet mit sharp: Graustufen, leicht abgedunkelt; Desktop-Fassung im Format
+ * 2:1 mit der Drohne rechts und einem Verlauf nach slate-950 links (kein erfundener
+ * Bildinhalt). Mobil der Originalausschnitt 16:9. Aufnahmeort ist nicht Ramstein, deshalb
+ * nennt der Alternativtext keinen Ort.
+ */
+
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/global/Header.astro';
+import Footer from '@components/global/Footer.astro';
+import AufrufBilanz from '@components/content/AufrufBilanz.astro';
+import { aufruf2015, aufrufNeu, zahl, datum, jahr } from '@/data/aufrufe';
+
+const entry = await getEntry('mitmachen', 'aufruf');
+if (!entry) {
+  throw new Error('Inhalt src/content/mitmachen/aufruf.md fehlt.');
+}
+const { Content } = await render(entry);
+const { title, description } = entry.data;
+const email = entry.data.contactEmail ?? 'info@stoppramstein.de';
+
+const zeitraumJahre = `${jahr(aufruf2015.beginn)}–${jahr(aufruf2015.ende)}`;
+const { wortlaut } = aufrufNeu;
+
+// ---------------------------------------------------------------------------
+// Hero-Bild (Art Direction: ab lg breite Fassung, darunter 16:9)
+// ---------------------------------------------------------------------------
+
+const heroImage = {
+  wideWebp: '/images/aufruf-hero-wide-1440.webp 1440w, /images/aufruf-hero-wide-2160.webp 2160w',
+  wideJpg: '/images/aufruf-hero-wide-1440.jpg 1440w, /images/aufruf-hero-wide-2160.jpg 2160w',
+  webp: '/images/aufruf-hero-960.webp 960w, /images/aufruf-hero-1920.webp 1920w',
+  jpg: '/images/aufruf-hero-960.jpg 960w, /images/aufruf-hero-1920.jpg 1920w',
+  src: '/images/aufruf-hero-1920.jpg',
+  alt: 'Bewaffnete Kampfdrohne auf einer Rollbahn, Raketen unter den Tragflächen (Schwarz-Weiß-Foto)',
+  nachweis: 'Defence Images',
+  lizenz: 'CC BY-NC 2.0',
+  lizenzUrl: 'https://creativecommons.org/licenses/by-nc/2.0/deed.de',
+};
+
+// ---------------------------------------------------------------------------
+// Icons (eigene SVG-Konstanten, §14.7)
+// ---------------------------------------------------------------------------
+
+const icons = {
+  chevronRight: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />`,
+  arrowDown: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />`,
+  arrowRight: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />`,
+  external: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />`,
+  check: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />`,
+  mail: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />`,
+} as const;
+
+// Einheitlicher Hauptbutton wie auf mitglied-werden.astro: Markenrot, weißer Text (ca. 4,8:1).
+const primaryButton =
+  'inline-flex items-center justify-center gap-2 rounded-md bg-brand-red px-7 py-4 text-lg font-bold text-white no-underline shadow-lg transition-colors hover:bg-brand-red-active focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 motion-reduce:transition-none';
+const textLink =
+  'font-semibold text-brand-cyan underline decoration-1 underline-offset-2 hover:text-brand-cyan-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan';
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="flex min-h-screen flex-col bg-white">
+    <Header />
+
+    <main id="main-content" class="flex-1">
+      <!-- ================================================================
+           Hero: neuer Aufruf
+           ================================================================ -->
+      <!--
+        Bis xl: Foto oben (16:9), Text darunter auf Dunkel.
+        Ab xl: breite Fassung vollflächig, Drohne rechts, Text links auf dem dunklen Teil.
+        (Erst ab 1280 px, weil schmalere Viewports das 2:1-Bild so beschneiden, dass die Drohne hinter dem Text liegt.)
+      -->
+      <section
+        class="relative isolate overflow-hidden bg-slate-950 text-white xl:flex xl:min-h-[80vh] xl:flex-col"
+        aria-labelledby="hero-title"
+      >
+        <div class="relative aspect-[16/9] xl:absolute xl:inset-0 xl:-z-10 xl:aspect-auto">
+          <picture>
+            <source media="(min-width: 1280px)" type="image/webp" srcset={heroImage.wideWebp} sizes="100vw" />
+            <source media="(min-width: 1280px)" srcset={heroImage.wideJpg} sizes="100vw" />
+            <source type="image/webp" srcset={heroImage.webp} sizes="100vw" />
+            <img
+              src={heroImage.src}
+              srcset={heroImage.jpg}
+              sizes="100vw"
+              width="1920"
+              height="1080"
+              alt={heroImage.alt}
+              class="h-full w-full object-cover object-center xl:object-right"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+            />
+          </picture>
+          <!-- Verläufe: oben für die Brotkrumen, unten Übergang in den Text bzw. den Bilanz-Streifen, ab lg von links -->
+          <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-950/80 to-transparent" aria-hidden="true"></div>
+          <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950 to-transparent xl:h-48" aria-hidden="true"></div>
+          <div class="absolute inset-0 hidden bg-gradient-to-r from-slate-950/90 via-slate-950/50 via-45% to-transparent to-65% xl:block" aria-hidden="true"></div>
+
+          <p class="absolute bottom-2 right-3 z-10 m-0 rounded bg-slate-950/70 px-2 py-0.5 text-[11px] leading-tight text-slate-200 xl:bottom-auto xl:right-4 xl:top-4">
+            Foto: {heroImage.nachweis},
+            <a href={heroImage.lizenzUrl} target="_blank" rel="noopener noreferrer license" class="text-slate-100 underline decoration-1 underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{heroImage.lizenz}<span class="sr-only"> (öffnet in neuem Tab)</span></a>,
+            bearbeitet
+          </p>
+        </div>
+
+        <div class="absolute inset-x-0 top-0">
+          <div class="container mx-auto px-4 pt-5">
+            <nav aria-label="Brotkrumen">
+              <ol class="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
+                <li class="m-0">
+                  <a href="/" class="rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Startseite</a>
+                </li>
+                <li class="m-0" aria-hidden="true">
+                  <svg class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
+                </li>
+                <li class="m-0">
+                  <a href="/mitmachen/" class="rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Mitmachen</a>
+                </li>
+                <li class="m-0" aria-hidden="true">
+                  <svg class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
+                </li>
+                <li class="m-0"><span class="font-semibold text-white" aria-current="page">{title}</span></li>
+              </ol>
+            </nav>
+          </div>
+        </div>
+
+        <div class="container relative mx-auto px-4 pb-12 pt-4 xl:flex xl:flex-1 xl:items-center xl:pb-16 xl:pt-28">
+          <div class="max-w-2xl xl:max-w-xl 2xl:max-w-2xl">
+            <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-brand-red px-3 py-1 text-xs font-bold uppercase tracking-[0.16em] text-white sm:text-sm">
+              Neu <span aria-hidden="true">·</span> Aufruf {aufrufNeu.stand}
+            </p>
+            <h1 id="hero-title" class="mb-6 text-5xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-6xl xl:text-7xl">
+              {aufrufNeu.titel}.
+            </h1>
+            <div class="mb-8 h-2 w-36 rounded-full bg-brand-red shadow-[0_0_30px_rgb(var(--color-brand-red)/0.4)] md:w-48" aria-hidden="true"></div>
+            <p class="mb-8 text-lg leading-relaxed text-slate-100 md:text-xl">
+              Der neue Aufruf fordert Bundesregierung und Bundestag auf, das Stationierungsabkommen von 1954 zu
+              kündigen und damit die Air Base Ramstein zu schließen. Unterschreiben Sie {aufrufNeu.wege}.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-x-8 gap-y-4">
+              <a href={aufrufNeu.url} target="_blank" rel="noopener noreferrer" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
+                Jetzt unterzeichnen
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.external} />
+                <span class="sr-only">(auf {aufrufNeu.domain}, öffnet in neuem Tab)</span>
+              </a>
+              <p class="m-0 max-w-xs text-sm leading-snug text-slate-300">
+                Weiter zu <span class="font-semibold text-white">{aufrufNeu.domain}</span>. Dort gelten deren Datenschutzhinweise.
+              </p>
+            </div>
+            <a
+              href="#wortlaut-neu"
+              class="group mt-6 inline-flex items-center gap-2 rounded font-semibold text-white underline decoration-white/40 decoration-1 underline-offset-4 hover:decoration-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            >
+              Den Aufruf vollständig lesen
+              <svg class="h-4 w-4 transition-transform group-hover:translate-y-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+            </a>
+          </div>
+        </div>
+
+        <!-- Streifen: Bilanz des ersten Aufrufs -->
+        <div class="relative border-t border-white/15 bg-slate-950/60 backdrop-blur-sm">
+          <div class="container mx-auto px-4 py-4">
+            <a
+              href="#bilanz"
+              class="group flex flex-wrap items-center gap-x-5 gap-y-2 rounded text-white no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+            >
+              <span class="inline-flex -rotate-2 items-center gap-1.5 rounded border-2 border-amber-400/80 px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.18em] text-amber-300">
+                <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />
+                Abgeschlossen
+              </span>
+              <span class="text-slate-200">
+                Unser erster Aufruf {zeitraumJahre}:
+                <strong class="font-bold tabular-nums text-white">{zahl(aufruf2015.unterschriften)} Unterschriften</strong>
+              </span>
+              <span class="inline-flex items-center gap-1 font-semibold text-amber-300 group-hover:text-amber-200">
+                Zur Bilanz
+                <svg class="h-4 w-4 transition-transform group-hover:translate-y-0.5 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Der neue Aufruf im Wortlaut
+           ================================================================ -->
+      <section id="wortlaut-neu" class="scroll-mt-24 py-16 md:py-24" aria-labelledby="wortlaut-neu-title">
+        <div class="container mx-auto max-w-content px-4">
+          <div class="lg:grid lg:grid-cols-12 lg:gap-16">
+            <div class="lg:col-span-4">
+              <div class="lg:sticky lg:top-28">
+                <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">Der neue Aufruf</p>
+                <h2 id="wortlaut-neu-title" class="mb-5 text-balance text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+                  „{aufrufNeu.titel}“ im Wortlaut
+                </h2>
+                <p class="mb-0 text-lg leading-relaxed text-slate-700">
+                  Die Kampagne Stopp Air Base Ramstein unterstützt den neuen Aufruf ausdrücklich. Hier steht er
+                  vollständig, so wie er auf {aufrufNeu.domain} veröffentlicht ist.
+                </p>
+              </div>
+            </div>
+
+            <figure class="m-0 mt-12 lg:col-span-8 lg:mt-0">
+              <blockquote cite={aufrufNeu.url} class="m-0 max-w-[68ch] border-0 p-0 not-italic text-slate-700">
+                <p class="mb-6 text-2xl font-black uppercase leading-tight tracking-tight text-brand-red md:text-3xl">
+                  {wortlaut.aufmacher}
+                </p>
+                <p class="mb-6 text-xl font-bold leading-snug text-slate-900 md:text-2xl">{wortlaut.these}</p>
+                <p class="mb-6 text-lg leading-relaxed">{wortlaut.einleitung}</p>
+
+                <ul class="mb-10 grid list-none gap-3 p-0">
+                  {wortlaut.einrichtungen.map((e) => (
+                    <li class="m-0 flex gap-4 rounded-md border border-slate-200 bg-slate-50 px-5 py-4 text-base leading-snug text-slate-800 md:text-lg">
+                      <span class="mt-2 h-2 w-2 flex-shrink-0 rounded-sm bg-brand-red" aria-hidden="true"></span>
+                      <span>{e}</span>
+                    </li>
+                  ))}
+                </ul>
+
+                <p class="mb-6 text-lg leading-relaxed">{wortlaut.begruendung[0]}</p>
+                <p class="mb-2 text-xl font-bold leading-snug text-slate-900 md:text-2xl">{wortlaut.begruendung[1]}</p>
+                <p class="mb-10 text-lg font-semibold leading-relaxed text-slate-900">{wortlaut.begruendung[2]}</p>
+
+                <!-- Die Forderung: hervorgehoben, weil sie den Kern des Aufrufs bildet -->
+                <div class="relative mb-10 overflow-hidden rounded-lg bg-slate-950 p-7 text-white shadow-xl sm:p-9">
+                  <div class="absolute inset-y-0 left-0 w-2 bg-brand-red" aria-hidden="true"></div>
+                  <p class="mb-3 text-base font-semibold text-slate-300 md:text-lg">{wortlaut.adressat}</p>
+                  <p class="m-0 text-xl font-bold leading-snug text-white md:text-2xl">{wortlaut.forderung}</p>
+                </div>
+
+                <p class="m-0 text-lg leading-relaxed">{wortlaut.konversion}</p>
+              </blockquote>
+
+              <figcaption class="mt-8 border-t border-slate-200 pt-4 text-sm text-slate-600">
+                Aufruf „{aufrufNeu.titel}“, {aufrufNeu.stand}, auf
+                <a href={aufrufNeu.url} target="_blank" rel="noopener noreferrer" class={textLink}>{aufrufNeu.domain}<span class="sr-only"> (öffnet in neuem Tab)</span></a>,
+                abgerufen am {datum(aufrufNeu.abgerufen)}.
+              </figcaption>
+
+              <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+                <a href={aufrufNeu.url} target="_blank" rel="noopener noreferrer" class={`${primaryButton} focus-visible:ring-brand-red/40`}>
+                  Jetzt unterzeichnen
+                  <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.external} />
+                  <span class="sr-only">(auf {aufrufNeu.domain}, öffnet in neuem Tab)</span>
+                </a>
+                <p class="m-0 max-w-xs text-sm leading-snug text-slate-600">
+                  Unterschreiben Sie {aufrufNeu.wege}. Dort gelten deren Datenschutzhinweise.
+                </p>
+              </div>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Bilanz des ersten Aufrufs
+           ================================================================ -->
+      <section
+        id="bilanz"
+        class="relative isolate scroll-mt-24 overflow-hidden bg-slate-950 py-16 md:py-24"
+        aria-labelledby="bilanz-title"
+      >
+        <div class="pointer-events-none absolute -left-40 top-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true"></div>
+        <div class="container mx-auto px-4">
+          <AufrufBilanz variant="section" headingId="bilanz-title" />
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Wortlaut des ersten Aufrufs (Archiv)
+           ================================================================ -->
+      <section class="border-b border-slate-200 bg-slate-50 py-16 md:py-24" aria-labelledby="wortlaut-title">
+        <div class="container mx-auto max-w-content px-4">
+          <div class="max-w-3xl">
+            <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-slate-600">Archiv</p>
+            <h2 id="wortlaut-title" class="mb-4 text-balance text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+              Der erste Aufruf im Wortlaut
+            </h2>
+            <p class="mb-8 text-lg leading-relaxed text-slate-700">
+              Diesen Text haben Menschen von {jahr(aufruf2015.beginn)} bis {jahr(aufruf2015.ende)} unterzeichnet.
+              Wir dokumentieren ihn unverändert, so wie er auf der früheren Website stand.
+            </p>
+
+            <details class="group rounded-lg border border-slate-200 bg-white shadow-sm">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded-lg p-6 text-lg font-semibold text-slate-900 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan [&::-webkit-details-marker]:hidden">
+                „{aufruf2015.titel}“ lesen
+                <svg class="h-5 w-5 flex-shrink-0 text-slate-500 transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+              </summary>
+              <article class="prose prose-slate max-w-none border-t border-slate-200 px-6 pb-8 pt-6
+                prose-p:leading-relaxed prose-p:text-slate-700
+                prose-strong:font-semibold prose-strong:text-slate-900">
+                <Content />
+              </article>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Abschluss
+           ================================================================ -->
+      <section class="relative isolate overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white" aria-labelledby="abschluss-title">
+        <div class="pointer-events-none absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-brand-red/20 blur-3xl" aria-hidden="true"></div>
+        <div class="container mx-auto px-4 py-20 md:py-28">
+          <div class="mx-auto max-w-3xl text-center">
+            <p class="mb-6 text-xl font-medium italic text-slate-200 md:text-2xl">„Von deutschem Boden darf nie wieder Krieg ausgehen.“</p>
+            <h2 id="abschluss-title" class="mb-6 text-balance text-3xl font-bold leading-tight text-white md:text-5xl">
+              {zahl(aufruf2015.unterschriften)} Unterschriften waren der Anfang.
+            </h2>
+            <p class="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-slate-200">
+              Jetzt geht es um das Stationierungsabkommen. Unterzeichnen Sie den neuen Aufruf und
+              leiten Sie ihn an Bekannte und Freunde weiter.
+            </p>
+            <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+              <a href={aufrufNeu.url} target="_blank" rel="noopener noreferrer" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
+                Neuen Aufruf unterzeichnen
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.external} />
+                <span class="sr-only">(auf {aufrufNeu.domain}, öffnet in neuem Tab)</span>
+              </a>
+              <a href="/mitmachen/" class="inline-flex items-center gap-2 rounded-md border-2 border-white/30 px-7 py-[14px] text-lg font-bold text-white no-underline transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none">
+                Weitere Möglichkeiten
+                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowRight} />
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Kontakt
+           ================================================================ -->
+      <section class="bg-white py-14 md:py-16" aria-labelledby="kontakt-title">
+        <div class="container mx-auto px-4">
+          <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-lg border border-slate-200 bg-slate-50 p-8 text-center sm:flex-row sm:text-left">
+            <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 text-white" aria-hidden="true">
+              <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.mail} />
+            </div>
+            <div>
+              <h2 id="kontakt-title" class="mb-1 text-xl font-bold text-slate-900">Fragen zu den Aufrufen?</h2>
+              <p class="mb-2 text-slate-700">Schreiben Sie uns, wir antworten gerne.</p>
+              <a href={`mailto:${email}`} target="_blank" rel="noopener noreferrer" class={`break-words text-lg ${textLink}`}>
+                {email}
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <Footer />
+  </div>
+</BaseLayout>
