@@ -4,6 +4,17 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-06
 
+### Mitmachen-Seite: Plakatstil statt Fotos und Dekoration
+
+Die erste Fassung vom selben Tag (PR #60, Eintrag unten) zeigte zwei Pressefotos im Hero und vor dem Kontaktbereich. Sie wirkte nicht stimmig, und die Bildrechte sind nicht sicher geklärt. Die Fotos sind deshalb wieder entfernt. Die Seite trug außerdem generische Dekoration (bunte Unschärfe-Kreise, Gittermuster, Türkis-Smaragd-Verlauf, Stern-Pille, Icon-Kacheln, Zitat-Icon) statt der Gestaltung der Kampagne.
+
+- *Fix:*
+  - `public/images/mitmachen-*.jpg` gelöscht, die Einträge dazu in `docs/REDAKTION-TODO.md` entfernt.
+  - Hero im Plakatstil der Startseite: Überschrift in Versalien und `font-black`, roter Balken (`bg-brand-red`), Dachzeile als schlichte Versalzeile. Ab `lg` steht rechts, durch eine Linie abgesetzt, die Zahl der Unterschriften als großes Element, darunter „500+“ und „10+“, ausgezeichnet als `<dl>`. Die Welle bleibt.
+  - Abschluss: Zitat und Kontakt bilden einen gemeinsamen dunklen Block, den oben die gespiegelte Hero-Welle eröffnet. Das Zitat steht in Versalien mit rotem Balken, Wortlaut unverändert, nur das schließende Anführungszeichen ist jetzt typografisch („…“). Der runde Icon-Kreis im Kontaktbereich entfällt.
+  - Entfernt ist auch der Inline-`style` des Gittermusters (§7.4).
+- *Nachweis:* `npm run verify` ist grün. Firefox (headless) bei 390, 768, 1024, 1280 und 1440 px: Überschrift ohne Umbruch in der ersten Zeile, Kennzahlen ohne Überschneidung, Wellen sauber, kein Überlauf.
+
 ### Mitmachen-Seite: Fotos im Hero und vor dem Kontaktbereich, Überschriften lesbar
 
 `/mitmachen/` zeigte keine Menschen aus der Bewegung, nur Text, Karten und Kennzahlen. Drei Überschriften auf dunklem Grund waren kaum oder gar nicht lesbar. Die Basisregel für `h1`–`h6` in `src/styles/global.css` färbt Überschriften in `slate-900`, und „Werden Sie Teil“ (Hero), „Direkt loslegen?“ (auf `sky-600`) und „Haben Sie Fragen?“ (auf `slate-900`) setzten keine eigene Farbe.
