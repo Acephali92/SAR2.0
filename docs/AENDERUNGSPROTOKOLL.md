@@ -2,6 +2,20 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-06
+
+### Mitmachen-Seite: Fotos im Hero und vor dem Kontaktbereich, Überschriften lesbar
+
+`/mitmachen/` zeigte keine Menschen aus der Bewegung, nur Text, Karten und Kennzahlen. Drei Überschriften auf dunklem Grund waren kaum oder gar nicht lesbar. Die Basisregel für `h1`–`h6` in `src/styles/global.css` färbt Überschriften in `slate-900`, und „Werden Sie Teil“ (Hero), „Direkt loslegen?“ (auf `sky-600`) und „Haben Sie Fragen?“ (auf `slate-900`) setzten keine eigene Farbe.
+
+- *Fix:*
+  - Die drei Überschriften bekommen `text-white`.
+  - Hero ab `lg` zweispaltig: links Text und Kennzahlen, rechts das Demonstrationsfoto (Michael B. Keller / Stars and Stripes, Nachweis unter dem Bild). Das Foto ist unbeschnitten, ohne Filter und ohne farbigen Schein. Seine Ränder laufen per `mask-image` weich ins Dunkelblau aus, links nur schmal, weil dort das Transparent „Stopp Ramstein“ beginnt. Unter `lg` steht das Foto unter den Kennzahlen, damit die Kernaussage bei 390 px oben bleibt. Die Welle bleibt unverändert.
+  - Die Kennzahlen stehen ab `lg` in drei Spalten, Icon über Zahl. Die Schriftgrößen ab `lg` sind an die fluide Skala in `tailwind.config.mjs` angepasst (`text-5xl` erreicht dort 64 px).
+  - Vor dem Kontaktbereich verbindet das Foto der Menschenkette (Ortsschild Ramstein-Miesenbach) den weißen Zitatbereich mit dem dunklen Kontaktbereich. Es ist höchstens 1024 px breit, unbeschnitten und liegt zur Hälfte auf der dunklen Fläche. Deren Oberkante greift die Welle des Hero gespiegelt auf. Das Zitat bleibt wortgleich. Der Bildnachweis folgt, sobald der Urheber bestätigt ist (`docs/REDAKTION-TODO.md`).
+  - Die Bilder sind die unveränderten Original-JPEGs (910×568 bzw. 819×460) mit festen Maßen: Hero `eager` mit `fetchpriority="high"`, Menschenkette `lazy`. Eine WebP-Fassung wäre nur mit zweiter verlustbehafteter Kompression kleiner gewesen (q75: etwa −20 %, q80: etwa −6 %). Ein Vollbreitenband ist mit den kleinen Originalen nicht scharf möglich.
+- *Nachweis:* `npm run verify` ist grün. Firefox (headless) bei 390, 768, 1024, 1280 und 1440 px, vorher und nachher verglichen: Transparent und Ortsschild vollständig, keine Überläufe, Welle intakt.
+
 ## 2026-12-05
 
 ### Neuer Aufruf „Ramstein schließen“ und Bilanz des ersten Aufrufs
