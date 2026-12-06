@@ -145,7 +145,7 @@ Das Titelbild aus dem CMS liegt als `data.image` vor (`src/lib/payload-loader.ts
 
 ### Fixture-Termine beim CMS-Start übernehmen
 
-Solange das CMS nicht online ist, baut die Seite aus `src/content/_fixtures/`. Dort ist nach der Migration der Termin `friedenswelle-2026` dazugekommen (Friedenswelle am 12. Dezember 2026). Der Seed-Import (`cms/scripts/seed-import.ts`) liest die Fixtures nicht. Ohne manuelles Anlegen im CMS fehlt der Termin nach dem ersten Build mit `PAYLOAD_URL`, und `/aktionen/friedenswelle-2026/` gibt 404. Ist er dann schon vorbei, mit dem Status „Abgeschlossen“ anlegen.
+Solange das CMS nicht online ist, baut die Seite aus `src/content/_fixtures/`. Dort ist nach der Migration der Termin `friedenswelle-2026` dazugekommen (Friedenswelle am 12. Dezember 2026). Der Seed-Import (`cms/scripts/seed-import.ts`) liest die Fixtures nicht. Ohne manuelles Anlegen im CMS fehlt der Termin nach dem ersten Build mit `PAYLOAD_URL`, und `/aktionen/friedenswelle-2026/` gibt 404. Ist er dann schon vorbei, mit dem Status „Abgeschlossen“ anlegen. Das Header-Bild (Grafik der Friedenswelle) hängt über den Slug an `src/data/termin-hero.ts` und muss im CMS nicht als Titelbild hochgeladen werden.
 
 ### Nicht automatisch getestet
 

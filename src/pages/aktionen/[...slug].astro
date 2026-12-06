@@ -5,6 +5,7 @@
 
 import { getCollection, type CollectionEntry } from 'astro:content';
 import EventLayout from '@layouts/EventLayout.astro';
+import { terminHeroBilder } from '@/data/termin-hero';
 
 export async function getStaticPaths() {
   const entries = await getCollection('termine');
@@ -25,6 +26,9 @@ const allBeitraege = await getCollection('beitraege');
 const relatedBeitraege = allBeitraege
   .filter((b: CollectionEntry<'beitraege'>) => entry.data.beitragSlugs.includes(b.id))
   .map((b: CollectionEntry<'beitraege'>) => ({ slug: b.id, title: b.data.title }));
+
+// Header-Bild, falls für diesen Termin hinterlegt (src/data/termin-hero.ts).
+const heroBild = terminHeroBilder[entry.id];
 ---
 
 <EventLayout
@@ -38,6 +42,8 @@ const relatedBeitraege = allBeitraege
   eventStatus={entry.data.eventStatus}
   image={entry.data.image ?? undefined}
   relatedBeitraege={relatedBeitraege}
+  heroBild={heroBild}
+  ogImage={heroBild?.og}
 >
   <Fragment set:html={entry.rendered?.html} />
 </EventLayout>
