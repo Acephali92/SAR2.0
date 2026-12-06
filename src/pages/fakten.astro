@@ -6,6 +6,10 @@
  * quiet confidence, precision, and longevity.
  *
  * Features a persistent sticky ToC for desktop navigation.
+ *
+ * Scroll companion (public/scripts/fakten-drone.js): on wide screens a drone
+ * accompanies the chapters marked with data-drone-zone. Kept deliberately
+ * restrained — given the subject it must never read as playful or as a mascot.
  */
 
 import PageLayout from '@layouts/PageLayout.astro';
@@ -200,7 +204,7 @@ const furtherReading = [
       </nav>
 
       <!-- Chapter I: Drone War Crimes -->
-      <section id="kapitel-1" class="chapter" aria-labelledby="chapter-1-title">
+      <section id="kapitel-1" class="chapter" aria-labelledby="chapter-1-title" data-drone-zone>
         <header class="chapter-header">
           <span class="chapter-number">Kapitel I</span>
           <h2 id="chapter-1-title" class="chapter-title">
@@ -281,7 +285,7 @@ const furtherReading = [
       </section>
 
       <!-- Chapter II: Germany's Complicity -->
-      <section id="kapitel-2" class="chapter" aria-labelledby="chapter-2-title">
+      <section id="kapitel-2" class="chapter" aria-labelledby="chapter-2-title" data-drone-zone>
         <header class="chapter-header">
           <span class="chapter-number">Kapitel II</span>
           <h2 id="chapter-2-title" class="chapter-title">
@@ -322,7 +326,7 @@ const furtherReading = [
       </section>
 
       <!-- Chapter III: Wars Through Ramstein -->
-      <section id="kapitel-3" class="chapter" aria-labelledby="chapter-3-title">
+      <section id="kapitel-3" class="chapter" aria-labelledby="chapter-3-title" data-drone-zone>
         <header class="chapter-header">
           <span class="chapter-number">Kapitel III</span>
           <h2 id="chapter-3-title" class="chapter-title">
@@ -486,9 +490,33 @@ const furtherReading = [
       </section>
     </article>
   </div>
+
+  <!-- Scroll companion: decorative, only on wide screens, driven by fakten-drone.js -->
+  <div class="drone-companion" data-drone aria-hidden="true">
+    <div class="drone-craft">
+      <picture>
+        <source
+          type="image/avif"
+          srcset="/images/drohne-400.avif 400w, /images/drohne-795.avif 795w"
+          sizes="13rem"
+        />
+        <img
+          src="/images/drohne-400.png"
+          srcset="/images/drohne-400.png 400w, /images/drohne-795.png 795w"
+          sizes="13rem"
+          width="795"
+          height="400"
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    </div>
+  </div>
 </PageLayout>
 
 <script type="module" src="/scripts/fakten-toc.js"></script>
+<script type="module" src="/scripts/fakten-drone.js"></script>
 
 <style>
   /* ========================================
@@ -1047,6 +1075,80 @@ const furtherReading = [
     font-size: 0.8125rem;
     color: #94a3b8;
     margin-top: 0.125rem;
+  }
+
+  /* ========================================
+     Drone Scroll Companion
+     Only where the right margin beside the ToC is free (≥ 96rem).
+     Position and rotation come from fakten-drone.js via custom properties.
+     ======================================== */
+
+  .drone-companion {
+    display: none;
+  }
+
+  @media (min-width: 96rem) {
+    .drone-companion {
+      display: block;
+      position: fixed;
+      top: 0;
+      right: 1.25rem;
+      z-index: 40;
+      width: clamp(10rem, calc((100vw - 72rem) / 2 - 2rem), 13rem);
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(var(--drone-x, 0px), var(--drone-y, 28vh), 0) rotate(var(--drone-r, 0deg));
+      transform-origin: 45% 55%;
+      transition: opacity 0.9s ease;
+      will-change: transform, opacity;
+    }
+
+    .drone-companion.is-present {
+      opacity: 1;
+    }
+  }
+
+  /* Barely perceptible hover, so it holds position like an aircraft rather than a sticker */
+  .drone-craft {
+    animation: drone-hover 7s ease-in-out infinite alternate;
+  }
+
+  .drone-companion.is-paused .drone-craft {
+    animation-play-state: paused;
+  }
+
+  .drone-craft img {
+    display: block;
+    width: 100%;
+    height: auto;
+    /* Source faces right; mirrored so the nose points at the text */
+    transform: scaleX(-1);
+    opacity: 0.78;
+  }
+
+  @keyframes drone-hover {
+    from {
+      transform: translateY(-3px) rotate(-0.4deg);
+    }
+    to {
+      transform: translateY(3px) rotate(0.4deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drone-craft {
+      animation: none;
+    }
+
+    .drone-companion {
+      transition-duration: 0.2s;
+    }
+  }
+
+  @media print {
+    .drone-companion {
+      display: none;
+    }
   }
 
   /* Screen reader only */
