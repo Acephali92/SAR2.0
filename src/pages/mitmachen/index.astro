@@ -3,19 +3,15 @@
  * @page MitmachenIndex
  * @description Hub page for all engagement options in the mitmachen section.
  *              Displays engagement cards, impact stats, and quick action buttons.
- *              Hero: demonstration photo next to the text (from lg), below it on smaller screens.
- *              Before the contact section: the human chain photo, bridging white and dark.
+ *              Poster style of the homepage hero (black uppercase type, red bar): hero with
+ *              the campaign figures, and a dark closing block of quote and contact.
  *
  * @accessibility
  * - All sections have appropriate aria-labels
  * - Cards are focusable with visible focus states
- * - Card images have empty alt text (decorative); both photos have descriptive alt text
+ * - Card images have empty alt text (decorative)
  * - Proper heading hierarchy maintained
- *
- * Photos: press photos used with permission, credit visible below each photo (human chain:
- * only once the photographer is confirmed, see docs/REDAKTION-TODO.md).
- * Served as the unmodified original JPEGs: a WebP re-encode only saved space at a quality
- * with a second lossy generation (q75: about −20 %, q80: about −6 %).
+ * - Headings on dark backgrounds set text-white (the base style colours h1-h6 slate-900)
  */
 
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -100,27 +96,6 @@ const ctaImages: Record<string, string> = {
   petition: '/images/aufruf-unterzeichnen.jpg',
 };
 
-/**
- * Photos of the hero and the closing section. Both are shown uncropped at their original
- * size (no upscaling); credit is required and shown visibly.
- */
-const demoFoto = {
-  src: '/images/mitmachen-demonstration-910.jpg',
-  width: 910,
-  height: 568,
-  alt: 'Demonstrationszug auf einer Straße: Vorne tragen Menschen ein langes Transparent mit der Aufschrift „Stopp Ramstein“, dahinter folgen viele weitere mit Schildern wie „NO to the Killer Terror DRONES!“ und Regenbogen-Friedensfahnen.',
-  nachweis: 'Michael B. Keller / Stars and Stripes',
-};
-
-const menschenketteFoto = {
-  src: '/images/mitmachen-menschenkette-819.jpg',
-  width: 819,
-  height: 460,
-  alt: 'Menschen stehen am Straßenrand in einer langen Reihe und halten sich an den Händen; rechts im Vordergrund das Ortsschild „Ramstein-Miesenbach“.',
-  /** Urheber noch nicht bestätigt (docs/REDAKTION-TODO.md); bis dahin ohne Namen. */
-  nachweis: null as string | null,
-};
-
 // ---------------------------------------------------------------------------
 // Icons (SVG paths for inline rendering)
 // ---------------------------------------------------------------------------
@@ -143,91 +118,44 @@ const icons = {
     <Header />
 
     <main id="main-content" class="flex-1">
-      <!-- Hero Section -->
+      <!-- Hero Section: poster style as on the homepage (black uppercase type, red bar), no decoration -->
       <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white" aria-labelledby="hero-heading">
-        <!-- Decorative elements -->
-        <div class="absolute inset-0 overflow-hidden" aria-hidden="true">
-          <div class="absolute -top-40 -right-40 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-3xl"></div>
-          <div class="absolute -bottom-40 -left-40 w-[400px] h-[400px] bg-amber-500/10 rounded-full blur-3xl"></div>
-          <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-emerald-500/5 rounded-full blur-3xl"></div>
-          <!-- Grid pattern -->
-          <div class="absolute inset-0 opacity-[0.03]" style="background-image: url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;);"></div>
-        </div>
-
-        <div class="relative container mx-auto px-4 pt-16 pb-24 md:pt-24 md:pb-32 lg:pt-28 lg:pb-36 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:items-center lg:gap-10">
-          <div class="max-w-4xl">
-            <!-- Eyebrow -->
-            <p class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-sm border border-white/10 text-sky-400 font-medium mb-6 text-sm">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
-              </svg>
+        <div class="relative container mx-auto px-4 pt-16 pb-24 md:pt-24 md:pb-32 lg:pt-28 lg:pb-36 lg:grid lg:grid-cols-12 lg:items-end lg:gap-12">
+          <div class="lg:col-span-7">
+            <p class="mb-6 text-sm font-semibold uppercase tracking-widest text-slate-300">
               Gemeinsam für den Frieden
             </p>
 
-            <h1 id="hero-heading" class="text-4xl md:text-5xl lg:text-4xl xl:text-6xl font-bold mb-6 text-balance leading-tight text-white">
+            <h1 id="hero-heading" class="mb-6 text-[2.25rem] font-black uppercase leading-[0.9] tracking-tight text-white sm:text-4xl md:text-5xl lg:text-4xl xl:text-6xl">
               Werden Sie Teil<br class="hidden sm:block" />
-              <span class="text-transparent bg-clip-text bg-gradient-to-r from-sky-400 to-emerald-400">der Bewegung</span>
+              der Bewegung
             </h1>
 
-            <p class="text-xl md:text-2xl lg:text-xl xl:text-2xl text-slate-300 leading-relaxed max-w-2xl mb-10">
+            <div class="mb-8 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>
+
+            <p class="max-w-2xl text-xl leading-relaxed text-slate-300 md:text-2xl lg:text-xl xl:text-2xl">
               Die Kampagne Stopp Air Base Ramstein lebt vom Engagement vieler Menschen.
               <strong class="text-white">Jeder Beitrag zählt</strong> — ob durch Ihre Unterschrift, eine Spende oder aktive Mitarbeit.
             </p>
-
-            <!-- Impact stats -->
-            <div class="flex flex-wrap gap-6 md:gap-10 lg:grid lg:grid-cols-3 lg:gap-4">
-              <div class="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                <div class="w-14 h-14 lg:w-11 lg:h-11 shrink-0 rounded-2xl lg:rounded-xl bg-amber-500/20 flex items-center justify-center">
-                  <svg class="w-7 h-7 lg:w-6 lg:h-6 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                  </svg>
-                </div>
-                <div>
-                  <p class="text-3xl md:text-4xl lg:text-2xl xl:text-3xl font-bold text-white">{zahl(aufruf2015.unterschriften)}</p>
-                  <p class="text-sm text-slate-400">Unterschriften <span class="whitespace-nowrap">2015–2026</span></p>
-                </div>
-              </div>
-              <div class="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                <div class="w-14 h-14 lg:w-11 lg:h-11 shrink-0 rounded-2xl lg:rounded-xl bg-emerald-500/20 flex items-center justify-center">
-                  <svg class="w-7 h-7 lg:w-6 lg:h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <p class="text-3xl md:text-4xl lg:text-2xl xl:text-3xl font-bold text-white">500+</p>
-                  <p class="text-sm text-slate-400">Aktive Unterstützer</p>
-                </div>
-              </div>
-              <div class="flex items-center gap-4 lg:flex-col lg:items-start lg:gap-3">
-                <div class="w-14 h-14 lg:w-11 lg:h-11 shrink-0 rounded-2xl lg:rounded-xl bg-sky-500/20 flex items-center justify-center">
-                  <svg class="w-7 h-7 lg:w-6 lg:h-6 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                  </svg>
-                </div>
-                <div>
-                  <p class="text-3xl md:text-4xl lg:text-2xl xl:text-3xl font-bold text-white">10+</p>
-                  <p class="text-sm text-slate-400">Jahre Engagement</p>
-                </div>
-              </div>
-            </div>
           </div>
 
-          <!-- Demonstration photo: uncropped, edges fading into the dark background (no glow, no filter) -->
-          <figure class="mt-12 lg:mt-0">
-            <img
-              src={demoFoto.src}
-              width={demoFoto.width}
-              height={demoFoto.height}
-              alt={demoFoto.alt}
-              class="hero-foto block h-auto w-full rounded-3xl"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-            <figcaption class="mt-3 text-xs text-slate-400 text-right">
-              Foto: {demoFoto.nachweis}
-            </figcaption>
-          </figure>
+          <!-- Impact stats: the signatures as the poster figure, the other two below -->
+          <dl class="mt-12 border-t border-white/15 pt-8 lg:col-span-5 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+            <div class="flex flex-col-reverse">
+              <dt class="mt-3 text-base text-slate-300">Unterschriften <span class="whitespace-nowrap">2015–2026</span></dt>
+              <dd class="m-0 text-6xl font-black leading-none tabular-nums text-white xl:text-7xl">{zahl(aufruf2015.unterschriften)}</dd>
+            </div>
+            <div class="mt-8 grid grid-cols-2 gap-6 border-t border-white/15 pt-6">
+              <div class="flex flex-col-reverse">
+                <dt class="mt-2 text-sm text-slate-300">Aktive Unterstützer</dt>
+                <dd class="m-0 text-3xl font-black leading-none tabular-nums text-white">500+</dd>
+              </div>
+              <div class="flex flex-col-reverse">
+                <dt class="mt-2 text-sm text-slate-300">Jahre Engagement</dt>
+                <dd class="m-0 text-3xl font-black leading-none tabular-nums text-white">10+</dd>
+              </div>
+            </div>
+          </dl>
         </div>
 
         <!-- Wave divider -->
@@ -398,71 +326,41 @@ const icons = {
         </div>
       </section>
 
-      <!-- Testimonial / Quote Section -->
-      <section class="pt-16 pb-10 md:pt-20 md:pb-12 bg-white">
-        <div class="container mx-auto px-4">
-          <div class="max-w-4xl mx-auto text-center">
-            <svg class="w-12 h-12 text-slate-300 mx-auto mb-6" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M14.017 21v-7.391c0-5.704 3.731-9.57 8.983-10.609l.995 2.151c-2.432.917-3.995 3.638-3.995 5.849h4v10h-9.983zm-14.017 0v-7.391c0-5.704 3.748-9.57 9-10.609l.996 2.151c-2.433.917-3.996 3.638-3.996 5.849h3.983v10h-9.983z" />
-            </svg>
-            <blockquote class="text-2xl md:text-3xl font-medium text-slate-800 leading-relaxed mb-8">
-              „Von deutschem Boden darf nie wieder Krieg ausgehen. Gemeinsam kämpfen wir für eine friedlichere Welt."
+      <!-- Closing block: quote and contact on one dark surface. Its top edge mirrors the hero wave. -->
+      <div class="bg-slate-50" aria-hidden="true">
+        <svg class="block w-full h-12 md:h-16 text-slate-900" viewBox="0 0 1440 48" fill="currentColor" preserveAspectRatio="none">
+          <path d="M0,48 C240,16 480,0 720,0 C960,0 1200,16 1440,48 Z"></path>
+        </svg>
+      </div>
+
+      <!-- Quote Section: poster style -->
+      <section class="bg-slate-900 text-white" aria-label="Zitat">
+        <div class="container mx-auto px-4 pt-10 pb-14 md:pt-14 md:pb-20">
+          <figure class="max-w-4xl mx-auto">
+            <blockquote class="mb-8 border-l-0 pl-0 text-3xl font-black uppercase not-italic leading-[1.05] tracking-tight text-white md:text-4xl">
+              „Von deutschem Boden darf nie wieder Krieg ausgehen. Gemeinsam kämpfen wir für eine friedlichere Welt.“
             </blockquote>
-            <div class="flex items-center justify-center gap-4">
-              <div class="w-px h-8 bg-slate-300"></div>
-              <p class="text-slate-600 font-medium">Kampagne Stopp Air Base Ramstein</p>
-              <div class="w-px h-8 bg-slate-300"></div>
-            </div>
-          </div>
+            <div class="mb-6 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>
+            <figcaption class="text-sm font-semibold uppercase tracking-widest text-slate-300">
+              Kampagne Stopp Air Base Ramstein
+            </figcaption>
+          </figure>
         </div>
       </section>
 
-      <!-- Human chain photo: bridges the white quote section and the dark contact section.
-           The dark half starts with the hero wave, mirrored. -->
-      <div class="relative bg-white">
-        <div class="absolute inset-x-0 bottom-0 h-1/2 bg-slate-900" aria-hidden="true">
-          <svg class="absolute bottom-full left-0 w-full h-12 md:h-16 text-slate-900" viewBox="0 0 1440 48" fill="currentColor" preserveAspectRatio="none">
-            <path d="M0,48 C240,16 480,0 720,0 C960,0 1200,16 1440,48 Z"></path>
-          </svg>
-        </div>
-        <div class="relative container mx-auto px-4">
-          <figure class="max-w-5xl mx-auto">
-            <img
-              src={menschenketteFoto.src}
-              width={menschenketteFoto.width}
-              height={menschenketteFoto.height}
-              alt={menschenketteFoto.alt}
-              class="block h-auto w-full rounded-2xl shadow-2xl shadow-slate-900/30"
-              loading="lazy"
-              decoding="async"
-            />
-            {menschenketteFoto.nachweis && (
-              <figcaption class="mt-3 text-xs text-slate-400 text-right">
-                Foto: {menschenketteFoto.nachweis}
-              </figcaption>
-            )}
-          </figure>
-        </div>
-      </div>
-
       <!-- Contact Section -->
-      <section class="bg-slate-900 text-white">
-        <div class="container mx-auto px-4 pt-12 pb-12 md:pt-14 md:pb-16">
-          <div class="max-w-3xl mx-auto text-center">
-            <div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-slate-800 mb-6">
-              <svg class="w-8 h-8 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-              </svg>
-            </div>
-            <h2 class="text-2xl md:text-3xl font-bold mb-4 text-white">
+      <section class="bg-slate-900 text-white" aria-labelledby="contact-heading">
+        <div class="container mx-auto px-4 pb-14 md:pb-20">
+          <div class="max-w-4xl mx-auto border-t border-white/10 pt-12 md:pt-14">
+            <h2 id="contact-heading" class="text-2xl md:text-3xl font-bold mb-4 text-white">
               Haben Sie Fragen?
             </h2>
-            <p class="text-lg text-slate-400 mb-6">
+            <p class="max-w-2xl text-lg text-slate-300 mb-6">
               Wir sind für Sie da und beantworten gerne alle Ihre Fragen zur Kampagne und den Möglichkeiten der Unterstützung.
             </p>
             <a
               href="mailto:info@stoppramstein.de"
-              class="inline-flex items-center gap-2 text-xl font-semibold text-sky-400 hover:text-sky-300 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 focus:ring-offset-slate-900 rounded px-2 py-1"
+              class="-ml-2 inline-flex items-center gap-2 text-xl font-semibold text-sky-400 hover:text-sky-300 transition-colors focus:outline-none focus:ring-2 focus:ring-sky-500 focus:ring-offset-2 focus:ring-offset-slate-900 rounded px-2 py-1"
             >
               <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
@@ -477,22 +375,3 @@ const icons = {
     <Footer />
   </div>
 </BaseLayout>
-
-<style>
-  /*
-   * Hero photo: edges fade into the dark hero background instead of a hard rectangle.
-   * Two linear gradients intersect: narrow on the left (the banner starts close to the
-   * left edge of the photo), wider on the right, top and bottom (trees, sky, road).
-   * Without mask support, the rounded corners remain.
-   */
-  .hero-foto {
-    -webkit-mask-image:
-      linear-gradient(to right, transparent 0, #000 3%, #000 88%, transparent 100%),
-      linear-gradient(to bottom, transparent 0, #000 10%, #000 88%, transparent 100%);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to right, transparent 0, #000 3%, #000 88%, transparent 100%),
-      linear-gradient(to bottom, transparent 0, #000 10%, #000 88%, transparent 100%);
-    mask-composite: intersect;
-  }
-</style>
