@@ -20,6 +20,7 @@
 import BaseLayout from './BaseLayout.astro';
 import Header from '@components/global/Header.astro';
 import Footer from '@components/global/Footer.astro';
+import type { TerminHeroBild } from '@/data/termin-hero';
 
 interface Props {
   title: string;
@@ -42,6 +43,8 @@ interface Props {
   };
   /** Zugehörige Beiträge (M6), gerendert als "Zugehöriger Beitrag"-Block */
   relatedBeitraege?: Array<{ slug: string; title: string }>;
+  /** Header-Bild aus src/data/termin-hero.ts. Mit Bild: geteilter Hero auf dunklem Violett. */
+  heroBild?: TerminHeroBild;
   canonicalUrl?: string;
   ogImage?: string;
 }
@@ -57,6 +60,7 @@ const {
   eventStatus = 'upcoming',
   image,
   relatedBeitraege = [],
+  heroBild,
   canonicalUrl,
   ogImage,
 } = Astro.props;
@@ -102,6 +106,38 @@ const statusStyles = {
 };
 
 const currentStatus = statusStyles[eventStatus];
+
+// Hero-Varianten: ohne heroBild der helle, zentrierte Text-Hero; mit heroBild geteilt
+// (mobil Bild oben, ab lg Text links und Bild rechts) auf dunklem Violett passend zur Grafik.
+// Fokusrahmen im dunklen Hero weiß statt im globalen Blau, damit er sichtbar bleibt.
+const hero = heroBild
+  ? {
+      section:
+        'relative isolate overflow-hidden bg-gradient-to-br from-[#12043a] via-[#1d0861] to-[#12043a] py-8 text-white lg:py-20 [&_a:focus-visible]:outline-white',
+      grid: 'mx-auto grid max-w-6xl items-center gap-6 lg:grid-cols-2 lg:gap-14',
+      text: 'order-2 text-center lg:order-1 lg:text-left',
+      justify: 'justify-center lg:justify-start',
+      typeBadge: 'bg-white/10 text-violet-100 ring-1 ring-inset ring-white/20',
+      title: 'text-white',
+      description: 'text-violet-100',
+      details: 'gap-x-6 gap-y-3 text-white',
+      icon: 'text-orange-300',
+      secondaryButton: 'border-white/70 text-white hover:bg-white/10',
+      line: 'via-fuchsia-400/50',
+    }
+  : {
+      section: 'relative bg-surface-800 py-16 lg:py-24',
+      grid: 'mx-auto max-w-3xl text-center',
+      text: '',
+      justify: 'justify-center',
+      typeBadge: 'bg-surface-700 text-content-secondary',
+      title: '',
+      description: 'text-content-secondary',
+      details: 'gap-6 text-content-primary',
+      icon: 'text-accent-amber',
+      secondaryButton: 'border-content-primary text-content-primary hover:bg-surface-700',
+      line: 'via-surface-600',
+    };
 ---
 
 <BaseLayout
@@ -114,13 +150,22 @@ const currentStatus = statusStyles[eventStatus];
     <Header />
 
     <main id="main-content" class="flex-1">
-      <!-- Hero Section -->
-      <section class="relative bg-surface-800 py-16 lg:py-24">
+      <!-- Hero Section (mit heroBild: geteilt, Text und Bild nebeneinander auf dunklem Violett) -->
+      <section class={hero.section} aria-labelledby="event-title">
+        {
+          heroBild && (
+            <div class="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
+              <div class="absolute -right-24 top-0 h-96 w-96 rounded-full bg-fuchsia-600/25 blur-3xl" />
+              <div class="absolute -bottom-32 left-0 h-80 w-80 rounded-full bg-violet-500/20 blur-3xl" />
+            </div>
+          )
+        }
         <div class="container mx-auto px-4 md:px-6">
-          <div class="mx-auto max-w-3xl text-center">
+          <div class={hero.grid}>
+            <div class={hero.text}>
             <!-- Event Type Badge -->
-            <div class="mb-4 flex items-center justify-center gap-3">
-              <span class="rounded-full bg-surface-700 px-3 py-1 text-xs font-medium uppercase tracking-wider text-content-secondary">
+            <div class={`mb-4 flex items-center gap-3 ${hero.justify}`}>
+              <span class={`rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wider ${hero.typeBadge}`}>
                 {eventTypeLabels[eventType]}
               </span>
               <span class={`rounded-full px-3 py-1 text-xs font-medium ${currentStatus.class}`}>
@@ -129,20 +174,20 @@ const currentStatus = statusStyles[eventStatus];
             </div>
 
             <!-- Title -->
-            <h1 class="mb-6 text-4xl font-bold text-balance md:text-5xl lg:text-6xl">
+            <h1 id="event-title" class={`mb-6 text-4xl font-bold text-balance md:text-5xl lg:text-6xl ${hero.title}`}>
               {title}
             </h1>
 
             <!-- Description -->
-            <p class="mb-8 text-lg text-content-secondary md:text-xl">
+            <p class={`mb-8 text-lg md:text-xl ${hero.description}`}>
               {description}
             </p>
 
             <!-- Event Details Bar -->
-            <div class="flex flex-wrap items-center justify-center gap-6 text-content-primary">
+            <div class={`flex flex-wrap items-center ${hero.justify} ${hero.details}`}>
               <!-- Date -->
               <div class="flex items-center gap-2">
-                <svg class="h-5 w-5 text-accent-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class={`h-5 w-5 ${hero.icon}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
                 <span class="font-medium">{formatDateRange(startDate, endDate)}</span>
@@ -150,7 +195,7 @@ const currentStatus = statusStyles[eventStatus];
 
               <!-- Location -->
               <div class="flex items-center gap-2">
-                <svg class="h-5 w-5 text-accent-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class={`h-5 w-5 ${hero.icon}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
@@ -163,7 +208,7 @@ const currentStatus = statusStyles[eventStatus];
             <!-- CTA Buttons -->
             {
               eventStatus === 'upcoming' && (
-                <div class="mt-8 flex flex-wrap justify-center gap-4">
+                <div class={`mt-8 flex flex-wrap gap-4 ${hero.justify}`}>
                   {registrationUrl && (
                     <a
                       href={registrationUrl}
@@ -172,25 +217,58 @@ const currentStatus = statusStyles[eventStatus];
                       class="inline-flex items-center gap-2 rounded-md bg-accent-amber px-6 py-3 font-semibold text-white no-underline transition-colors hover:bg-amber-400"
                     >
                       Jetzt anmelden
-                      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
                       </svg>
                     </a>
                   )}
                   <a
                     href="/mitmachen/spenden/"
-                    class="inline-flex items-center gap-2 rounded-md border border-content-primary px-6 py-3 font-semibold text-content-primary no-underline transition-colors hover:bg-surface-700"
+                    class={`inline-flex items-center gap-2 rounded-md border px-6 py-3 font-semibold no-underline transition-colors ${hero.secondaryButton}`}
                   >
                     Veranstaltung unterstützen
                   </a>
                 </div>
               )
             }
+            </div>
+
+            <!-- Header-Bild (src/data/termin-hero.ts): mobil oben, ab lg rechts; unbeschnitten 16:9 -->
+            {
+              heroBild && (
+                <figure class="relative order-1 m-0 lg:order-2">
+                  <div class="absolute -inset-3 rounded-[1.75rem] bg-gradient-to-tr from-orange-500/40 via-fuchsia-500/30 to-violet-500/40 blur-2xl" aria-hidden="true" />
+                  <div class="relative overflow-hidden rounded-2xl shadow-2xl shadow-black/50 ring-1 ring-white/15">
+                    <picture>
+                      <source type="image/webp" srcset={heroBild.webp} sizes="(min-width: 1024px) 50vw, 100vw" />
+                      <img
+                        src={heroBild.src}
+                        srcset={heroBild.jpg}
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        width={heroBild.width}
+                        height={heroBild.height}
+                        alt={heroBild.alt}
+                        class="block aspect-video h-auto w-full object-cover"
+                        loading="eager"
+                        fetchpriority="high"
+                        decoding="async"
+                      />
+                    </picture>
+                  </div>
+                  <figcaption class="relative mt-2 text-center text-xs text-violet-200 lg:text-right">
+                    Grafik:{' '}
+                    <a href={heroBild.nachweisUrl} target="_blank" rel="noopener noreferrer" class="text-violet-100 underline decoration-1 underline-offset-2 hover:text-white">
+                      {heroBild.nachweis}<span class="sr-only"> (öffnet in neuem Tab)</span>
+                    </a>
+                  </figcaption>
+                </figure>
+              )
+            }
           </div>
         </div>
 
         <!-- Decorative gradient -->
-        <div class="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-surface-600 to-transparent"></div>
+        <div class={`absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent to-transparent ${hero.line}`}></div>
       </section>
 
       <!-- Main Content -->
