@@ -16,19 +16,21 @@
 
 import { execFileSync } from 'child_process';
 import { existsSync, readFileSync } from 'fs';
-import { dirname, resolve, sep } from 'path';
+import { dirname, posix, resolve, sep } from 'path';
 import { fileURLToPath } from 'url';
 
 export const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const AUSNAHMEN_DATEI = 'scripts/regel-ausnahmen.json';
 
-// Alle Pfade stammen aus Konstanten der Prüfskripte, aus `git ls-files` oder aus dist/.
-// Die Prüfung unten hält jeden von ihnen im Repository.
+// Repo-relativer Pfad → absoluter Pfad. Pfade kommen aus Konstanten der Prüfskripte, aus
+// `git ls-files` oder aus Links in dist/. Normalisiert ohne path.resolve/join: „..“ am Anfang,
+// absolute Pfade und Laufwerksbuchstaben werden abgewiesen, der Pfad bleibt im Repository.
 export function repoPath(path) {
-  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
-  const full = resolve(ROOT, path);
-  if (full !== ROOT && !full.startsWith(ROOT + sep)) throw new Error(`${path} liegt außerhalb des Repositorys`);
-  return full;
+  const rel = posix.normalize(String(path).replaceAll('\\', '/'));
+  if (rel === '..' || rel.startsWith('../') || posix.isAbsolute(rel) || /^[A-Za-z]:/.test(rel)) {
+    throw new Error(`${path} liegt außerhalb des Repositorys`);
+  }
+  return rel === '.' ? ROOT : `${ROOT}${sep}${rel.split('/').join(sep)}`;
 }
 
 export const exists = (path) => existsSync(repoPath(path));

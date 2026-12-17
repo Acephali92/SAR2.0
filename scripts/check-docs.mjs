@@ -4,7 +4,7 @@
  *
  *   §2.2  Versionsangaben: nur Hauptversionen, passend zu package.json/cms/package.json
  *   §2.3  Node.js: engines, .nvmrc, CI, Dockerfiles und statichost.yml passen zusammen
- *   §12.1 Doku beschreibt Vorhandenes: Pfade, npm-Befehle, Umgebungsvariablen
+ *   §12.1 Doku beschreibt Vorhandenes: Pfade, Dateinamen, npm-Befehle, Links und Abschnitte, Umgebungsvariablen
  *   §12.2 Jede Regel hat genau eine Prüfangabe, jede Prüfung gehört zu einer Regel, §-Verweise gültig
  *   §12.3 Jede Ausnahme in scripts/regel-ausnahmen.json ist vollständig und belegt
  *
@@ -24,6 +24,7 @@ import {
   readJson,
   readText,
   trackedFiles,
+  withoutInlineCode,
 } from './lib/regelwerk.mjs';
 
 // Dokumente, die den aktuellen Stand beschreiben. Nicht geprüft werden historische und planende
@@ -209,11 +210,20 @@ function checkDocContent(report) {
   const scripts = { root: Object.keys(pkg('root').scripts ?? {}), cms: Object.keys(pkg('cms').scripts ?? {}) };
 
   const oberste = new Set([...alle].map((f) => f.split('/')[0]));
+  const dateinamen = new Set([...alle].map((f) => f.split('/').pop()));
   for (const file of DOCS) {
     const basis = dirname(file) === '.' ? '' : `${dirname(file)}/`;
     for (const { line, text } of lines(readText(file), { skipCodeBlocks: true })) {
       for (const token of backticked(text)) {
         const clean = token.replace(/:\d+(-\d+)?$/, '').replace(/#.*$/, '');
+        // Dateiname ohne Ordner („check-links.mjs“): muss irgendwo im Repository liegen
+        if (/^[\w.-]+\.(mjs|js|ts|tsx|astro|sh|py)$/.test(clean) && !ERZEUGT.test(clean) && !dateinamen.has(clean)) {
+          report('§12.1', file, `\`${token}\` gibt es nirgends im Repository.`, line);
+        }
+        // Skriptname ohne „npm run“ („check-csp“)
+        if (/^check-[a-z-]+$/.test(clean) && !scripts.root.includes(clean)) {
+          report('§12.1', file, `\`${token}\`: Skript gibt es nicht in package.json.`, line);
+        }
         if (!looksLikePath(clean)) continue;
         // „../docs/x.md“ relativ zum Dokument, sonst relativ zum Hauptordner (in cms/README.md auch zu cms/)
         const kandidaten = /^\.\.?\//.test(clean)
@@ -228,6 +238,8 @@ function checkDocContent(report) {
       }
     }
   }
+
+  checkLinks(report, vorhanden);
 
   // Umgebungsvariablen: cms/.env.example ⇔ cms/README.md, Code liest nur Dokumentiertes
   const envExample = [...readText('cms/.env.example').matchAll(/^([A-Z][A-Z0-9_]+)=/gm)].map((m) => m[1]);
@@ -252,6 +264,53 @@ function checkDocContent(report) {
       if (['NODE_ENV', 'DEV', 'PROD', 'MODE', 'BASE_URL', 'SITE'].includes(name)) continue;
       const beschrieben = docsText.includes(`\`${name}\``) || envExample.includes(name) || gesetztWoerter.has(name) || kommentarWoerter.has(name);
       if (!beschrieben) report('§12.1', f, `Umgebungsvariable ${name} ist weder in einem Dokument noch in cms/.env.example, Compose-Datei, Dockerfile oder im Kommentar der Datei beschrieben.`);
+    }
+  }
+}
+
+// Markdown-Links: Datei vorhanden, #Abschnitt vorhanden. Auch in den planenden Dokumenten,
+// denn ein Link auf eine Datei oder Überschrift beschreibt den heutigen Stand.
+const LINK_DOCS = [...DOCS, 'docs/OFFENE-PUNKTE.md', 'docs/REDAKTION-TODO.md'];
+
+// Anker wie GitHub: Kleinbuchstaben, Satzzeichen entfernt, jedes Leerzeichen ein Bindestrich,
+// Wiederholungen mit -1, -2 …
+function anker(file) {
+  const gezaehlt = new Map();
+  const ergebnis = new Set();
+  for (const { text } of lines(readText(file), { skipCodeBlocks: true })) {
+    const m = /^#{1,6}\s+(.+?)\s*#*\s*$/.exec(text);
+    if (!m) continue;
+    const basis = m[1]
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N}\p{Pc} -]/gu, '')
+      .replace(/ /g, '-');
+    const n = gezaehlt.get(basis) ?? 0;
+    gezaehlt.set(basis, n + 1);
+    ergebnis.add(n === 0 ? basis : `${basis}-${n}`);
+  }
+  return ergebnis;
+}
+
+function checkLinks(report, vorhanden) {
+  const ankerCache = new Map();
+  const ankerVon = (f) => ankerCache.get(f) ?? ankerCache.set(f, anker(f)).get(f);
+  for (const file of LINK_DOCS) {
+    const basis = dirname(file) === '.' ? '' : `${dirname(file)}/`;
+    for (const { line, text } of lines(readText(file), { skipCodeBlocks: true })) {
+      for (const m of withoutInlineCode(text).matchAll(/\]\(([^)\s]+)\)/g)) {
+        const ziel = m[1];
+        if (/^([a-z]+:|\/)/i.test(ziel)) continue; // externe Adresse oder Seitenadresse
+        const [pfadTeil, abschnitt] = ziel.split('#');
+        const pfad = pfadTeil ? posix.normalize(`${basis}${pfadTeil}`).replace(/\/$/, '') : file;
+        if (pfadTeil && !vorhanden(pfad)) {
+          report('§12.1', file, `Link auf \`${ziel}\`: ${pfad} existiert nicht.`, line);
+          continue;
+        }
+        if (abschnitt && pfad.endsWith('.md') && !ankerVon(pfad).has(decodeURIComponent(abschnitt))) {
+          report('§12.1', file, `Link auf \`${ziel}\`: Abschnitt #${abschnitt} gibt es in ${pfad} nicht.`, line);
+        }
+      }
     }
   }
 }

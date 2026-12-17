@@ -6,24 +6,30 @@ Dieses Verzeichnis ist ein **eigenständiges npm-Projekt** (eigene `package.json
 
 **Warum eigenständig statt ein gemeinsames Projekt?** Payload und Astro sind zwei völlig unabhängige Software-Ökosysteme mit eigenem Update-Rhythmus. In einem gemeinsamen Workspace würde eine Aktualisierung von Payload/Next.js/React potenziell auch Abhängigkeiten der öffentlichen Astro-Seite anfassen (und umgekehrt) — mit dem Risiko, dass ein Update am CMS versehentlich die öffentliche, statische Seite verändert oder ein Astro-Update das CMS zerbricht. Die Trennung in zwei npm-Projekte macht dieses Risiko strukturell unmöglich: Ein `npm install` in `cms/` kann `package.json` im Repo-Wurzelverzeichnis gar nicht berühren.
 
-Für den großen Zusammenhang (Architektur, Datenfluss, warum diese Trennung) siehe [`../docs/ARCHITEKTUR.md`](../docs/ARCHITEKTUR.md). Für Betrieb/Deployment auf dem Produktionsserver siehe [`../docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md). Für die redaktionelle Bedienungsanleitung siehe [`../docs/INHALTE-PFLEGEN.md`](../docs/INHALTE-PFLEGEN.md), Teil B. Dieses README richtet sich an **Entwicklung/technische Betreuung**, die lokal an `cms/` arbeiten.
+Für den großen Zusammenhang (Architektur, Datenfluss, warum diese Trennung) siehe [`../docs/ARCHITEKTUR.md`](../docs/ARCHITEKTUR.md). Für Betrieb/Deployment auf dem Produktionsserver siehe [`../docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md). Für die redaktionelle Bedienungsanleitung siehe [`../docs/INHALTE-PFLEGEN.md`](../docs/INHALTE-PFLEGEN.md). Dieses README richtet sich an **Entwicklung/technische Betreuung**, die lokal an `cms/` arbeiten.
 
 ## Schnellstart (lokale Entwicklung)
 
-Voraussetzungen: Node.js ≥ 22, Docker (für Postgres).
+Voraussetzungen: Node.js ≥ 22, Docker (für Postgres). Postgres läuft im Container, Payload nativ auf dem Rechner.
 
 ```bash
 cd cms
 cp .env.example .env
-# .env ausfüllen: DATABASE_URI kann so bleiben, wenn Postgres per Docker läuft;
-# PAYLOAD_SECRET mit `openssl rand -base64 48` erzeugen; SMTP/Webhook-Werte können
-# für lokale Entwicklung Platzhalter bleiben (Passwort-Reset/Rebuild-Mail laufen dann nicht).
-
-cp docker-compose.override.yml.example docker-compose.override.yml   # legt u. a. den postgres-Port offen
-docker compose up -d postgres   # nur die Datenbank lokal starten
+cp docker-compose.override.yml.example docker-compose.override.yml   # öffnet den Postgres-Port 5432
+echo "ein-lokales-passwort" > secrets/postgres_password.txt          # Compose verlangt die Datei
+docker compose up -d postgres   # nur die Datenbank starten
 npm install
 npm run dev                      # Payload-Admin unter http://localhost:3000/admin
 ```
+
+In `.env` vor dem ersten Start anpassen:
+
+- `DATABASE_URI=postgres://payload:ein-lokales-passwort@localhost:5432/payload`: Host `localhost` statt `postgres`, denn der Name `postgres` gilt nur innerhalb des Compose-Netzes. Passwort wie in `secrets/postgres_password.txt`.
+- `PAYLOAD_SECRET`: mit `openssl rand -base64 48` erzeugen.
+- `PAYLOAD_PUBLIC_SERVER_URL=http://localhost:3000`.
+- SMTP- und Webhook-Werte können Platzhalter bleiben; dann wird lokal kein Rebuild ausgelöst und keine Mail verschickt.
+
+*Aus `.env.example` und `docker-compose.yml` abgeleitet; seit dem Audit 2026-12 nicht erneut lokal durchgespielt.*
 
 Beim ersten Aufruf von `/admin` fragt Payload nach einem ersten Admin-Nutzer — danach in der Admin-UI weitere Nutzer mit passender Rolle anlegen (siehe [Rollen](#rollen-m2) unten).
 
@@ -101,7 +107,7 @@ Vollständige Liste mit Kommentaren: [`.env.example`](./.env.example). Kurzrefer
 | `PAYLOAD_SECRET` | Signiert Sessions/Tokens — lang, zufällig, geheim |
 | `PAYLOAD_PUBLIC_SERVER_URL` | Öffentliche URL der Redaktionsoberfläche |
 | `UPLOAD_DIR` | Ablageort für Medien-Uploads |
-| `SMTP_*`, `REDAKTION_NOTIFY_EMAIL` | Passwort-Reset-Mails (M1) und Rebuild-Fehlerbenachrichtigung (M9) |
+| `SMTP_*`, `REDAKTION_NOTIFY_EMAIL` | Fehlerbenachrichtigung des Rebuild-Webhooks (M9, `webhook/rebuild-server.mjs`). Payload selbst nutzt sie nicht: Es ist kein E-Mail-Adapter konfiguriert, „Passwort vergessen?“ verschickt deshalb keine Mail (siehe `docs/OFFENE-PUNKTE.md`). |
 | `REBUILD_WEBHOOK_URL` / `REBUILD_WEBHOOK_SECRET` | M9: Trigger für den Astro-Rebuild |
 | `PAYLOAD_API_TOKEN` | API-Key eines Service-Nutzers, mit dem der Astro-Build lesend zugreift (siehe unten) |
 | `OFFSITE_RCLONE_REMOTE` | Ziel der Offsite-Kopie des Backups (Backup zurückgestellt, siehe `docs/OFFENE-PUNKTE.md`) |
@@ -114,11 +120,11 @@ Vollständige Liste mit Kommentaren: [`.env.example`](./.env.example). Kurzrefer
 
 | Rolle | Darf |
 |-------|------|
-| `autor` | Eigene Beiträge/Termine anlegen, bearbeiten, zur Freigabe einreichen |
-| `redaktion` | Zusätzlich: alle Inhalte einsehen, freigeben, veröffentlichen, zurückziehen |
-| `admin` | Zusätzlich: Nutzer anlegen und Rollen verwalten |
+| `autor` | Beiträge/Termine anlegen; eigene lesen, bearbeiten, zur Freigabe einreichen, als Entwurf löschen; fremde nur veröffentlichte lesen; Medien hochladen |
+| `redaktion` | Zusätzlich: alle Inhalte bearbeiten, jeden Statuswechsel, löschen; Medien ändern und löschen |
+| `admin` | Zusätzlich: Nutzer anlegen, löschen, Rollen ändern |
 
-Umgesetzt in `src/collections/Users.ts` (Feld `role`) und den Access-Funktionen in `src/access/`.
+Umgesetzt in `src/collections/Users.ts` (Feld `role`) und den Access-Funktionen in `src/access/`. `access.update` (`ownDraftOrRedaktion.ts`) prüft nur den Ersteller, nicht den Status: Autor kann eigene Dokumente auch in „Zur Freigabe“ und nach der Veröffentlichung bearbeiten und mit „Änderungen veröffentlichen“ direkt live stellen. Das ist eine bewusste Betreiberentscheidung (Korrekturen ohne Umweg über die Redaktion).
 
 ### Redaktioneller Workflow (M5)
 
@@ -130,13 +136,18 @@ Die Stufen im Detail:
 
 | Von → Nach | Autor | Redaktion/Admin |
 |---|---|---|
-| — → `entwurf` | ✅ (eigene) | ✅ |
+| — → `entwurf` | ✅ | ✅ |
+| — → `zur_freigabe` / `veroeffentlicht` beim Anlegen | ⚠️ möglich (Lücke, siehe unten) | ✅ |
 | `entwurf` → `zur_freigabe` | ✅ (eigene) | ✅ |
 | `zur_freigabe` → `entwurf` | ❌ | ✅ |
 | `zur_freigabe` → `veroeffentlicht` | ❌ | ✅ |
 | `veroeffentlicht` → `entwurf` | ❌ | ✅ |
 
-Durchgesetzt über `src/access/canTransitionStatus.ts` (Feld-Access) und `src/access/ownDraftOrRedaktion.ts` (Dokument-Access). **Zeitgesteuerte Veröffentlichung:** Feld `publishAt` + Jobs-Queue-Task `src/jobs/schedulePublish.ts` (Cron `*/5 * * * *` in `payload.config.ts`) — prüft alle ~5 Minuten auf fällige, bereits freigegebene (`zur_freigabe`) Dokumente.
+Durchgesetzt über `src/access/canTransitionStatus.ts` (Feld-Access, nur `update`) und `src/access/ownDraftOrRedaktion.ts` (Dokument-Access). **Zeitgesteuerte Veröffentlichung:** Feld `publishAt` + Jobs-Queue-Task `src/jobs/schedulePublish.ts` (Cron `*/5 * * * *` in `payload.config.ts`): veröffentlicht alle 5 Minuten jedes Dokument mit `freigabeStatus = zur_freigabe` und erreichtem `publishAt`. `zur_freigabe` heißt „eingereicht“, nicht „geprüft“.
+
+**Offene Lücken (Audit-Paket P1):** Das Statusfeld hat kein `access.create`, Autor kann also direkt als `veroeffentlicht` anlegen. `publishAt` ist für alle Rollen schreibbar, und `zur_freigabe` darf Autor selbst setzen; zusammen veröffentlicht der Job ohne Prüfung. Bis dahin regelt `docs/INHALTE-PFLEGEN.md` beides als Anweisung.
+
+**Hauptdatensatz und Entwurfsversion:** Mit `versions.drafts` schreibt Payload beim Speichern als Entwurf (auch Autosave) nur eine neue Version, den Hauptdatensatz nur bei „Änderungen veröffentlichen“ (Update-Operation im Payload-Quelltext, Bedingung `if (!isSavingDraft)`). Die Redaktions-Übersicht (`src/components/uebersichtDaten.ts`) und `schedulePublish.ts` lesen ohne `draft: true`, also den Hauptdatensatz. Eine Statusänderung zählt dort deshalb erst nach „Änderungen veröffentlichen“. Aus dem Payload-Quelltext abgeleitet, nicht in der Oberfläche geprüft.
 
 ### Versionen und Wiederherstellen
 
@@ -169,7 +180,7 @@ Folgen: Ein Dokument ist erst öffentlich, wenn in der Admin-UI zusätzlich „�
 
 `collection.admin.preview` (→ `src/lib/vorschauUrl.ts`) setzt in beiden Collections den eingebauten Vorschau-Knopf der Edit-Ansicht auf `/admin/vorschau/:collection/:id`. Dort rendert `src/components/VorschauView.tsx` das Dokument per Local API mit `draft: true`, nutzt das vorhandene `renderedHtml` aus `addRenderedHtml` und zeigt es in einem Artikel-/Event-Layout mit Status-Banner.
 
-> ⚠️ **Custom-Admin-Views sind bei Payload 3 nicht automatisch hinter dem Login.** `isCustomAdminView` in `@payloadcms/next` nimmt jede unter `admin.components.views` registrierte Route ausdrücklich vom Auth-Redirect aus. `VorschauView.tsx` prüft `req.user` deshalb selbst (404 ohne Session) und setzt zusätzlich „Autor sieht nur Eigenes" durch, weil `access.read` eingeloggten Nutzern bewusst alles freigibt. Jede weitere Custom-View muss diese Prüfungen selbst mitbringen.
+> ⚠️ **Custom-Admin-Views sind bei Payload 3 nicht automatisch hinter dem Login.** `isCustomAdminView` in `@payloadcms/next` nimmt jede unter `admin.components.views` registrierte Route ausdrücklich vom Auth-Redirect aus. `VorschauView.tsx` prüft `req.user` deshalb selbst (404 ohne Session) und setzt zusätzlich „Autor sieht nur Eigenes" durch, weil `access.read` der Rolle Autor auch fremde veröffentlichte Dokumente freigibt und die Vorschau mit `draft: true` deren unveröffentlichten Entwurfsstand zeigen würde. Jede weitere Custom-View muss diese Prüfungen selbst mitbringen.
 
 Nach Änderungen an `admin.components` muss die Import-Map neu erzeugt werden: `npx payload generate:importmap` (schreibt `src/app/(payload)/admin/importMap.js`, diese Datei ist committet). Fehlt der Eintrag, rendert Payload die Komponente **kommentarlos als nichts** — `RenderServerComponent` gibt ohne Treffer in der Import-Map einfach `null` zurück.
 
@@ -192,16 +203,16 @@ Nach Änderungen an `admin.components` muss die Import-Map neu erzeugt werden: `
 | `npm run dev` | Lokaler Next.js/Payload-Entwicklungsserver |
 | `npm run build` / `npm run start` | Produktions-Build/-Start (läuft normalerweise im Docker-Container, siehe `Dockerfile`) |
 | `npm run generate:types` | Generiert `src/payload-types.ts` aus den Collections |
-| `npm run seed` | Einmalige Migration der 3 bestehenden Markdown-Artikel nach Payload (siehe `scripts/seed-import.ts`) — idempotent, gegen eine laufende Instanz |
+| `npm run seed` | Altlast: einmalige Migration der früheren Markdown-Ordner „analysen“ und „aktionen“ unter `src/content/` nach Payload (`scripts/seed-import.ts`). Diese Ordner gibt es nicht mehr; nicht verwenden. Entfällt mit Audit-Paket P6. |
 | `npm run export` | M10: Export aller öffentlich sichtbaren Beiträge/Termine (`freigabeStatus = veroeffentlicht` UND `_status = published`) als Markdown+JSON nach `cms/exports/`. Läuft über `payload run` (lädt die TypeScript-Config) gegen die Datenbank aus `.env`. Verknüpfte Nutzer erscheinen nur mit Namen — keine E-Mail-Adressen, Session-IDs oder API-Keys im Export. |
 
 ## Automatischer Rebuild und Backups
 
 Kurzreferenz — vollständige Beschreibung inkl. Docker-Compose-Setup, Reverse-Proxy und Restore-Prozedur: [`../docs/DEPLOYMENT.md`](../docs/DEPLOYMENT.md).
 
-- **M9:** `src/hooks/triggerRebuild.ts` ruft `webhook/rebuild-server.mjs` auf, sobald sich die **öffentliche Fassung** ändert — erste Veröffentlichung, veröffentlichte Korrektur, Zurückziehen, Wiederherstellen, zeitgesteuerte Veröffentlichung —, nie bei Entwurf/Autosave. Erkannt wird das an der Hauptzeile des Dokuments in der Datenbank (Payload schreibt sie nur bei Nicht-Entwurfs-Speicherungen), gemerkt vorher per `merkeOeffentlichenStand` (`beforeChange`). Der Webhook baut die Astro-Seite, lässt die Verify-Gates (`check-links`/`check-csp`) laufen und tauscht `dist/` nur bei Erfolg atomar aus.
+- **M9:** `src/hooks/triggerRebuild.ts` ruft `webhook/rebuild-server.mjs` auf, sobald sich die **öffentliche Fassung** ändert — erste Veröffentlichung, veröffentlichte Korrektur, Zurückziehen, Wiederherstellen, zeitgesteuerte Veröffentlichung —, nie bei Entwurf/Autosave. Erkannt wird das an der Hauptzeile des Dokuments in der Datenbank (Payload schreibt sie nur bei Nicht-Entwurfs-Speicherungen), gemerkt vorher per `merkeOeffentlichenStand` (`beforeChange`). Der Webhook baut die Astro-Seite, lässt `npm run check-dist` laufen und tauscht `dist/` nur bei Erfolg aus. **Im Container derzeit nicht funktionsfähig** (Audit-Paket P2, siehe `docs/OFFENE-PUNKTE.md`).
 - **Migrationen:** Im Docker-Image (`PAYLOAD_AUTO_MIGRATE=true`) führt der Server beim Start ausstehende Migrationen aus `src/migrations/` selbst aus (`prodMigrations` in `payload.config.ts`) — das Image enthält weder `src/` noch die CLI-Konfiguration, ein vorgeschaltetes `npx payload migrate` scheitert dort. Neue Migration nach Schemaänderungen: `npx payload migrate:create <name>` lokal gegen die Dev-Datenbank. **Achtung:** Eine Datenbank, die je im Dev-Modus per „Push" verändert wurde, enthält die Markierung `dev`/`batch -1`; dagegen bleibt der Container beim Start an einer interaktiven Rückfrage hängen. Produktiv deshalb nur eine frische oder ausschließlich per Migration gepflegte Datenbank verwenden.
-- **M10:** `backup/backup.sh` läuft nächtlich (Cron-Container), sichert Datenbank + Uploads, 14 Tage Aufbewahrung.
+- **M10:** `backup/backup.sh` soll nächtlich Datenbank und Uploads sichern (Cron-Container, 14 Tage). **Zurückgestellt bis zum Hosting, ungetestet, nicht produktiv nutzen:** Der Datenbank-Dump ist vermutlich leer (siehe `docs/OFFENE-PUNKTE.md`).
 
 ## Troubleshooting
 
@@ -214,9 +225,9 @@ Kurzreferenz — vollständige Beschreibung inkl. Docker-Compose-Setup, Reverse-
 | Beim Neustart: `Error: listen EADDRINUSE: address already in use :::3000` | Ein vorheriger `npm run dev`-Prozess läuft noch (z. B. nach einem nicht sauber beendeten Terminal). Prozess auf Port 3000 beenden (Windows: `Get-NetTCPConnection -LocalPort 3000 \| Select-Object -ExpandProperty OwningProcess \| Stop-Process -Force`; macOS/Linux: `lsof -ti:3000 \| xargs kill`) und `npm run dev` erneut starten. |
 | Seite lädt "ewig" (bis ca. 2 min) und wirkt eingefroren, oder Bild-/Beziehungsfelder im Formular bleiben leer | Normal bei der jeweils ersten Anfrage an eine Route nach einem (Neu-)Start des Dev-Servers — Next.js kompiliert sie erst on-demand (`/admin` und `/api` getrennt, Richtwerte siehe oben). Terminal-Log beobachten (`GET /api/... 200 in …`), nicht abbrechen. Betrifft nur `npm run dev`; ein Produktions-Build (`npm run build && npm run start`) startet in rund 1,5 Sekunden. |
 | Astro-Build bricht mit "Payload-API nicht erreichbar" ab | `PAYLOAD_URL` ist gesetzt, aber die Instanz läuft nicht/ist nicht erreichbar. Für reine Frontend-Arbeit `PAYLOAD_URL` weglassen — der Astro-Loader nutzt dann automatisch die committete Fixture (`src/content/_fixtures/`). |
-| Neue Beiträge erscheinen nicht auf der Website | Prüfen: Status ist `veroeffentlicht`? `publishedAt` liegt nicht in der Zukunft? Rebuild-Webhook-Log auf dem Produktionsserver prüfen (`/var/log/stoppramstein-rebuild.log`). |
+| Neue Beiträge erscheinen nicht auf der Website | Prüfen: Status `veroeffentlicht` **und** danach „Änderungen veröffentlichen“ geklickt (`_status = published`)? Lief der Build mit `PAYLOAD_URL` und `PAYLOAD_API_TOKEN`? Ohne `PAYLOAD_URL` baut Astro aus den Fixtures. Rebuild-Log prüfen (`LOG_FILE`, Standard `/var/log/stoppramstein-rebuild.log`). |
 | Eigene Dashboard-/View-Komponente erscheint einfach nicht (keine Fehlermeldung) | Eintrag fehlt in `src/app/(payload)/admin/importMap.js`. `RenderServerComponent` gibt ohne Treffer stillschweigend `null` zurück. `npx payload generate:importmap` ausführen und den Dev-Server neu starten. |
 | Test mit `curl`/Skript: trotz erfolgreichem Login landet jeder `/admin`-Aufruf auf der Login-Seite, `/api/users/me` liefert `user: null` | Payloads Cookie-Auth hat einen CSRF-Schutz (`extractJWT`, Methode `cookie`): ohne `Origin`-Header verlangt sie einen passenden `Sec-Fetch-Site`-Header. Browser senden den, `curl` nicht — das Cookie wird deshalb verworfen. Im Browser tritt das nicht auf. Für Tests auf der Kommandozeile entweder `-H "Sec-Fetch-Site: same-origin"` bzw. `-H "Origin: http://localhost:3000"` mitschicken oder den Token direkt als `-H "Authorization: JWT <token>"` setzen. |
 | Admin-UI zeigt "Access Denied" | Rolle des angemeldeten Nutzers prüfen — mit der Rolle Autor sind nur die eigenen Dokumente sichtbar, keine fremden. |
-| Bild wird nicht angezeigt | Alt-Text ist Pflichtfeld auf der Media-Collection — ohne Alt-Text lässt sich das Bild nicht speichern. |
+| Bild lässt sich nicht speichern | Alt-Text fehlt (Pflichtfeld auf `Media`) oder der Dateityp ist nicht PNG, JPEG, WebP oder PDF. |
 | Login-Seite unter `redaktion.stoppramstein.de` nicht erreichbar (Produktion) | Reverse-Proxy-Konfiguration prüfen (siehe `docs/DEPLOYMENT.md`, Abschnitt "Reverse-Proxy für die Redaktionsoberfläche") sowie ob der `payload`-Container überhaupt läuft (`docker compose ps`). |

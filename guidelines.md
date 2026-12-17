@@ -358,8 +358,9 @@ Alle Befehle stehen in `package.json` (Website) und `cms/package.json` (CMS). Ei
 
 ### 12.1 Doku beschreibt, was es gibt
 
-- Dateipfade in Backticks existieren im Repository.
-- Jedes `npm run …` gibt es in `package.json` oder `cms/package.json`.
+- Dateipfade in Backticks existieren im Repository. Ein Dateiname ohne Ordner (z. B. `check-docs.mjs`) existiert irgendwo im Repository.
+- Jedes `npm run …` gibt es in `package.json` oder `cms/package.json`, ebenso jeder Skriptname `check-…` in Backticks.
+- Markdown-Links auf Repo-Dateien zeigen auf eine vorhandene Datei, Links mit `#Abschnitt` auf eine vorhandene Überschrift. Das gilt auch für `docs/OFFENE-PUNKTE.md` und `docs/REDAKTION-TODO.md`.
 - Jede Variable aus `cms/.env.example` ist in `cms/README.md` beschrieben und wird von Code oder Compose-Datei gelesen. Jede Umgebungsvariable, die der Code liest, ist in einem Dokument beschrieben.
 - Geplantes steht in `docs/OFFENE-PUNKTE.md`, erledigte Änderungen in `docs/AENDERUNGSPROTOKOLL.md`.
 
@@ -453,7 +454,7 @@ Die Seite nimmt keine Daten entgegen. Formulare senden nie an fremde Server und 
 `set:html` ist nur an zwei Stellen erlaubt:
 
 1. an einem `<svg>`-Element mit einer eigenen SVG-Konstante aus dem Code;
-2. als `<Fragment set:html={entry.rendered?.html} />` in Seiten unter `src/pages/` für das HTML aus dem CMS. Dieses HTML erzeugt `cms/src/lib/lexicalToHtml.ts`; es escaped Text, bereinigt Link-Adressen und lässt kein Roh-HTML zu.
+2. als `<Fragment set:html={entry.rendered?.html} />` in Seiten unter `src/pages/` für das HTML aus dem CMS. Dieses HTML erzeugt `cms/src/lib/lexicalToHtml.ts`; es escaped Text, bereinigt Link-Adressen und lässt kein Roh-HTML zu. Ohne `PAYLOAD_URL` kommt es stattdessen von Hand geschrieben aus `src/content/_fixtures/` und wird im Pull Request geprüft; `scripts/check-dist.mjs` weist Skripte, Event-Handler, `javascript:`-Adressen und fremde Ressourcen in der Ausgabe ab (§6.2, §14.6).
 
 Jede weitere Quelle braucht eine Begründung im Pull Request (woher kommt das HTML, wer kann es ändern?) und eine Erweiterung dieser Regel. Lieber eine Komponente bauen als HTML-Strings zusammensetzen.
 

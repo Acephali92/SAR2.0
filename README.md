@@ -11,7 +11,7 @@ Statische Website der Friedensinitiative „Stopp Air Base Ramstein“ ([stoppra
 
 ## Status
 
-Kernbereiche sind live: Warum-Ramstein-Argumente (4 Artikel), Analysen (2 Artikel), eine Aktion (Friedenswoche 2026), Mitmach-Seiten (Spenden, Mitgliedschaft, Ehrenamt, Aufruf) sowie die rechtlich nötigen Seiten (Impressum, Datenschutz, Kontakt, Presse, Über uns, Fakten). Offene Punkte für die Redaktion: [`docs/REDAKTION-TODO.md`](docs/REDAKTION-TODO.md). Offene Punkte zu Technik und Betrieb: [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md).
+Online als Team-Vorschau auf statichost.eu; `stoppramstein.de` leitet vorübergehend dorthin um. Die Vorschau ist für Suchmaschinen gesperrt (`noindex`). Enthalten sind die Argumente unter „Warum Ramstein“, Analysen, Aktionen, die Mitmach-Seiten (Spenden, Mitgliedschaft, Ehrenamt, Aufruf) sowie Fakten, Presse, Über uns, Kontakt, Impressum und Datenschutz. Beiträge und Termine kommen noch aus Fixture-Dateien im Repository, weil das CMS nicht gehostet ist. Details: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#betriebsstand). Offene Punkte für die Redaktion: [`docs/REDAKTION-TODO.md`](docs/REDAKTION-TODO.md). Offene Punkte zu Technik und Betrieb: [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md).
 
 ## Schnellstart
 
@@ -44,21 +44,21 @@ Jede Meldung der Prüfskripte nennt die Regel (z. B. `§7.4`) und den Ort. Die R
 
 Astro 7.x (statische Ausgabe) · Tailwind CSS 3.x · Astro Content Collections mit Zod-Validierung · Pagefind-Suche · TypeScript (strict). Details: [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md). Exakte Versionen stehen nur in `package.json`, siehe [`guidelines.md`](guidelines.md) §2.2.
 
-Beiträge (Nachrichten/Analysen) und Termine werden über eine selbst gehostete Redaktionsoberfläche (Payload CMS 3 + PostgreSQL, eigenständiges Projekt in `cms/`) gepflegt und fließen nur zur Build-Zeit in die statische Seite ein — die Website bleibt vollständig statisch und funktioniert auch bei einem CMS-Ausfall weiter. CMS-Befehle laufen unter `npm --prefix cms run <script>`, siehe [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+Beiträge (Nachrichten/Analysen) und Termine sollen über eine selbst gehostete Redaktionsoberfläche gepflegt werden (Payload CMS 3 + PostgreSQL, eigenständiges Projekt in `cms/`, noch nicht in Betrieb). Sie fließen nur zur Build-Zeit in die statische Seite ein; die Website bleibt vollständig statisch und funktioniert auch bei einem CMS-Ausfall weiter. CMS-Befehle laufen in `cms/` bzw. mit `npm --prefix cms run <script>`, siehe [`cms/README.md`](cms/README.md#scripts).
 
 ## Dokumentation
 
 | Dokument | Inhalt |
 |----------|--------|
 | [`CLAUDE.md`](CLAUDE.md) | Verbindliche Kurzregeln für Code-Änderungen (Stack, Verbote, CSP) |
-| [`guidelines.md`](guidelines.md) | Ausführliche Projektregeln |
+| [`guidelines.md`](guidelines.md) | Alle Projektregeln, jede mit ihrer Prüfung |
 | [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Datenfluss, Komponenten, Content-Schema, Verzeichnisstruktur (mit Diagrammen) |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Server-Konfiguration (Caddy/nginx), CSP-Header, Rebuild-Prozess, Team-Vorschau |
-| [`docs/INHALTE-PFLEGEN.md`](docs/INHALTE-PFLEGEN.md) | Anleitung für die Redaktion zum Bearbeiten von Inhalten |
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Betriebsstand, Build und Deploy, Team-Vorschau, CMS-Betrieb, Rebuild, Server-Vorlagen |
+| [`docs/INHALTE-PFLEGEN.md`](docs/INHALTE-PFLEGEN.md) | Anleitung für alle, die Beiträge und Termine schreiben, prüfen und veröffentlichen |
 | [`docs/REDAKTION-TODO.md`](docs/REDAKTION-TODO.md) | Für die Redaktion: unbelegte Aussagen, inhaltliche Lücken, offene redaktionelle Entscheidungen |
 | [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md) | Technik und Betrieb: Anforderungsstatus, Betreiber-Entscheidungen, offene technische Punkte, bewusste Einschränkungen |
 | [`docs/AENDERUNGSPROTOKOLL.md`](docs/AENDERUNGSPROTOKOLL.md) | Erledigte Fehlerbehebungen, Sicherheitsfixes und Umbauten |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup und Ablauf für Ehrenamtliche |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup und Ablauf für Ehrenamtliche: feste Seiten ändern, Code ändern, Pull Requests |
 | [`cms/README.md`](cms/README.md) | Redaktionsoberfläche (Payload CMS 3): lokales Setup, Datenmodell, Scripts, Troubleshooting |
 
 ## Lizenz / Kontakt

@@ -14,12 +14,12 @@ Abgleich mit der Muss-/Soll-Anforderungsliste des Referenz-CMS-Lastenhefts.
 | M2 | Rollen Autor/Redaktion/Admin | ✅ Erledigt (Leserechte am 2026-09-18 korrigiert, siehe Änderungsprotokoll) |
 | M3 | Deutsche UI + Rich-Text-Editor | ✅ Erledigt (`cms/src/payload.config.ts` i18n, `cms/src/lib/editorConfig.ts`) |
 | M4 | Bild/PDF-Upload, Verkleinerung, Pflicht-Alt-Text | ✅ Erledigt (Größenvarianten als WebP) |
-| M5 | Entwurf→Freigabe→Veröffentlichung + zeitgesteuert | ✅ Erledigt (`freigabeStatus`, `cms/src/jobs/schedulePublish.ts`) |
+| M5 | Entwurf→Freigabe→Veröffentlichung + zeitgesteuert | ⚠️ Umgesetzt, aber mit zwei [Freigabe-Lücken](#freigabe-lücken-im-cms) (`freigabeStatus`, `cms/src/jobs/schedulePublish.ts`) |
 | M6 | Beitrag/Termin mit festen Feldern + Verknüpfung | ⚠️ Teilweise: Das Titelbild erscheint nur als `og:image`, nicht im Artikel ([Titelbild im Artikel anzeigen](#titelbild-im-artikel-anzeigen)) |
 | M7 | Statische, cookiefreie Seite, kein React, CSP `script-src 'self'` | ⚠️ Teilweise: Vorlagen für Caddy und nginx liegen im Repo, ausrollbar erst nach der [Hosting-Entscheidung](#hosting-und-webserver) |
-| M8 | EU-Hosting, keine Daten an US-Dienste | ⚠️ Teilweise: [SMTP-Anbieter](#smtp-anbieter) offen |
-| M9 | Änderungen innerhalb weniger Minuten live | ⚠️ Umgesetzt, im Container aber nicht geprüft: Der Austausch von `dist/` scheitert vermutlich ([Rebuild-Webhook](#rebuild-webhook-verschiebt-dist-über-zwei-mounts)) |
-| M10 | Tägliche Backups, dokumentierte Wiederherstellung, Export als MD/JSON | ⚠️ Teilweise: Export geprüft. Das Backup erzeugt vermutlich [leere Datenbank-Dumps](#backup-erzeugt-vermutlich-leere-datenbank-dumps), der [Offsite-Anbieter](#offsite-backup) ist offen |
+| M8 | EU-Hosting, keine Daten an US-Dienste | ⚠️ Teilweise: [Hosting](#hosting-und-webserver) und [Mailversand](#mailversand-für-cms-und-rebuild-webhook) offen |
+| M9 | Änderungen innerhalb weniger Minuten live | ❌ Umgesetzt, im Container aber nicht funktionsfähig ([Rebuild-Webhook](#rebuild-webhook-im-container-nicht-funktionsfähig)) |
+| M10 | Tägliche Backups, dokumentierte Wiederherstellung, Export als MD/JSON | ⏸ Zurückgestellt bis zum Hosting. Export geprüft. Backup ungetestet, erzeugt vermutlich [leere Datenbank-Dumps](#backup-erzeugt-vermutlich-leere-datenbank-dumps); Wiederherstellung nicht beschrieben; [Offsite-Anbieter](#offsite-backup) offen |
 | S1 | Vorschau vor Veröffentlichung | ✅ Erledigt (`cms/src/components/VorschauView.tsx`) |
 | S2 | Versionsverlauf mit Wiederherstellung | ✅ Erledigt (`versions.maxPerDoc`, `cms/src/hooks/restrictVersionRestore.ts`) |
 | S3 | Redaktions-Übersicht | ✅ Erledigt (`cms/src/components/RedaktionsUebersicht.tsx`) |
@@ -27,17 +27,28 @@ Abgleich mit der Muss-/Soll-Anforderungsliste des Referenz-CMS-Lastenhefts.
 
 ## Entscheidungen des Betreibers
 
+### Öffentliche Domain zeigt auf die noindex-Vorschau
+
+Seit dem Umzug leitet `stoppramstein.de` (auch `www`) per 302 auf die Team-Vorschau `stoppramstein.statichost.page` um, damit die Seite überhaupt online ist ([`DEPLOYMENT.md`](./DEPLOYMENT.md#betriebsstand)). Die Vorschau sendet absichtlich `X-Robots-Tag: noindex, nofollow` (`scripts/write-preview-headers.mjs`). Folge: Suchmaschinen nehmen die öffentliche Seite nicht auf bzw. entfernen sie. Außerdem ist die Vorschau ohne Anmeldung erreichbar (geprüft am 2026-12-17).
+
+Zu entscheiden:
+
+1. **Eigene Produktions-Site bei statichost.eu bis zum endgültigen Hosting:** zweiter Build ohne `X-Robots-Tag`, aber mit CSP und Sicherheits-Headern. Dazu braucht es einen zweiten Modus in `scripts/write-preview-headers.mjs` und eine zweite Site bei statichost.eu. Die Domain zeigt dann dorthin, die Vorschau bleibt `noindex`. Änderung an Deployment-Konfiguration und Domain, nur mit Freigabe.
+2. **So lassen, bis das endgültige Hosting steht.** Die Seite bleibt bis dahin nicht indexiert.
+
+Unabhängig davon: Soll die Vorschau einen Passwortschutz bekommen (Einstellung bei statichost.eu)?
+
 ### Hosting und Webserver
 
 Welcher Hosting-Anbieter und welcher Webserver (Caddy oder nginx) produktiv laufen, ist offen. Erst danach lässt sich die passende Vorlage aus `deploy/` mit echter Domain und TLS ausrollen, und erst dann sendet der Server den CSP-Header `script-src 'self'` (M7). Anleitung: [`DEPLOYMENT.md`](./DEPLOYMENT.md).
 
-### SMTP-Anbieter
+### Mailversand für CMS und Rebuild-Webhook
 
-Für die Passwort-Reset-E-Mails von Payload und die Fehlerbenachrichtigung des Rebuild-Webhooks (`SMTP_*` in `cms/.env.example`) fehlt ein konkreter, DSGVO-konformer E-Mail-Versanddienst in der EU (M8).
+Payload hat keinen E-Mail-Adapter (`cms/src/payload.config.ts`). „Passwort vergessen?“ verschickt deshalb keine Mail; Admin setzt Passwörter von Hand (so steht es in `docs/INHALTE-PFLEGEN.md`). `SMTP_*` aus `cms/.env.example` nutzt nur der Rebuild-Webhook für Fehlermeldungen. Zu entscheiden: ein DSGVO-konformer Versanddienst in der EU (M8) und ob Payload Mails verschicken soll; das bräuchte zusätzlich den Payload-Adapter `@payloadcms/email-nodemailer` als neue Abhängigkeit.
 
 ### Offsite-Backup
 
-Der Mechanismus ist da: `cms/backup/backup.sh` kopiert die Archive per `rclone`, sobald `OFFSITE_RCLONE_REMOTE` und `secrets/rclone.conf` gesetzt sind. Offen ist, welcher zweite, räumlich getrennte Anbieter in der EU genutzt wird. Einrichtung: [`DEPLOYMENT.md`](./DEPLOYMENT.md), „Backups & Wiederherstellung“. Vorher müssen die beiden Backup-Punkte unten behoben sein.
+Zurückgestellt bis zum Hosting, wie das ganze Backup. `cms/backup/backup.sh` kopiert die Archive per `rclone`, sobald `OFFSITE_RCLONE_REMOTE` und `secrets/rclone.conf` gesetzt sind. Offen ist, welcher zweite, räumlich getrennte Anbieter in der EU genutzt wird. Vorher müssen die beiden Backup-Punkte unten behoben und eine Wiederherstellung einmal real durchgespielt sein.
 
 ### Meldeweg für Sicherheitsvorfälle
 
@@ -61,6 +72,30 @@ Hängt an der [Hosting-Entscheidung](#hosting-und-webserver). Festzulegen sind d
 - **Audit-Paket P6: Kernargument-Übersicht ohne Quelle.** `src/content/warum-ramstein/index.md` hat keine Quellen (§4.2), wird aber nirgends gerendert. Inhalt mit `src/pages/warum-ramstein/index.astro` abgleichen, dann entfernen oder rendern.
 - **Betreiberentscheidung: Platzhalter in der Datenschutzerklärung.** `/datenschutz/` zeigt zweimal „[Bitte ergänzen]“ (§4.4), bis Hosting-Anbieter und Speicherdauer der Logs feststehen (siehe [Speicherdauer und Anonymisierung der Server-Logs](#speicherdauer-und-anonymisierung-der-server-logs)).
 - **Sicherheitslücken in CMS-Abhängigkeiten (Stand 2026-12-17).** `npm audit` in `cms/` meldet acht Advisories der Stufe „hoch“ (§14.5), alle indirekt über Payload 3: `undici` (GHSA-2m5v-pch6-74hx, GHSA-4w7w-5xrc-9h26, GHSA-qrxm-fqhp-jwvm, GHSA-xjj6-f33q-929c) und `ws` (GHSA-37g9-w4hg-h9qr) über `payload`, `happy-dom` (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8) über `@lexical/headless`, `dompurify` (GHSA-hrxw-jjj6-2g2j) über den Monaco-Editor von `@payloadcms/ui`. Die Ausnutzbarkeit ist nicht bewertet. Das CMS läuft noch nicht produktiv. Vor dem Produktivstart: Lock-Datei bzw. Payload aktualisieren (alle `@payloadcms/*` gleich), `cd cms && npm audit` erneut prüfen, erledigte Ausnahmen entfernen. Der CI-Job „Audit“ meldet jede neue hohe oder kritische Lücke.
+
+### Freigabe-Lücken im CMS
+
+Audit-Paket P1, vom Betreiber zur Behebung freigegeben:
+
+- **Anlegen:** Das Statusfeld (`cms/src/fields/statusField.ts`) hat nur `access.update`, kein `access.create`. Mit der Rolle Autor lässt sich ein Beitrag direkt als „Veröffentlicht“ anlegen.
+- **Zeitsteuerung:** `publishAt` ist für alle Rollen schreibbar, und „Zur Freigabe“ setzt Autor selbst. `cms/src/jobs/schedulePublish.ts` veröffentlicht danach ohne Prüfung.
+- **Build-Nutzer:** Der API-Key des Astro-Builds gehört einem Nutzer mit Rolle Autor. Er kann damit auch anlegen und hochladen, wegen der ersten Lücke sogar veröffentlicht.
+
+Bewusst offen bleibt (Betreiberentscheidung): Autor korrigiert eigene veröffentlichte Beiträge ohne erneute Freigabe. Bis P1 regelt `docs/INHALTE-PFLEGEN.md` die beiden Lücken als Anweisung.
+
+Ebenfalls P1: Der Slug ist auch nach der Veröffentlichung frei änderbar; das bricht veröffentlichte Adressen (`guidelines.md` §17.8).
+
+### Statusänderung zählt erst nach „Änderungen veröffentlichen“
+
+Beim Speichern als Entwurf (auch Autosave) schreibt Payload nur eine Version, den Hauptdatensatz nur bei „Änderungen veröffentlichen“ (Update-Operation im Payload-Quelltext). Redaktions-Übersicht (`cms/src/components/uebersichtDaten.ts`) und Zeitsteuerung lesen den Hauptdatensatz. Ein auf „Zur Freigabe“ gestellter, nur automatisch gespeicherter Beitrag erscheint deshalb nicht unter „Warten auf Freigabe“, und eine nur so eingetragene Veröffentlichungszeit greift nicht. *Aus dem Quelltext abgeleitet, nicht in der Oberfläche geprüft.* `docs/INHALTE-PFLEGEN.md` verlangt deshalb nach jeder Statusänderung den Klick. Ob Übersicht und Job stattdessen den Entwurfsstand lesen sollen (`draft: true`), ist mit P1 zu entscheiden; beim Job hieße das, auch ungeprüfte Entwurfsstände zu veröffentlichen.
+
+### CMS-Felder ohne Wirkung auf der Website
+
+- **Kategorie** (Nachricht/Analyse) ist Pflicht, wird aber nirgends ausgewertet; alle Beiträge erscheinen unter `/analysen/`.
+- **Verwandte Beiträge** (`relatedSlugs`) wird geladen und an `src/layouts/ArticleLayout.astro` übergeben, dort aber nicht angezeigt.
+- **Titelbild:** siehe [Titelbild im Artikel anzeigen](#titelbild-im-artikel-anzeigen).
+
+Ob die Felder angezeigt oder entfernt werden, entscheidet die Redaktion ([`REDAKTION-TODO.md`](./REDAKTION-TODO.md#offene-entscheidungen)). Umsetzung danach in Audit-Paket P4 oder P6.
 
 ### Weiterleitungen für alte URLs fehlen
 
@@ -107,8 +142,7 @@ Lücken gegenüber `guidelines.md` §17:
 
 - `og:type` ist in `src/layouts/BaseLayout.astro` immer `website`, auch bei Artikeln und Analysen (Soll: `article` mit Veröffentlichungsdatum).
 - Es gibt keine strukturierten Daten (JSON-LD für `Organization`, `Article`, `Event`).
-- Die Sitemap filtert Seiten mit `noIndex` nicht heraus (`astro.config.mjs`, kein `filter`). Bisher setzt keine Seite `noIndex`.
-- `description` von Beiträgen und Terminen ist in `src/content.config.ts` (Payload-Loader) nicht auf 160 Zeichen begrenzt, im CMS ebenso wenig.
+- Die Sitemap filtert Seiten mit `noIndex` nicht heraus (`astro.config.mjs`, kein `filter`). Bisher setzt nur die 404-Seite `noIndex`, die nicht in der Sitemap steht; `npm run check-dist` meldet jede `noIndex`-Seite in der Sitemap (§17.3).
 
 ### HSTS und Permissions-Policy fehlen in den Header-Vorlagen
 
@@ -122,9 +156,15 @@ Lücken gegenüber `guidelines.md` §17:
 
 Der Backup-Container startet `crond` (dcron) mit `cms/backup/crontab`. Cron-Jobs erben die Umgebungsvariablen des Containers in der Regel nicht. Dann ist `OFFSITE_RCLONE_REMOTE` (aus `env_file: .env`) im Job leer, und `backup.sh` überspringt die Offsite-Kopie mit „Keine Offsite-Kopie konfiguriert“. *Nicht verifiziert.* Abhilfe wäre ein Cron, der die Umgebung weitergibt (z. B. supercronic, das auch ohne root läuft und damit den Semgrep-Fund zum Backup-Dockerfile behebt).
 
-### Rebuild-Webhook verschiebt dist über zwei Mounts
+### Rebuild-Webhook im Container nicht funktionsfähig
 
-`cms/webhook/rebuild-server.mjs:96` verschiebt `dist/` mit `rename()` von `/site/dist` nach `/releases/<Zeitstempel>`. Laut `cms/docker-compose.yml:32-33` ist `/site` ein Bind-Mount und `/releases` ein eigenes Volume. Unter Linux funktioniert `rename()` nicht über verschiedene Mounts hinweg (`EXDEV`). Der Build liefe also durch, aber die neue Fassung ginge nie online. *Nicht im Container geprüft.* Abhilfe: kopieren statt verschieben, oder im selben Mount bauen.
+Audit-Paket P2. *Aus Code und Compose-Datei abgeleitet, nicht im Container geprüft.*
+
+- `cms/webhook/rebuild-server.mjs` verschiebt `dist/` mit `rename()` von `/site/dist` nach `/releases/<Zeitstempel>`. Laut `cms/docker-compose.yml` ist `/site` ein Bind-Mount und `/releases` ein eigenes Volume. `rename()` funktioniert unter Linux nicht über Mounts hinweg (`EXDEV`): Der Build liefe durch, die neue Fassung ginge nie online.
+- Der Dienst `rebuild-webhook` bekommt kein `PAYLOAD_URL`. Der Build nähme die Fixtures statt der CMS-Inhalte.
+- Der Symlink `current` liegt im Volume `releases`, die Webserver-Vorlagen liefern `/var/www/stoppramstein` aus.
+- Löschen löst keinen Rebuild aus (`triggerRebuild` hängt nur an `afterChange`). Ein gelöschter Beitrag bliebe bis zum nächsten Build online. `docs/INHALTE-PFLEGEN.md` sagt deshalb: zurückziehen statt löschen.
+- Ein Upload von Hand ohne `PAYLOAD_URL` ersetzt CMS-Inhalte durch die Fixtures (in `docs/DEPLOYMENT.md` beschrieben).
 
 ### Zurückgestellte Semgrep-Findings in cms
 
@@ -134,13 +174,13 @@ GitHub Code Scanning zeigt vier Funde in `cms/`, die bewusst noch offen sind:
 - `cms/webhook/rebuild-server.mjs:43`, `spawn` mit `shell`: Fehlalarm. Die Shell ist nur unter Windows aktiv, die Argumente sind feste Literale.
 - `cms/src/components/VorschauView.tsx:234`, `dangerouslySetInnerHTML`: Fehlalarm. Payload escaped Text (`escapeHTML`) und bereinigt Link-URLs (`sanitizeUrl`), der Editor lässt kein HTML zu (`cms/src/lib/editorConfig.ts`).
 
-Die Alerts #5–#7 betrafen `scripts/check-links.mjs`. Die Datei ist durch `scripts/check-dist.mjs` ersetzt; die Alerts sollten sich beim nächsten Scan von `master` schließen.
+Die Alerts #5–#7 zu `scripts/check-links.mjs` sind mit dessen Ersatz durch `scripts/check-dist.mjs` geschlossen. Alert #16 (`path-join-resolve-traversal` in `scripts/lib/regelwerk.mjs`) entstand dabei, weil GitHub den `nosemgrep`-Kommentar nicht berücksichtigt. `repoPath()` normalisiert Pfade inzwischen ohne `path.resolve`; der Alert sollte sich beim nächsten Scan von `master` schließen.
 
 ### Abhängigkeiten
 
-- **Dependabot-Alerts:** 114 behoben, 19 offen (Stand 2026-10-21), keiner kritisch.
-  - Root-Projekt: 3 (1 hoch `braces`; 1 mittel und 1 niedrig `postcss-selector-parser`).
-  - `cms/`: 16 (4 hoch: `braces`, `source-map-js`, 2× `undici`; 7 mittel; 5 niedrig).
+- **Dependabot-Alerts:** 25 offen (Stand 2026-12-17), keiner kritisch.
+  - Root-Projekt: 5 (3 mittel `css-what`; 1 mittel und 1 niedrig `postcss-selector-parser`).
+  - `cms/`: 20, davon 8 hoch (4× `undici`, 2× `happy-dom`, `ws`, `dompurify`; dieselben wie bei den Regel-Ausnahmen oben), 7 mittel (`undici`, `dompurify`, `semver`, `esbuild`), 5 niedrig (`dompurify`).
 - **Offene Dependabot-PRs:**
   - #17 Tailwind 4: Major-Update mit Migrationsaufwand. Tailwind 4 setzt Safari 16.4+, Chrome 111+ und Firefox 128+ voraus. Für `tailwindcss` selbst gibt es keinen Alert.
   - #19 TypeScript 7: Major-Update.
@@ -152,9 +192,9 @@ Die Alerts #5–#7 betrafen `scripts/check-links.mjs`. Die Datei ist durch `scri
 
 Das Titelbild aus dem CMS liegt als `data.image` vor (`src/lib/payload-loader.ts`) und wird bisher nur als `ogImage` genutzt (`src/layouts/ArticleLayout.astro`). Sobald die Redaktion die Platzierung entschieden hat ([`REDAKTION-TODO.md`](./REDAKTION-TODO.md)), muss es im Layout gerendert werden.
 
-### Fixture-Termine beim CMS-Start übernehmen
+### Fixture-Inhalte beim CMS-Start übernehmen
 
-Solange das CMS nicht online ist, baut die Seite aus `src/content/_fixtures/`. Dort ist nach der Migration der Termin `friedenswelle-2026` dazugekommen (Friedenswelle am 12. Dezember 2026). Der Seed-Import (`cms/scripts/seed-import.ts`) liest die Fixtures nicht. Ohne manuelles Anlegen im CMS fehlt der Termin nach dem ersten Build mit `PAYLOAD_URL`, und `/aktionen/friedenswelle-2026/` gibt 404. Ist er dann schon vorbei, mit dem Status „Abgeschlossen“ anlegen. Das Header-Bild (Grafik der Friedenswelle) hängt über den Slug an `src/data/termin-hero.ts` und muss im CMS nicht als Titelbild hochgeladen werden.
+Solange das CMS nicht online ist, baut die Seite aus `src/content/_fixtures/` (heute zwei Beiträge, zwei Termine, darunter `friedenswelle-2026`). Neue Einträge kommen per Pull Request dazu (`CONTRIBUTING.md`). Nichts davon liest das CMS: `npm run seed` (`cms/scripts/seed-import.ts`) liest die früheren Ordner „analysen“ und „aktionen“ unter `src/content/`, die es nicht mehr gibt, und entfällt mit Audit-Paket P6. Jeder Fixture-Eintrag muss deshalb vor dem ersten Build mit `PAYLOAD_URL` im CMS angelegt werden, mit **demselben Slug**, sonst gibt seine Adresse 404. Vergangene Termine mit Status „Abgeschlossen“. Das Header-Bild der Friedenswelle hängt über den Slug an `src/data/termin-hero.ts` und muss nicht als Titelbild hochgeladen werden.
 
 ### Nicht automatisch getestet
 

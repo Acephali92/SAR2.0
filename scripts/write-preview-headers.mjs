@@ -2,7 +2,7 @@
 /*
  * Preview Deploy Header Generator (statichost.eu)
  *
- * Schreibt dist/_headers für das passwortgeschützte Team-Vorschau-Deployment.
+ * Schreibt dist/_headers für die Team-Vorschau auf statichost.eu (siehe docs/DEPLOYMENT.md).
  * Läuft NACH `npm run build` (das auch den `postbuild`-Pagefind-Hook triggert),
  * damit dist/ bereits vollständig ist.
  *
