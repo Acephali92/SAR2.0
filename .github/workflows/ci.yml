@@ -4,6 +4,11 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
+# Die Jobnamen „Verify (…)“ und „CMS (…)“ sind Pflicht-Checks im Ruleset von master.
+# Wer sie umbenennt, muss das Ruleset anpassen (guidelines.md §13.2).
 jobs:
   verify:
     name: Verify (typecheck, build, link/CSP checks)
@@ -21,7 +26,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run verify (doc versions, typecheck, build, link/CSP checks)
+      # check-docs, check-source, typecheck, build, check-dist (guidelines.md §18.1)
+      - name: Run verify
         run: npm run verify
 
   cms:
@@ -55,3 +61,45 @@ jobs:
           PAYLOAD_SECRET: ci-build-placeholder
           DATABASE_URI: postgres://ci:ci@127.0.0.1:1/ci
           PAYLOAD_PUBLIC_SERVER_URL: http://localhost:3000
+
+  # Regel §14.5: keine bekannten hohen oder kritischen Sicherheitslücken (Website und CMS).
+  # npm audit liest nur die Lock-Dateien, eine Installation ist nicht nötig.
+  audit:
+    name: Audit (npm audit, Website und CMS)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Check advisories against scripts/regel-ausnahmen.json
+        run: node scripts/check-audit.mjs
+
+  # Regel §13.1: Commit-Nachrichten nach Conventional Commits, nur die Commits des Pull Requests
+  commits:
+    name: Commits (Conventional Commits)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check commit subjects
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          pattern='(feat|fix|docs|chore|ci|refactor|test|perf|style|build|revert)(\([^)]+\))?!?: .+'
+          bad=$(git log --no-merges --format='%h %s' "$BASE_SHA..$HEAD_SHA" | grep -Ev "^[0-9a-f]+ $pattern" || true)
+          if [ -n "$bad" ]; then
+            echo "Commit-Nachrichten ohne Conventional-Commits-Format (guidelines.md §13.1):"
+            echo "$bad"
+            exit 1
+          fi
+          echo "Alle Commit-Nachrichten folgen guidelines.md §13.1."

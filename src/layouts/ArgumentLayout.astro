@@ -132,9 +132,7 @@ const accent = accentClasses[config.accentColor];
           <header class="article-header">
             <!-- Category Badge -->
             <div class={`category-badge ${accent.badge}`}>
-              <svg class={`category-icon ${accent.icon}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
-                <Fragment set:html={config.icon} />
-              </svg>
+              <svg class={`category-icon ${accent.icon}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={config.icon} />
               <span>{config.label}</span>
             </div>
 

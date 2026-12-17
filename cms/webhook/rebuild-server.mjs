@@ -1,5 +1,5 @@
 // M9: Rebuild-Webhook-Dienst. Nimmt den afterChange-Hook-Aufruf aus cms/src/hooks/triggerRebuild.ts
-// entgegen, baut die Astro-Seite (npm ci && npm run build inkl. der verify-Gates check-links/check-csp)
+// entgegen, baut die Astro-Seite (npm ci && npm run build, danach npm run check-dist)
 // und tauscht dist/ nur bei Erfolg atomar aus (Symlink-Swap). Bewusst als schlanker Node-Dienst ohne
 // Framework - Node ist ohnehin fuer beide Haelften des Stacks Pflicht, kein neues Laufzeit-Oekosystem.
 //
@@ -9,6 +9,7 @@
 //   CURRENT_LINK          - Pfad des Symlinks, auf den Caddy/nginx zeigt, z.B. /releases/current
 //   REBUILD_WEBHOOK_SECRET - Shared Secret, muss zum Payload-.env passen
 //   PORT                  - Default 8090
+//   LOG_FILE              - Logdatei, Default /var/log/stoppramstein-rebuild.log
 //   SMTP_*, REDAKTION_NOTIFY_EMAIL - fuer Fehlerbenachrichtigung (optional, sonst nur Log)
 
 import { createServer } from 'node:http';
@@ -90,8 +91,7 @@ async function build() {
   await log('Rebuild gestartet...');
   await run('npm', ['ci'], SITE_DIR);
   await run('npm', ['run', 'build'], SITE_DIR); // inkl. postbuild (pagefind)
-  await run('npm', ['run', 'check-links'], SITE_DIR);
-  await run('npm', ['run', 'check-csp'], SITE_DIR);
+  await run('npm', ['run', 'check-dist'], SITE_DIR); // Links, CSP und weitere Regeln (guidelines.md)
 
   await rename(path.join(SITE_DIR, 'dist'), releaseDir);
   await swapRelease(releaseDir);

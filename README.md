@@ -22,7 +22,7 @@ npm install
 npm run dev
 ```
 
-Dev-Server: `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.12 (empfohlen: die Version aus `.nvmrc`, mit nvm per `nvm use`).
+Dev-Server: `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.23.4 (empfohlen: die Version aus `.nvmrc`, mit nvm per `nvm use`).
 
 ## Befehle
 
@@ -32,10 +32,13 @@ Dev-Server: `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.12 (empfohlen
 | `npm run build` | Produktions-Build nach `dist/` (inkl. Pagefind-Suchindex) |
 | `npm run preview` | Produktions-Build lokal ansehen |
 | `npm run typecheck` | TypeScript-/Schema-Prüfung |
-| `npm run check-links` | Interne Links im Build-Output prüfen |
-| `npm run check-csp` | Build-Output auf Inline-Scripts/CSP-Verstöße prüfen |
-| `npm run check-doc-versions` | Versionsangaben in der Doku gegen `package.json`, `.nvmrc`, CI und Dockerfiles prüfen |
-| `npm run verify` | check-doc-versions + typecheck + build + check-links + check-csp — **vor jedem Commit ausführen** |
+| `npm run check-docs` | Doku und Regelwerk prüfen: Versionen, Pfade, Befehle, Umgebungsvariablen, Regel ↔ Prüfung, Ausnahmen |
+| `npm run check-source` | Quelltext, Inhalte und Konfiguration gegen `guidelines.md` prüfen |
+| `npm run check-dist` | Build-Ausgabe prüfen: Links, CSP, SEO, statische Barrierefreiheit, Bilder, Skripte (nach `npm run build`) |
+| `npm run check-audit` | Bekannte Sicherheitslücken in Website und CMS (braucht Netz, läuft in der CI) |
+| `npm run verify` | check-docs + check-source + typecheck + build + check-dist — **vor jedem Commit ausführen** |
+
+Jede Meldung der Prüfskripte nennt die Regel (z. B. `§7.4`) und den Ort. Die Regel steht unter derselben Nummer in [`guidelines.md`](guidelines.md); bewusste Ausnahmen nur in `scripts/regel-ausnahmen.json`.
 
 ## Stack
 

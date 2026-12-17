@@ -2,6 +2,21 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-17
+
+### Regelwerk, das der Code prüft (Audit, Paket P0a)
+
+`guidelines.md` war größtenteils Englisch, mischte Regeln mit Beschreibungen und erledigten Plänen, und die meisten Regeln prüfte nichts. Einige ließen sich so nicht einhalten („No arbitrary values“), andere widersprachen dem Code (Header und Footer „nur aus PageLayout“, Ordnerbaum mit `src/utils/`). Gendersprache, beliebige Farbwerte, ein statisches `style=` und fehlende `rel="noreferrer"` standen unbemerkt im Code. `cms/.gitignore` schloss `cms/secrets/rclone.conf` nicht aus, und `cms/secrets/` lag im Build-Kontext des CMS-Images. `engines.node` erlaubte Node.js 22.12, Astro 7 verlangt 22.23.4.
+
+- *Fix:*
+  - `guidelines.md` neu auf Deutsch. Jeder nummerierte Unterabschnitt ist eine Regel mit genau einer Zeile „Prüfung:“ (automatisch, geplant, manuell oder entfällt). Referenzierte Nummern (§2.2, §14.1–§14.11, §17.7, §17.8, §18.2 usw.) behalten ihre Bedeutung.
+  - Neue Prüfskripte mit gemeinsamer Grundlage `scripts/lib/regelwerk.mjs`: `check-docs` (ersetzt `check-doc-versions`), `check-source` (neu), `check-dist` (ersetzt `check-links` und `check-csp`), `check-audit` (nur CI). Jede Meldung nennt Regel und Ort. `npm run verify` = check-docs, check-source, typecheck, build, check-dist.
+  - Bewusste Ausnahmen nur noch in `scripts/regel-ausnahmen.json`, jede mit Begründung und Verweis; nicht mehr gebrauchte Ausnahmen lassen die Prüfung scheitern. Stand: 28 befristete Ausnahmen, aufgeschlüsselt in `docs/OFFENE-PUNKTE.md`, „Befristete Regel-Ausnahmen (Audit 2026-12)“.
+  - CI: neue Jobs „Audit“ (`npm audit` für Website und CMS) und „Commits“ (Conventional Commits); Semgrep zusätzlich mit `p/secrets`; `permissions: contents: read`. Die Namen der Pflicht-Checks im Ruleset sind unverändert. Neu ist `.github/pull_request_template.md` mit der Definition of Done.
+  - Behobene Verstöße: Gender-Kurzformen in `src/content/mitmachen/ehrenamt.md` und `src/content/_fixtures/termine.json`; Verlauf der Terminseiten über die Tokens `event-night`/`event-night-mid` statt `[#…]`; Gittermuster in `MitmachenLayout.astro` als Klasse `.pattern-plus`; 21 Quellenlinks auf `/fakten/` mit `noreferrer`; `aria-hidden` an 27 dekorativen SVGs; `set:html` in `ArgumentLayout.astro` direkt am `<svg>`; 404-Seite mit `noindex`, ohne Canonical, mit allen Hauptrubriken; `description` ≤ 160 Zeichen auch für Beiträge und Termine im Schema.
+  - `cms/.gitignore`: `secrets/*` außer `.gitkeep`. `cms/.dockerignore`: `secrets`, `backup`, `webhook`. `engines.node` `>=22.23.4`. Ungenutztes `NEXT_PUBLIC_SERVER_URL` aus `cms/.env.example` entfernt. Der Rebuild-Webhook ruft `npm run check-dist` statt der entfernten Skripte.
+- *Nachweis:* `npm run verify` ist grün. Jede automatische Regel wurde einmal mit einem absichtlich eingebauten Verstoß geprüft (54 Fälle, lokal, nicht committet): Jede Prüfung scheitert mit Regel-ID und Ort, auch bei einer nicht mehr gebrauchten Ausnahme. Semgrep (`p/default`, `p/secrets`) ohne Funde in den neuen Skripten. `check-audit` lokal: acht hohe Advisories im CMS, als befristete Ausnahmen dokumentiert.
+
 ## 2026-12-06
 
 ### Mitmachen-Seite: Plakatstil statt Fotos und Dekoration

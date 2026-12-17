@@ -68,7 +68,7 @@ Ist eine Aussage (noch) nicht belegbar, trage sie in [`REDAKTION-TODO.md`](./RED
 
 ### Sprachstil: keine Gendersprache
 
-Verbindlich laut `CLAUDE.md`: Keine Doppelpunkt-/Sternchen-/Unterstrich-Formen wie „Autor:in" oder „Leser*innen". Stattdessen ein passendes neutrales Kollektivum nutzen (z. B. „Redaktion" statt „Redakteur:innen") oder die generische Form (z. B. „Autor", „Nutzer"). Gilt für alle Texte — Markdown-Inhalte wie Beiträge im CMS.
+Verbindlich laut `CLAUDE.md`: Keine Doppelpunkt-/Sternchen-/Unterstrich-Formen wie `Autor:in` oder `Leser*innen`. Stattdessen ein passendes neutrales Kollektivum nutzen (z. B. „Redaktion" statt `Redakteur:innen`) oder die generische Form (z. B. „Autor", „Nutzer"). Gilt für alle Texte — Markdown-Inhalte wie Beiträge im CMS.
 
 ### Titel, Beschreibung, Adresse, Quellen (gilt auch im CMS)
 
@@ -85,7 +85,7 @@ Die Seite wird von Journalisten, Wissenschaftlern und anderen zitiert. Damit das
 
 ### Neuen Inhalt anlegen
 
-1. Neue `.md`-Datei im passenden Collection-Ordner anlegen, z. B. `src/content/warum-ramstein/neues-argument.md`.
+1. Neue `.md`-Datei im passenden Collection-Ordner anlegen, z. B. `src/content/warum-ramstein/<slug>.md`.
 2. Frontmatter gemäß Tabelle oben ausfüllen.
 3. Markdown-Inhalt darunter schreiben.
 4. `npm run verify` ausführen — bricht bei Schema-Fehlern mit klarer Meldung ab.

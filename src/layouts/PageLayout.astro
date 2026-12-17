@@ -25,6 +25,8 @@ interface Props {
   heroOverlap?: boolean;
   /** Show breadcrumbs (future feature) */
   showBreadcrumbs?: boolean;
+  /** Seite nicht indexieren (z. B. 404), ohne Canonical und nicht in der Sitemap */
+  noIndex?: boolean;
 }
 
 const {
@@ -35,6 +37,7 @@ const {
   wide = false,
   heroOverlap = false,
   showBreadcrumbs = false,
+  noIndex = false,
 } = Astro.props;
 ---
 
@@ -43,6 +46,7 @@ const {
   description={description}
   canonicalUrl={canonicalUrl}
   ogImage={ogImage}
+  noIndex={noIndex}
 >
   <div class:list={['flex min-h-screen flex-col', heroOverlap && 'hero-overlap']}>
     <Header />

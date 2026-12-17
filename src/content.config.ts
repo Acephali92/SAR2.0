@@ -19,6 +19,9 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { payloadLoader } from './lib/payload-loader';
 
+// Regel §4.1 (guidelines.md): Pflichtfelder title und description, description höchstens 160 Zeichen.
+// Gilt für alle Collections, auch für Beiträge und Termine aus dem CMS.
+
 // Base schema shared by the git-based Markdown collections
 const baseSchema = z.object({
   title: z.string().min(1, 'Title is required'),
@@ -71,7 +74,7 @@ const beitraege = defineCollection({
   loader: payloadLoader({ collection: 'beitraege' }),
   schema: z.object({
     title: z.string(),
-    description: z.string(),
+    description: z.string().max(160, 'Description must be 160 characters or less'),
     kategorie: z.enum(['nachricht', 'analyse']),
     author: z.string().nullable().optional(),
     tags: z.array(z.string()).default([]),
@@ -89,7 +92,7 @@ const termine = defineCollection({
   loader: payloadLoader({ collection: 'termine' }),
   schema: z.object({
     title: z.string(),
-    description: z.string(),
+    description: z.string().max(160, 'Description must be 160 characters or less'),
     eventType: z.enum(['friedenswoche', 'demonstration', 'konferenz', 'workshop', 'sonstiges']),
     startDate: z.coerce.date(),
     endDate: z.coerce.date().optional(),

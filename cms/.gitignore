@@ -8,7 +8,8 @@ payload-types.ts
 uploads/
 exports/
 *.log
-secrets/*.txt
+secrets/*
+!secrets/.gitkeep
 docker-compose.override.yml
 # Von next dev/build generiert, Inhalt wechselt je nach Modus
 next-env.d.ts

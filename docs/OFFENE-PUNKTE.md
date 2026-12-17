@@ -2,7 +2,7 @@
 
 Was technisch oder organisatorisch noch offen ist, bevor die Seite mit der Redaktionsoberfläche produktiv gehen kann. Erledigtes steht im [Änderungsprotokoll](./AENDERUNGSPROTOKOLL.md), Redaktionelles in [`REDAKTION-TODO.md`](./REDAKTION-TODO.md).
 
-Stand: 2026-11-05
+Stand: 2026-12-17
 
 ## Stand der Anforderungen (M1–M10, S1–S4)
 
@@ -48,6 +48,19 @@ Der Mechanismus ist da: `cms/backup/backup.sh` kopiert die Archive per `rclone`,
 Hängt an der [Hosting-Entscheidung](#hosting-und-webserver). Festzulegen sind die Speicherdauer der Zugriffs- und Fehlerlogs und ob IP-Adressen gekürzt oder anonymisiert werden (`guidelines.md` §14.11). Danach den Platzhalter in `src/content/seiten/datenschutz.md` („[Bitte ergänzen]: Name des Hosting-Anbieters und Speicherdauer der Server-Logs“) füllen und die Log-Einstellung in die Vorlagen unter `deploy/` übernehmen.
 
 ## Offene technische Punkte
+
+### Befristete Regel-Ausnahmen (Audit 2026-12)
+
+`scripts/regel-ausnahmen.json` nimmt die folgenden bekannten Verstöße von den automatischen Prüfungen aus (`guidelines.md` §12.3). Jedes Paket des Audit-Plans entfernt seine Ausnahmen; eine Ausnahme, die nichts mehr unterdrückt, lässt `npm run verify` scheitern.
+
+- **Audit-Paket P4: Startseite ohne h1.** `/` hat keine Hauptüberschrift (§8.2).
+- **Audit-Paket P4: Karussell ohne reduzierte Bewegung.** `public/scripts/homepage.js` wechselt Slides per `setInterval` auch bei `prefers-reduced-motion` und hat keinen Pause-Knopf (§7.3, §8.6). Autoplay bleibt; ergänzt werden Pause/Play, Pause bei Fokus und kein Autoplay bei reduzierter Bewegung.
+- **Audit-Paket P4: Button-Überschreibungen mit `!`.** `src/pages/mitmachen/index.astro` überschreibt zwei Buttons mit Tailwind-`!`-Klassen (§7.4). Abhilfe: passende Varianten in `src/components/ui/Button.astro`.
+- **Audit-Paket P5: Pagefind auf jeder Seite.** `pagefind-ui.js` (rund 125 KB) wird auf jeder Seite synchron geladen, aber nie eingebunden (§9.4). Die Suche zieht auf eine eigene Seite `/suche/`.
+- **Audit-Paket P6: Bildmaße und Bildformate.** Zehn Bilder ohne `width`/`height` (§9.1), zwei JPGs über 200 KB ohne WebP/AVIF (§9.2). Abhilfe mit dem vorhandenen `sharp`.
+- **Audit-Paket P6: Kernargument-Übersicht ohne Quelle.** `src/content/warum-ramstein/index.md` hat keine Quellen (§4.2), wird aber nirgends gerendert. Inhalt mit `src/pages/warum-ramstein/index.astro` abgleichen, dann entfernen oder rendern.
+- **Betreiberentscheidung: Platzhalter in der Datenschutzerklärung.** `/datenschutz/` zeigt zweimal „[Bitte ergänzen]“ (§4.4), bis Hosting-Anbieter und Speicherdauer der Logs feststehen (siehe [Speicherdauer und Anonymisierung der Server-Logs](#speicherdauer-und-anonymisierung-der-server-logs)).
+- **Sicherheitslücken in CMS-Abhängigkeiten (Stand 2026-12-17).** `npm audit` in `cms/` meldet acht Advisories der Stufe „hoch“ (§14.5), alle indirekt über Payload 3: `undici` (GHSA-2m5v-pch6-74hx, GHSA-4w7w-5xrc-9h26, GHSA-qrxm-fqhp-jwvm, GHSA-xjj6-f33q-929c) und `ws` (GHSA-37g9-w4hg-h9qr) über `payload`, `happy-dom` (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8) über `@lexical/headless`, `dompurify` (GHSA-hrxw-jjj6-2g2j) über den Monaco-Editor von `@payloadcms/ui`. Die Ausnutzbarkeit ist nicht bewertet. Das CMS läuft noch nicht produktiv. Vor dem Produktivstart: Lock-Datei bzw. Payload aktualisieren (alle `@payloadcms/*` gleich), `cd cms && npm audit` erneut prüfen, erledigte Ausnahmen entfernen. Der CI-Job „Audit“ meldet jede neue hohe oder kritische Lücke.
 
 ### Weiterleitungen für alte URLs fehlen
 
@@ -101,10 +114,6 @@ Lücken gegenüber `guidelines.md` §17:
 
 `deploy/Caddyfile.example`, `deploy/nginx.conf.example` und `scripts/write-preview-headers.mjs` setzen CSP, `X-Content-Type-Options`, `X-Frame-Options` und `Referrer-Policy`. `Strict-Transport-Security` und `Permissions-Policy` fehlen (`guidelines.md` §14.9). HSTS erst setzen, wenn TLS auf der endgültigen Domain stabil läuft, weil Browser es sich merken.
 
-### `cms/secrets/rclone.conf` ist nicht von Git ausgeschlossen
-
-[`DEPLOYMENT.md`](./DEPLOYMENT.md) sagt, die rclone-Konfiguration für das Offsite-Backup gehört nach `secrets/rclone.conf` (unter `cms/`). `cms/.gitignore` schließt aber nur `secrets/*.txt` aus, ein `git add` würde die Zugangsdaten mitnehmen (`git check-ignore cms/secrets/rclone.conf` findet keine Regel). Verstößt gegen `guidelines.md` §14.4. Abhilfe: in `cms/.gitignore` `secrets/*` mit Ausnahme `!secrets/.gitkeep`.
-
 ### Backup erzeugt vermutlich leere Datenbank-Dumps
 
 `cms/backup/backup.sh:11` ruft `pg_dump -h postgres -U payload payload | gzip` ohne Passwort auf. `cms/.env.example` enthält nur `DATABASE_URI`, kein `PGPASSWORD`. Ohne Passwort scheitert `pg_dump`. Weil `set -o pipefail` fehlt, endet die Pipeline trotzdem mit Erfolg (Exit-Code von `gzip`), und es entsteht eine leere `db-*.sql.gz`. *Ergibt sich aus dem Code, nicht im Container geprüft.* Naheliegender Fix: `pg_dump "$DATABASE_URI"` und `set -o pipefail`. Das setzt voraus, dass der Cron-Job die Umgebung sieht (nächster Punkt).
@@ -125,7 +134,7 @@ GitHub Code Scanning zeigt vier Funde in `cms/`, die bewusst noch offen sind:
 - `cms/webhook/rebuild-server.mjs:43`, `spawn` mit `shell`: Fehlalarm. Die Shell ist nur unter Windows aktiv, die Argumente sind feste Literale.
 - `cms/src/components/VorschauView.tsx:234`, `dangerouslySetInnerHTML`: Fehlalarm. Payload escaped Text (`escapeHTML`) und bereinigt Link-URLs (`sanitizeUrl`), der Editor lässt kein HTML zu (`cms/src/lib/editorConfig.ts`).
 
-Dazu kommen die Alerts #5–#7 in `scripts/check-links.mjs`. Sie sind im Code mit `nosemgrep` und Begründung markiert, GitHub zeigt sie trotzdem an. Sie sollten in Code Scanning als „False positive“ geschlossen werden.
+Die Alerts #5–#7 betrafen `scripts/check-links.mjs`. Die Datei ist durch `scripts/check-dist.mjs` ersetzt; die Alerts sollten sich beim nächsten Scan von `master` schließen.
 
 ### Abhängigkeiten
 
@@ -135,7 +144,7 @@ Dazu kommen die Alerts #5–#7 in `scripts/check-links.mjs`. Sie sind im Code mi
 - **Offene Dependabot-PRs:**
   - #17 Tailwind 4: Major-Update mit Migrationsaufwand. Tailwind 4 setzt Safari 16.4+, Chrome 111+ und Firefox 128+ voraus. Für `tailwindcss` selbst gibt es keinen Alert.
   - #19 TypeScript 7: Major-Update.
-  - Bei beiden schlägt `npm run check-doc-versions` fehl, bis die Hauptversion in der Doku nachgezogen ist (`guidelines.md` §2.2).
+  - Bei beiden schlägt `npm run check-docs` fehl, bis die Hauptversion in der Doku nachgezogen ist (`guidelines.md` §2.2).
 - **Payload-Pakete:** `payload` und alle `@payloadcms/*` brauchen dieselbe Version. Dependabot-Security-Updates heben nur Pakete mit Advisory. Wird der CI-Job „CMS“ bei so einem PR rot, die übrigen `@payloadcms/*` von Hand nachziehen.
 - **Semgrep-Image:** `semgrep/semgrep:<version>@sha256:…` in `.github/workflows/security.yml` deckt Dependabot nicht ab. Es muss von Hand aktualisiert werden.
 

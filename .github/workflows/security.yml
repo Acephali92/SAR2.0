@@ -26,10 +26,11 @@ jobs:
         with:
           fetch-depth: 0 # history for --baseline-commit
 
+      # Regel §14.4: p/secrets sucht zusätzlich nach Schlüsseln, Tokens und Passwörtern im Code
       - name: Semgrep scan (full report)
         run: |
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
-          semgrep scan --config p/default --metrics off --exclude stoppramstein_content --sarif-output=semgrep.sarif
+          semgrep scan --config p/default --config p/secrets --metrics off --exclude stoppramstein_content --sarif-output=semgrep.sarif
 
       - name: Upload results to code scanning
         if: always() && hashFiles('semgrep.sarif') != '' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
@@ -42,4 +43,4 @@ jobs:
         if: github.event_name == 'pull_request'
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        run: semgrep scan --config p/default --metrics off --exclude stoppramstein_content --error --baseline-commit "$BASE_SHA"
+        run: semgrep scan --config p/default --config p/secrets --metrics off --exclude stoppramstein_content --error --baseline-commit "$BASE_SHA"

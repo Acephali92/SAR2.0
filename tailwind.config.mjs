@@ -27,6 +27,11 @@ export default {
           emerald: 'rgb(var(--color-accent-success) / <alpha-value>)',
           sky: 'rgb(var(--color-accent-info) / <alpha-value>)',
         },
+        // Hintergrund der Terminseiten (Nachthimmel-Verlauf)
+        event: {
+          night: 'rgb(var(--color-event-night) / <alpha-value>)',
+          'night-mid': 'rgb(var(--color-event-night-mid) / <alpha-value>)',
+        },
         // Brand colors (CTA red / cyan-blue, with hover/active variants)
         brand: {
           red: {

@@ -13,7 +13,7 @@ import type { Payload } from 'payload';
  * Sicherheitsgrenze: das Payload-Editor-Feature-Set laesst bewusst KEINE HTML-Block- oder
  * Embed-Features zu, daher kann diese Konvertierung keine <script>-Tags oder Inline-Event-Handler
  * produzieren - die Eingabe ist strukturell dazu nicht in der Lage. Trotzdem: neue Editor-Features
- * nur nach Ruecksprache aktivieren, da check-csp.mjs im Astro-Repo darauf vertraut, dass hier
+ * nur nach Ruecksprache aktivieren, da scripts/check-dist.mjs im Astro-Repo darauf vertraut, dass hier
  * niemals Inline-Scripts entstehen.
  */
 // Nur Groessen mit fit: 'inside' (Seitenverhaeltnis bleibt erhalten, siehe collections/Media.ts).
