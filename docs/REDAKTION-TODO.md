@@ -15,7 +15,8 @@ Was nicht hierher gehört:
 ## Inhaltliche Lücken
 
 - **Pressearchiv verweist auf die alte Website:** `src/content/seiten/presse.md` verlinkt „Ältere Pressemitteilungen“ auf `https://www.stoppramstein.de/presse/`. Die alte Seite ist nicht mehr erreichbar, nach dem Umzug zeigt die Adresse auf die neue Seite. Ältere Pressemitteilungen werden mit der Migration der Altdaten übernommen (Branch `feat/wordpress-altdaten`). Danach den Link auf die neue Stelle setzen.
-- **Gendersprache im Aufruf-Text:** `src/content/mitmachen/aufruf.md` enthält jetzt den unveränderten Originaltext des ersten Aufrufs von 2015, mit „MitarbeiterInnen“ und „BürgerInnen“. `/mitmachen/aufruf/` zeigt ihn als Archiv und kennzeichnet ihn als Wortlaut der früheren Website. Die Redaktion bestätigt, dass das als Zitat so stehen bleibt.
+- **Titel der Analyse zu Venezuela kürzen:** Der Titel „Was hat der US-Völkerrechtsbruch gegenüber Venezuela mit der Air Base Ramstein zu tun?“ ergibt mit dem Zusatz „— Stopp Air Base Ramstein“ 112 Zeichen. Suchmaschinen zeigen etwa 60–70 Zeichen; `guidelines.md` §17.1 erlaubt höchstens 70. Die Redaktion schlägt einen kürzeren Titel vor (höchstens 44 Zeichen ohne Zusatz). Die Adresse `/analysen/venezuela-ramstein/` bleibt unverändert.
+- **Gendersprache im Aufruf-Text:** `src/content/mitmachen/aufruf.md` enthält jetzt den unveränderten Originaltext des ersten Aufrufs von 2015, mit `MitarbeiterInnen` und `BürgerInnen`. `/mitmachen/aufruf/` zeigt ihn als Archiv und kennzeichnet ihn als Wortlaut der früheren Website. Die Redaktion bestätigt, dass das als Zitat so stehen bleibt.
 
 - **Laufzeit des Films „Ramstein – Das letzte Gefecht“:** Weder NuoFlix noch YouTube nennen sie auf der Filmseite. Bei Bedarf beim Filmemacher erfragen und im Film-Abschnitt der Startseite (`src/pages/index.astro`, Objekt `film`) ergänzen.
 

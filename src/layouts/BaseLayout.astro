@@ -59,8 +59,8 @@ const absoluteOgImage = ogImage.startsWith('http')
     <!-- Indexing Control -->
     {noIndex && <meta name="robots" content="noindex, nofollow" />}
 
-    <!-- Canonical URL -->
-    <link rel="canonical" href={canonical} />
+    <!-- Canonical URL (nicht auf noindex-Seiten, guidelines.md §17.2) -->
+    {!noIndex && <link rel="canonical" href={canonical} />}
 
     <!-- Favicons -->
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
@@ -92,7 +92,7 @@ const absoluteOgImage = ogImage.startsWith('http')
 
     <!-- Open Graph / Social -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={canonical} />
+    {!noIndex && <meta property="og:url" content={canonical} />}
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:image" content={absoluteOgImage} />

@@ -19,7 +19,7 @@ npm install
 npm run dev
 ```
 
-Dev-Server läuft unter `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.12. Am einfachsten nimmst du die Version aus `.nvmrc`, mit nvm per `nvm use`.
+Dev-Server läuft unter `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.23.4. Am einfachsten nimmst du die Version aus `.nvmrc`, mit nvm per `nvm use`.
 
 ## Bevor du beiträgst
 
@@ -80,7 +80,7 @@ chore: update dependencies
 npm run verify
 ```
 
-Muss fehlerfrei durchlaufen (Typecheck + Build + Link-Check + CSP-Check, siehe [`docs/DEPLOYMENT.md`](./docs/DEPLOYMENT.md) für Details zum CSP-Check).
+Muss fehlerfrei durchlaufen. `verify` prüft Doku und Regelwerk (`check-docs`), Quelltext und Inhalte (`check-source`), Typen, den Build und die Build-Ausgabe (`check-dist`). Jede Meldung nennt die Regel (z. B. `§7.4`) und den Ort; die Regel steht unter derselben Nummer in [`guidelines.md`](./guidelines.md). Eine bewusste Ausnahme gehört mit Begründung in `scripts/regel-ausnahmen.json` (§12.3), nie in den Code.
 
 ## Pull Requests
 
@@ -95,7 +95,9 @@ Bei jedem Push und Pull Request laufen:
 
 - **Verify** (`.github/workflows/ci.yml`): `npm run verify` für die öffentliche Seite.
 - **CMS** (`.github/workflows/ci.yml`): `npm ci`, `tsc --noEmit` und `next build` in `cms/`. Eine Datenbank wird dafür nicht gebraucht.
-- **Semgrep** (`.github/workflows/security.yml`): Sicherheitsscan ohne Semgrep-Konto. Ein Pull Request scheitert nur, wenn er neue Findings bringt. Alle Ergebnisse erscheinen im Repo unter *Security → Code scanning*.
+- **Audit** (`.github/workflows/ci.yml`): `npm audit` für Website und CMS über `scripts/check-audit.mjs`. Scheitert bei jeder hohen oder kritischen Sicherheitslücke ohne dokumentierte Ausnahme (`guidelines.md` §14.5).
+- **Commits** (`.github/workflows/ci.yml`, nur bei Pull Requests): Commit-Nachrichten nach Conventional Commits (§13.1).
+- **Semgrep** (`.github/workflows/security.yml`): Sicherheitsscan mit den Regelsätzen `p/default` und `p/secrets`, ohne Semgrep-Konto. Ein Pull Request scheitert nur, wenn er neue Findings bringt. Alle Ergebnisse erscheinen im Repo unter *Security → Code scanning*.
 
 Dependabot (`.github/dependabot.yml`) schlägt Updates als Pull Requests vor:
 - **Versions-Updates:** wöchentlich und gebündelt, frühestens 7 Tage nach einem Release. Major-Updates kommen als eigene PRs und brauchen meist eine Migration.

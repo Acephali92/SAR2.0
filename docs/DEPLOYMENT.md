@@ -112,7 +112,7 @@ Empfehlung: Rate-Limiting oder IP-Allowlisting vor dem Login-Endpunkt (z. B. via
 Wenn Redaktion einen Beitrag/Termin veröffentlicht (oder ein zeitgesteuerter Beitrag automatisch veröffentlicht wird), ruft Payload den `rebuild-webhook`-Dienst auf (`cms/src/hooks/triggerRebuild.ts` → `cms/webhook/rebuild-server.mjs`):
 
 1. Prüft ein Shared Secret (`REBUILD_WEBHOOK_SECRET`, muss in `cms/.env` gesetzt sein).
-2. Baut die Astro-Seite: `npm ci && npm run build && npm run check-links && npm run check-csp` — schlägt einer der Schritte fehl, wird **nicht** getauscht, die zuletzt erfolgreich gebaute Seite bleibt live.
+2. Baut die Astro-Seite: `npm ci && npm run build && npm run check-dist` — schlägt einer der Schritte fehl, wird **nicht** getauscht, die zuletzt erfolgreich gebaute Seite bleibt live.
 3. Bei Erfolg: atomarer Symlink-Swap auf ein neues Release-Verzeichnis (kein Moment mit halb geschriebenem Output).
 4. Bei Fehlschlag: vollständiges Log unter `/var/log/stoppramstein-rebuild.log`, E-Mail-Benachrichtigung an `REDAKTION_NOTIFY_EMAIL` (dieselben SMTP-Zugangsdaten wie für Payloads Passwort-Reset).
 
@@ -259,4 +259,4 @@ Alle vier Header aus den Vorlagen oben müssen bei jedem Pfad erscheinen, auch b
 
 ## CSP-Hinweis
 
-`npm run check-csp` prüft `dist/` nach dem Build auf Inline-`<script>`-Tags und Inline-Event-Handler, die gegen `script-src 'self'` verstoßen würden. Ist Teil von `npm run verify`. Alle Page-Scripts liegen als externe Dateien unter `public/scripts/` und werden per `<script type="module" src="...">` eingebunden (Astro bündelt/inlined sie dadurch nicht, siehe [ARCHITEKTUR.md](./ARCHITEKTUR.md)). Neue interaktive Features müssen diesem Muster folgen — kein `<script>` ohne `src` und keine `onclick="..."`-Attribute.
+`npm run check-dist` prüft `dist/` nach dem Build unter anderem auf Inline-`<script>`-Tags und Inline-Event-Handler (`guidelines.md` §6.2), die gegen `script-src 'self'` verstoßen würden. Ist Teil von `npm run verify`. Alle Page-Scripts liegen als externe Dateien unter `public/scripts/` und werden per `<script type="module" src="...">` eingebunden (Astro bündelt/inlined sie dadurch nicht, siehe [ARCHITEKTUR.md](./ARCHITEKTUR.md)). Neue interaktive Features müssen diesem Muster folgen — kein `<script>` ohne `src` und keine `onclick="..."`-Attribute.

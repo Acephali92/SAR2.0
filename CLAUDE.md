@@ -15,10 +15,10 @@
 npm run dev         # Entwicklungsserver (http://localhost:4321)
 npm run build       # Produktion (nach dist/)
 npm run typecheck   # Nur TypeScript-Prüfung
-npm run check-links # Interne Links im Build-Output prüfen
-npm run check-csp   # Build-Output auf Inline-Scripts/CSP-Verstöße prüfen
-npm run check-doc-versions  # Versionsangaben der Doku gegen package.json/.nvmrc prüfen
-npm run verify      # check-doc-versions + typecheck + build + check-links + check-csp (CI-Validation)
+npm run check-docs   # Doku und Regelwerk gegen Code prüfen (Versionen, Pfade, Regel ↔ Prüfung)
+npm run check-source # Quelltext, Inhalte und Konfiguration gegen guidelines.md prüfen
+npm run check-dist   # Build-Ausgabe prüfen (Links, CSP, SEO, Barrierefreiheit, Bilder)
+npm run verify       # check-docs + check-source + typecheck + build + check-dist (CI-Validation)
 ```
 
 ## Verbindliche Regeln
@@ -41,7 +41,7 @@ Gilt für die öffentliche Astro-Seite (`src/`, `dist/`). Ausnahme: `cms/` ist e
 - Alle Fakten müssen belegt sein (Quellen angeben)
 - **Keine Fakten, Zahlen, Quellen oder Personen erfinden!**
 - Unbelegte Aussagen in `docs/REDAKTION-TODO.md` notieren
-- **Keine Gendersprache:** Keine Doppelpunkt-/Sternchen-/Unterstrich-Formen (`Autor:in`, `Nutzer*innen`, `Leser_innen` etc.) — weder in Inhalten noch in Dokumentation oder UI-Texten. Stattdessen ein passendes neutrales Kollektivum nutzen (z. B. „Redaktion" statt „Redakteur:innen") oder die generische Form (z. B. „Autor", „Nutzer").
+- **Keine Gendersprache:** Keine Doppelpunkt-/Sternchen-/Unterstrich-Formen (`Autor:in`, `Nutzer*innen`, `Leser_innen` etc.) — weder in Inhalten noch in Dokumentation oder UI-Texten. Stattdessen ein passendes neutrales Kollektivum nutzen (z. B. „Redaktion" statt `Redakteur:innen`) oder die generische Form (z. B. „Autor", „Nutzer").
 
 ### URLs, HTML und Daten
 

@@ -44,7 +44,7 @@ Dieser Ablauf ist einmal vollständig durchgespielt und verifiziert worden — e
    PAYLOAD_URL=http://localhost:3000 PAYLOAD_API_TOKEN=<kopierter-key> npm run build
    ```
    Die Build-Ausgabe sollte `"beitraege": 1 Dokument(e) geladen` (o. ä.) zeigen statt der Fixture-Warnung. `npm run preview` bzw. ein Blick in `dist/analysen/<slug>/index.html` zeigt den fertigen, statischen Beitrag.
-6. **Verify-Gates laufen lassen**: `npm run check-links && npm run check-csp` (Root) — müssen weiterhin fehlerfrei durchlaufen, das ist der harte Beweis, dass CMS-Inhalte CSP-sauber und linkgültig sind.
+6. **Build-Ausgabe prüfen**: `npm run check-dist` (Root) — muss fehlerfrei durchlaufen, das ist der Beweis, dass CMS-Inhalte CSP-sauber und linkgültig sind und die Regeln aus `guidelines.md` einhalten.
 
 **Wichtig bei Config-Änderungen:** `payload.config.ts`, alles unter `src/app/(payload)/`, sowie neue/geänderte Environment-Variablen werden vom Next.js-Dev-Server **nicht** zuverlässig per Fast Refresh übernommen. Nach solchen Änderungen den Dev-Server neu starten (`Strg+C`, dann `npm run dev` erneut) — sonst können alte Route-Handler oder ein veralteter DB-Schema-Stand aktiv bleiben und zu schwer nachvollziehbaren Fehlern führen.
 
@@ -99,11 +99,12 @@ Vollständige Liste mit Kommentaren: [`.env.example`](./.env.example). Kurzrefer
 |----------|-------|
 | `DATABASE_URI` | Postgres-Verbindung |
 | `PAYLOAD_SECRET` | Signiert Sessions/Tokens — lang, zufällig, geheim |
-| `PAYLOAD_PUBLIC_SERVER_URL` / `NEXT_PUBLIC_SERVER_URL` | Öffentliche URL der Redaktionsoberfläche |
+| `PAYLOAD_PUBLIC_SERVER_URL` | Öffentliche URL der Redaktionsoberfläche |
 | `UPLOAD_DIR` | Ablageort für Medien-Uploads |
 | `SMTP_*`, `REDAKTION_NOTIFY_EMAIL` | Passwort-Reset-Mails (M1) und Rebuild-Fehlerbenachrichtigung (M9) |
 | `REBUILD_WEBHOOK_URL` / `REBUILD_WEBHOOK_SECRET` | M9: Trigger für den Astro-Rebuild |
 | `PAYLOAD_API_TOKEN` | API-Key eines Service-Nutzers, mit dem der Astro-Build lesend zugreift (siehe unten) |
+| `OFFSITE_RCLONE_REMOTE` | Ziel der Offsite-Kopie des Backups (Backup zurückgestellt, siehe `docs/OFFENE-PUNKTE.md`) |
 
 **Service-Nutzer für den Astro-Build:** In der Admin-UI einen Nutzer anlegen (z. B. `build@stoppramstein.de`, Rolle **`autor`** als geringstes Recht), API-Key aktivieren, Key kopieren und im Astro-Build-Environment als `PAYLOAD_API_TOKEN` hinterlegen (nicht in diesem `.env`, sondern dort, wo `npm run build` für die Astro-Seite läuft).
 
@@ -178,7 +179,7 @@ Nach Änderungen an `admin.components` muss die Import-Map neu erzeugt werden: `
 
 ### Rich Text und Sicherheit (M3, M7)
 
-`src/lib/editorConfig.ts` definiert eine **bewusste Feature-Allowlist** für den Lexical-Editor (Überschriften h2/h3, Listen, Links, Zitate, Bold/Italic, Bilder) — **kein** HTML-Block- oder Embed-Feature. Das ist die eigentliche Sicherheitsgrenze: In der Redaktionsoberfläche lässt sich strukturell kein `<script>` oder rohes HTML einschleusen, unabhängig davon, wie sorgfältig die HTML-Konvertierung (`lexicalToHtml.ts`) ist. Neue Editor-Features nur nach Rücksprache aktivieren — die öffentliche Seite verlässt sich auf diese Grenze, um `script-src 'self'` einzuhalten (`scripts/check-csp.mjs` im Astro-Root scannt das Build-Ergebnis).
+`src/lib/editorConfig.ts` definiert eine **bewusste Feature-Allowlist** für den Lexical-Editor (Überschriften h2/h3, Listen, Links, Zitate, Bold/Italic, Bilder) — **kein** HTML-Block- oder Embed-Feature. Das ist die eigentliche Sicherheitsgrenze: In der Redaktionsoberfläche lässt sich strukturell kein `<script>` oder rohes HTML einschleusen, unabhängig davon, wie sorgfältig die HTML-Konvertierung (`lexicalToHtml.ts`) ist. Neue Editor-Features nur nach Rücksprache aktivieren — die öffentliche Seite verlässt sich auf diese Grenze, um `script-src 'self'` einzuhalten (`scripts/check-dist.mjs` im Astro-Root scannt das Build-Ergebnis).
 
 ### Medien (M4)
 

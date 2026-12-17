@@ -18,10 +18,10 @@ Es gibt viele Möglichkeiten, sich einzubringen:
 ### Bei der Friedenswoche
 
 - **Auf- und Abbau:** Helfen Sie beim Aufbau des Friedenscamps
-- **Küche:** Kochen für hunderte Teilnehmer*innen
+- **Küche:** Kochen für hunderte Teilnehmer
 - **Kinderbetreuung:** Gestaltung des Kinderprogramms
 - **Technik:** Bühne, Ton und Licht
-- **Ordner*innen:** Unterstützung bei Demonstrationen
+- **Ordnerdienst:** Unterstützung bei Demonstrationen
 
 ### Das ganze Jahr über
 
@@ -51,4 +51,4 @@ Wir melden uns bei Ihnen und besprechen alles Weitere.
 
 > Gemeinsam sind wir stark. Jede*r kann einen Beitrag leisten für eine friedlichere Welt.
 
-Das Engagement für den Frieden verbindet Menschen über Generationen und Grenzen hinweg. Bei uns treffen sich langjährige Friedensaktivist*innen und Menschen, die sich erst kürzlich politisiert haben – in familiärer Atmosphäre und mit dem gemeinsamen Ziel: Kein Krieg von deutschem Boden!
+Das Engagement für den Frieden verbindet Menschen über Generationen und Grenzen hinweg. Bei uns treffen sich langjährige Friedensaktivisten und Menschen, die sich erst kürzlich politisiert haben – in familiärer Atmosphäre und mit dem gemeinsamen Ziel: Kein Krieg von deutschem Boden!

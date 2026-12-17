@@ -1,0 +1,198 @@
+[
+  {
+    "regel": "§4.2",
+    "ort": "src/content/warum-ramstein/index.md",
+    "begruendung": "Übersichtsdatei ohne eigene Aussage, wird nicht gerendert.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Kernargument-Übersicht ohne Quelle"
+  },
+  {
+    "regel": "§4.3",
+    "ort": "src/content/mitmachen/aufruf.md",
+    "begruendung": "Unveränderter Originaltext des Aufrufs von 2015, als Zitat gekennzeichnet.",
+    "verweis": "docs/REDAKTION-TODO.md",
+    "stichwort": "Gendersprache im Aufruf-Text"
+  },
+  {
+    "regel": "§4.4",
+    "ort": "/datenschutz/",
+    "begruendung": "Hosting-Anbieter und Speicherdauer der Logs stehen noch nicht fest.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Betreiberentscheidung: Platzhalter in der Datenschutzerklärung"
+  },
+  {
+    "regel": "§7.3",
+    "ort": "public/scripts/homepage.js",
+    "begruendung": "Karussell-Autoplay ist gewollt; Pause und reduzierte Bewegung kommen mit P4.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P4: Karussell ohne reduzierte Bewegung"
+  },
+  {
+    "regel": "§7.4",
+    "ort": "src/pages/mitmachen/index.astro",
+    "begruendung": "Zwei Buttons auf dunklem Grund; passende Button-Varianten fehlen noch.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P4: Button-Überschreibungen"
+  },
+  {
+    "regel": "§8.2",
+    "ort": "/",
+    "begruendung": "Startseite ohne h1, Überschrift kommt mit P4.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P4: Startseite ohne h1"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/Logo_Header.png",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/slide1.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/slide2.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/slide3.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/slide4.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/slide5.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/aufruf-unterzeichnen.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/unterstuetze-uns-mit-einer-spende.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/werde-mitglied-im-foerderverein.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.1",
+    "ort": "/images/hilf-uns-bei-der-organisation.jpg",
+    "begruendung": "Bildmaße werden mit P6 ergänzt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.2",
+    "ort": "/images/slide1.jpg",
+    "begruendung": "WebP/AVIF-Fassung wird mit P6 erzeugt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.2",
+    "ort": "/images/mitglied-werden-gemeinschaft-1920.jpg",
+    "begruendung": "WebP/AVIF-Fassung wird mit P6 erzeugt.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
+  },
+  {
+    "regel": "§9.4",
+    "ort": "/pagefind/pagefind-ui.js",
+    "begruendung": "Wird auf jeder Seite synchron geladen (blockierend, rund 125 KB) und deshalb auch nicht zum Budget gezählt; die Suche zieht mit P5 auf /suche/.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "Audit-Paket P5: Pagefind auf jeder Seite"
+  },
+  {
+    "regel": "§17.1",
+    "ort": "/analysen/venezuela-ramstein/",
+    "begruendung": "Titel aus dem CMS ist zu lang; die Redaktion kürzt ihn.",
+    "verweis": "docs/REDAKTION-TODO.md",
+    "stichwort": "Titel der Analyse zu Venezuela kürzen"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-2m5v-pch6-74hx",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-2m5v-pch6-74hx"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-4w7w-5xrc-9h26",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-4w7w-5xrc-9h26"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-qrxm-fqhp-jwvm",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-qrxm-fqhp-jwvm"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-xjj6-f33q-929c",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-xjj6-f33q-929c"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-37g9-w4hg-h9qr",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-37g9-w4hg-h9qr"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-834v-8h66-3h79",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-834v-8h66-3h79"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-c8p4-j97h-3vg8",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-c8p4-j97h-3vg8"
+  },
+  {
+    "regel": "§14.5",
+    "ort": "GHSA-hrxw-jjj6-2g2j",
+    "begruendung": "Indirekte Abhängigkeit von Payload 3 im CMS; Ausnutzbarkeit nicht bewertet, CMS noch nicht produktiv.",
+    "verweis": "docs/OFFENE-PUNKTE.md",
+    "stichwort": "GHSA-hrxw-jjj6-2g2j"
+  }
+]

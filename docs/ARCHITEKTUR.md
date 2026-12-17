@@ -15,7 +15,7 @@ Technischer Überblick über SAR2.0: Datenfluss, Komponenten-Hierarchie, Content
 | Bildoptimierung | sharp | 0.35.x | Für `scripts/generate-assets.mjs` |
 | Redaktion (Build-Zeit-Quelle) | Payload CMS + PostgreSQL | 3.x | Eigenständiges Projekt in `cms/`, siehe Abschnitt "CMS-Integration" unten |
 
-Die Tabelle nennt nur Hauptversionen. Die exakten Versionen stehen ausschließlich in `package.json` bzw. `cms/package.json` und den Lock-Dateien, die Node.js-Mindestversion in deren `engines.node` (siehe [`guidelines.md`](../guidelines.md) §2.2). `npm run check-doc-versions` prüft, dass diese Tabelle dazu passt.
+Die Tabelle nennt nur Hauptversionen. Die exakten Versionen stehen ausschließlich in `package.json` bzw. `cms/package.json` und den Lock-Dateien, die Node.js-Mindestversion in deren `engines.node` (siehe [`guidelines.md`](../guidelines.md) §2.2). `npm run check-docs` prüft, dass diese Tabelle dazu passt.
 
 Selbst gehostete Schriften: IBM Plex Sans/Serif/Mono unter `public/fonts/`. Keine Google Fonts, keine externen CDNs (siehe CLAUDE.md).
 
@@ -103,8 +103,6 @@ flowchart TD
     UI --> PAGE
 ```
 
-> Hinweis: `src/components/interactive/` ist in der Kategorisierung vorgesehen, existiert im Repo aktuell aber noch nicht.
-
 ## Request-Flow (statische Seite)
 
 ```mermaid
@@ -129,7 +127,7 @@ sequenceDiagram
 
 ## Content-Collection-Schema
 
-Definiert in **`src/content.config.ts`** (Astro Content Layer API — die einzige geladene Config-Datei; ein `src/content/config.ts` daneben würde ignoriert, siehe Hinweis unten). Alle fünf Collections leben in dieser einen Datei; ein Build bricht ab, wenn die Daten nicht zum Zod-Schema passen. Details zu den Pflichtfeldern pro Collection: siehe [INHALTE-PFLEGEN.md](./INHALTE-PFLEGEN.md).
+Definiert in **`src/content.config.ts`** (Astro Content Layer API — die einzige geladene Config-Datei; eine zweite Config-Datei unter `src/content/` würde ignoriert, siehe Hinweis unten). Alle fünf Collections leben in dieser einen Datei; ein Build bricht ab, wenn die Daten nicht zum Zod-Schema passen. Details zu den Pflichtfeldern pro Collection: siehe [INHALTE-PFLEGEN.md](./INHALTE-PFLEGEN.md).
 
 - **Git-Markdown-Collections** (`warum-ramstein`, `mitmachen`, `seiten`): `glob()`-Loader gegen `src/content/<collection>/*.md`, Basis-Schema (`baseSchema`) wie bisher.
 - **CMS-Collections** (`beitraege`, `termine`): `payloadLoader()` (`src/lib/payload-loader.ts`), fetcht zur Build-Zeit gegen Payload — oder, wenn `PAYLOAD_URL` nicht gesetzt ist (lokale Entwicklung ohne laufendes `cms/`, sowie CI), gegen eine committete Fixture unter `src/content/_fixtures/`.
@@ -253,7 +251,7 @@ SAR2.0/
 ├── public/
 │   ├── media/cms/                  # Von payload-loader.ts heruntergeladene CMS-Bilder (build-generiert, git-ignoriert)
 │   └── scripts/                    # Page-Scripts als externe Dateien (CSP: script-src 'self', keine Inline-Scripts)
-├── scripts/                        # check-links.mjs, check-csp.mjs, check-doc-versions.mjs, generate-assets.mjs
+├── scripts/                        # Prüfskripte check-*.mjs (Regeln aus guidelines.md), regel-ausnahmen.json, generate-assets.mjs
 ├── tools/                          # scraper.py (einmaliges Migrationswerkzeug, siehe unten)
 ├── stoppramstein_content/          # Migrierte WordPress-Inhalte — nur lesen, nicht verändern
 ├── docs/                           # Diese Dokumentation
@@ -303,7 +301,7 @@ Vollständige Entwickler-Referenz (Setup, Umgebungsvariablen, Datenmodell im Det
 
 Die Grenze ist strikt: stoppramstein.de bleibt `output: 'static'` und sieht Entwürfe **nie**. Es gibt keine öffentliche Vorschau-URL, keinen Astro-Adapter, keinen Server-Mode, kein Preview-Cookie und keinen Entwurfs-Pfad in `payload-loader.ts` — der Loader fragt weiterhin ausschließlich `freigabeStatus: veroeffentlicht` ab. Die Vorschau existiert vollständig innerhalb von `cms/` und verlangt eine Anmeldung.
 
-> ⚠️ **Sicherheitsrelevant, im installierten Payload-Stand (3.89) verifiziert:** Payload hängt Custom-Admin-Views **nicht** automatisch hinter den Login-Redirect — `isCustomAdminView` in `@payloadcms/next` nimmt jede unter `admin.components.views` registrierte Route ausdrücklich von der Auth-Prüfung aus. `VorschauView.tsx` prüft `req.user` deshalb selbst und zeigt ohne Session die Nicht-gefunden-Seite statt des Entwurfsinhalts; der Aufruf eines fremden Dokuments mit der Rolle Autor endet in einem echten HTTP 404. Wer künftig weitere Custom-Views ergänzt, muss diese Prüfung ebenfalls selbst mitbringen.
+> ⚠️ **Sicherheitsrelevant, mit Payload 3 verifiziert (bei Einführung der Vorschau):** Payload hängt Custom-Admin-Views **nicht** automatisch hinter den Login-Redirect — `isCustomAdminView` in `@payloadcms/next` nimmt jede unter `admin.components.views` registrierte Route ausdrücklich von der Auth-Prüfung aus. `VorschauView.tsx` prüft `req.user` deshalb selbst und zeigt ohne Session die Nicht-gefunden-Seite statt des Entwurfsinhalts; der Aufruf eines fremden Dokuments mit der Rolle Autor endet in einem echten HTTP 404. Wer künftig weitere Custom-Views ergänzt, muss diese Prüfung ebenfalls selbst mitbringen.
 
 **Versionsrechte:** `versions.drafts` läuft auf beiden CMS-Collections. Wer welche Version lesen und zurückholen darf, regeln `cms/src/access/canReadVersions.ts` (gebunden an `access.readVersions`) und der `beforeChange`-Hook `cms/src/hooks/restrictVersionRestore.ts`. Der Hook ist nötig, weil Payload kein eigenes Zugriffsrecht fürs Wiederherstellen kennt: die `restoreVersion`-Operation prüft nur `access.update`. Details siehe [`cms/README.md`](../cms/README.md).
 

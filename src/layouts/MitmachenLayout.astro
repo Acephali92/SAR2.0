@@ -201,7 +201,7 @@ const getIcon = (name: keyof typeof icons) => icons[name];
                   </a>
                 </li>
                 <li aria-hidden="true">
-                  <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={getIcon('chevronRight')} />
+                  <svg aria-hidden="true" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={getIcon('chevronRight')} />
                 </li>
                 <li>
                   <a href="/mitmachen/" class="text-slate-400 hover:text-white transition-colors duration-200 no-underline focus:outline-none focus:ring-2 focus:ring-white/50 focus:ring-offset-2 focus:ring-offset-slate-900 rounded">
@@ -209,7 +209,7 @@ const getIcon = (name: keyof typeof icons) => icons[name];
                   </a>
                 </li>
                 <li aria-hidden="true">
-                  <svg class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={getIcon('chevronRight')} />
+                  <svg aria-hidden="true" class="w-4 h-4 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={getIcon('chevronRight')} />
                 </li>
                 <li>
                   <span class="text-white font-medium" aria-current="page">{title}</span>
@@ -294,7 +294,7 @@ const getIcon = (name: keyof typeof icons) => icons[name];
           <div class={`absolute -top-24 -right-24 w-96 h-96 rounded-full blur-3xl opacity-10 ${cta.accentBg}`}></div>
           <div class={`absolute -bottom-24 -left-24 w-64 h-64 rounded-full blur-3xl opacity-10 ${cta.accentBg}`}></div>
           <!-- Grid pattern -->
-          <div class="absolute inset-0 opacity-5" style="background-image: url(&quot;data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E&quot;);"></div>
+          <div class="pattern-plus absolute inset-0 opacity-5"></div>
         </div>
 
         <div class="relative container mx-auto px-4 py-16 md:py-20">
@@ -355,7 +355,7 @@ const getIcon = (name: keyof typeof icons) => icons[name];
               <h2 id="contact-heading" class="sr-only">Kontakt</h2>
               <div class="flex flex-col sm:flex-row items-center justify-center gap-4 text-center sm:text-left">
                 <div class="flex items-center justify-center w-12 h-12 rounded-full bg-slate-200" aria-hidden="true">
-                  <svg class="h-6 w-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={getIcon('mail')} />
+                  <svg aria-hidden="true" class="h-6 w-6 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={getIcon('mail')} />
                 </div>
                 <div>
                   <p class="text-slate-600 mb-1">Haben Sie Fragen? Wir helfen gerne.</p>

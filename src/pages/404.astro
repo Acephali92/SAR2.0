@@ -11,6 +11,7 @@ import Button from '@components/ui/Button.astro';
 <PageLayout
   title="Seite nicht gefunden"
   description="Die angeforderte Seite konnte nicht gefunden werden."
+  noIndex
 >
   <div class="mx-auto max-w-2xl py-16 text-center">
     <p class="mb-4 text-6xl font-bold text-content-tertiary">404</p>
@@ -30,11 +31,13 @@ import Button from '@components/ui/Button.astro';
 
     <div class="mt-12 text-sm text-content-tertiary">
       <p>Vielleicht finden Sie, was Sie suchen:</p>
-      <nav class="mt-4 flex flex-wrap justify-center gap-4">
+      <nav class="mt-4 flex flex-wrap justify-center gap-4" aria-label="Hauptrubriken">
         <a href="/warum-ramstein/" class="hover:text-accent-sky">Warum Ramstein</a>
         <a href="/fakten/" class="hover:text-accent-sky">Fakten</a>
+        <a href="/analysen/" class="hover:text-accent-sky">Analysen</a>
         <a href="/aktionen/" class="hover:text-accent-sky">Aktionen</a>
         <a href="/mitmachen/" class="hover:text-accent-sky">Mitmachen</a>
+        <a href="/ueber-uns/" class="hover:text-accent-sky">Über uns</a>
       </nav>
     </div>
   </div>
