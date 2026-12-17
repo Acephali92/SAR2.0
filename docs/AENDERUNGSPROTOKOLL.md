@@ -4,6 +4,36 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-17
 
+### Doku auf den Ist-Stand, Redaktionsanleitung neu (Audit, Paket P0b)
+
+Die Doku beschrieb Wunsch statt Wirklichkeit:
+- Die Website galt als „live“, tatsächlich leitet `stoppramstein.de` auf die Team-Vorschau mit `noindex` um.
+- Die Vorschau galt als passwortgeschützt, ist es aber nicht.
+- Der Rebuild galt als funktionierend, Backup und Wiederherstellung als einsatzbereit.
+- Ein Passwort-Reset per Mail wurde versprochen, aber Payload hat keinen E-Mail-Adapter.
+- `docs/INHALTE-PFLEGEN.md` behauptete, nach „Zur Freigabe“ könne nur die Redaktion ändern. Dazu behauptete sie, die Zeitsteuerung setze eine Freigabe voraus, und das CMS prüfe die Länge der Beschreibung nicht. Alle drei Aussagen sind falsch.
+- Die Anleitung erwähnte nicht, dass Statusänderungen erst mit „Änderungen veröffentlichen“ in Übersicht und Zeitsteuerung ankommen.
+- `cms/README.md` nannte die entfernten Skripte `check-links`/`check-csp` und einen Schnellstart, der so nicht startet (Datenbank-Host `postgres` statt `localhost`, fehlende Secret-Datei).
+- `docs/ARCHITEKTUR.md` beschrieb die Layouts falsch (alle hängen direkt an `BaseLayout`), Skripte als „inline“ und eine nicht vorhandene `/styles.css`.
+
+- *Fix:*
+  - `docs/INHALTE-PFLEGEN.md` ist jetzt nur noch eine Anleitung für die Menschen, die Beiträge und Termine schreiben und veröffentlichen. Sie enthält keine Dateipfade und keine Befehle, jede Aussage ist mit dem CMS-Code abgeglichen. Der Markdown-Teil steht jetzt in `CONTRIBUTING.md`, „Feste Seiten ändern“, mit `src/content.config.ts` als einziger Quelle für Felder. Neu dort: „Beiträge und Termine ohne CMS“.
+  - `docs/DEPLOYMENT.md` beginnt mit dem Betriebsstand. Die doppelten Server-Blöcke sind durch Verweise auf `deploy/` ersetzt. Rebuild, Backup und Wiederherstellung sind als nicht funktionsfähig, zurückgestellt bzw. nicht beschrieben gekennzeichnet. Ein Upload von Hand ohne `PAYLOAD_URL` ist als Risiko benannt.
+  - `README.md`, `docs/ARCHITEKTUR.md`, `cms/README.md`, `cms/.env.example`, `docs/OFFENE-PUNKTE.md` und `docs/REDAKTION-TODO.md` sind auf den Ist-Stand gebracht. Neue offene Punkte:
+    - noindex-Domain (Betreiberentscheidung)
+    - Freigabe-Lücken
+    - Status erst nach dem Veröffentlichen wirksam
+    - wirkungslose CMS-Felder
+    - Löschen ohne Rebuild
+    - Seed-Skript ohne Quellordner
+  - `check-docs` (§12.1) prüft zusätzlich Dateinamen ohne Ordner, Skriptnamen `check-…` sowie Markdown-Links und `#Abschnitte`, auch in `docs/OFFENE-PUNKTE.md` und `docs/REDAKTION-TODO.md`. §14.7 nennt die Fixtures als zweite HTML-Quelle.
+  - `scripts/lib/regelwerk.mjs`: `repoPath()` normalisiert ohne `path.resolve`. GitHub hatte den `nosemgrep`-Kommentar ignoriert (Code-Scanning-Alert #16).
+- *Nachweis:*
+  - `npm run verify` ist grün.
+  - Für jede neue Doku-Prüfung wurde ein absichtlicher Fehler eingebaut: falscher Abschnitt, fehlende Datei, gelöschter Skriptname. Jeder scheitert mit §12.1.
+  - Den Betriebsstand hat eine HTTP-Abfrage von außen bestätigt: 302 auf die Vorschau, `X-Robots-Tag` gesetzt, Vorschau ohne Anmeldung erreichbar.
+  - Das Verhalten von Payload beim Speichern als Entwurf ist aus dem installierten Quelltext abgeleitet, nicht in der Oberfläche geprüft.
+
 ### Regelwerk, das der Code prüft (Audit, Paket P0a)
 
 `guidelines.md` war größtenteils Englisch, mischte Regeln mit Beschreibungen und erledigten Plänen, und die meisten Regeln prüfte nichts. Einige ließen sich so nicht einhalten („No arbitrary values“), andere widersprachen dem Code (Header und Footer „nur aus PageLayout“, Ordnerbaum mit `src/utils/`). Gendersprache, beliebige Farbwerte, ein statisches `style=` und fehlende `rel="noreferrer"` standen unbemerkt im Code. `cms/.gitignore` schloss `cms/secrets/rclone.conf` nicht aus, und `cms/secrets/` lag im Build-Kontext des CMS-Images. `engines.node` erlaubte Node.js 22.12, Astro 7 verlangt 22.23.4.

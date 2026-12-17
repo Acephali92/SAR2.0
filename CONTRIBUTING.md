@@ -4,9 +4,9 @@ Schön, dass du bei der Website von „Stopp Air Base Ramstein“ mithelfen möc
 
 ## Welcher Weg passt zu mir?
 
-- Du möchtest **eine Nachricht, Analyse oder einen Termin veröffentlichen** (z. B. eine Ankündigung zur nächsten Aktion)? → Redaktionsoberfläche nutzen, siehe „Beiträge/Termine pflegen" unten. Kein Git, kein Code, keine technischen Vorkenntnisse nötig.
-- Du möchtest **einen bestehenden Text ändern**, der nicht über die Redaktionsoberfläche läuft (z. B. eine Argumentseite unter „Warum Ramstein" oder eine Mitmachen-Seite)? → „Andere Inhalte ändern" unten. Braucht einen GitHub-Account, aber keine Programmierkenntnisse.
-- Du möchtest **am Code der Website arbeiten** (Layout, Design, neue Funktionen)? → „Code ändern" unten. Setzt Grundkenntnisse in Astro/Tailwind bzw. TypeScript voraus.
+- Du möchtest **eine Nachricht, Analyse oder einen Termin veröffentlichen**? → Redaktionsoberfläche, Anleitung in [`docs/INHALTE-PFLEGEN.md`](./docs/INHALTE-PFLEGEN.md). Kein Git, kein Code. Die Oberfläche ist noch nicht in Betrieb; bis dahin stellt das Technikteam Beiträge und Termine ein (siehe [Beiträge und Termine ohne CMS](#beiträge-und-termine-ohne-cms)).
+- Du möchtest **eine feste Seite ändern** (Argumente unter „Warum Ramstein“, Mitmachen-Seiten, Impressum, Datenschutz …)? → [Feste Seiten ändern](#feste-seiten-ändern). Braucht einen GitHub-Account, aber keine Programmierkenntnisse.
+- Du möchtest **am Code der Website arbeiten** (Layout, Design, neue Funktionen)? → [Code ändern](#code-ändern). Setzt Grundkenntnisse in Astro/Tailwind bzw. TypeScript voraus.
 
 Im Zweifel: einfach fragen, wir helfen gerne beim Einordnen.
 
@@ -25,42 +25,48 @@ Dev-Server läuft unter `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.2
 
 Lies zuerst:
 - [`CLAUDE.md`](./CLAUDE.md) — verbindliche Kurzregeln (Stack, Verbote, Content Security Policy)
-- [`guidelines.md`](./guidelines.md) — ausführliche Projektregeln
-- [`docs/INHALTE-PFLEGEN.md`](./docs/INHALTE-PFLEGEN.md) — falls du nur Inhalte (Texte, Artikel, Termine) bearbeitest, nicht Code
+- [`guidelines.md`](./guidelines.md) — alle Projektregeln, jede mit ihrer Prüfung
 
-## Drei Arten von Beiträgen
+## Feste Seiten ändern
 
-### Beiträge/Termine pflegen (kein Git, kein Code)
+Argumente (`src/content/warum-ramstein/`), Mitmachen-Seiten (`src/content/mitmachen/`) und Seiten wie Impressum, Kontakt oder Datenschutz (`src/content/seiten/`) sind Markdown-Dateien im Repository. Jede beginnt mit einem Block aus Feldern (Frontmatter), darunter steht der Text.
 
-Nachrichten, Analysen und Termine werden über die Redaktionsoberfläche (Payload CMS) unter `redaktion.stoppramstein.de` gepflegt — kein GitHub-Account, keine Pull Requests nötig. Siehe [`docs/INHALTE-PFLEGEN.md`](./docs/INHALTE-PFLEGEN.md), Teil B, für Login, Rich-Text-Editor und den Entwurf→Freigabe→Veröffentlichung-Ablauf.
+1. Datei bearbeiten oder neu anlegen. Dateinamen in Kleinbuchstaben mit Bindestrichen, z. B. `src/content/warum-ramstein/<slug>.md`. Der Dateiname ist der letzte Teil der Adresse.
+2. Welche Felder Pflicht sind und welche Werte erlaubt sind, steht nur an einer Stelle: im Schema in `src/content.config.ts`. Fehlt ein Pflichtfeld oder ist eine `description` länger als 160 Zeichen, bricht der Build mit einer Meldung ab, die Datei und Feld nennt.
+3. `npm run dev` für die Vorschau, `npm run verify` vor dem Commit.
+4. Pull Request stellen und Quellen für neue Fakten darin verlinken.
 
-### Andere Inhalte ändern (Git, aber kein Code)
+Quellen stehen im Feld `sources`. Bei den Argumenten unter „Warum Ramstein“ ist mindestens eine Pflicht (`guidelines.md` §4.2):
 
-Warum-Ramstein-Argumente, Mitmachen-Seiten und rechtliche Seiten bleiben Markdown-Dateien im Repo. Bearbeite die passende `.md`-Datei unter `src/content/<collection>/`. Siehe [`docs/INHALTE-PFLEGEN.md`](./docs/INHALTE-PFLEGEN.md), Teil A, für die Pflichtfelder pro Collection. Wichtig:
-- Alle Fakten brauchen eine Quelle (`sources`-Feld) — keine Zahlen oder Aussagen erfinden.
-- Unbelegte Aussagen in [`docs/REDAKTION-TODO.md`](./docs/REDAKTION-TODO.md) eintragen statt löschen oder frei erfinden.
-- `stoppramstein_content/` ist nur Referenzmaterial (migrierte alte Seite) — dort nichts ändern.
+```yaml
+sources:
+  - label: "Urheber, Titel"
+    url: "https://example.org/originalquelle"
+```
 
-### Code ändern
+Für Titel, Beschreibung, Belege, Linktexte, Gendersprache und Einbettungen gelten dieselben Schreibregeln wie im CMS ([`docs/INHALTE-PFLEGEN.md`](./docs/INHALTE-PFLEGEN.md), Abschnitt 6). Zusätzlich:
+
+- Ist eine Aussage nicht belegbar, trage sie in [`docs/REDAKTION-TODO.md`](./docs/REDAKTION-TODO.md) ein, statt sie unbelegt zu veröffentlichen oder zu erfinden.
+- Eine veröffentlichte Datei nicht umbenennen oder löschen, ohne im selben PR eine Weiterleitung einzurichten (`guidelines.md` §17.8).
+- Die Mitgliedsseite ist eine Ausnahme: `src/pages/mitmachen/mitglied-werden.astro` hat eine eigene Gestaltung. Aus `src/content/mitmachen/mitglied-werden.md` kommen nur Titel, Beschreibung, `contactEmail` und der Abschnitt „Gut zu wissen“ (der Text unter dem Frontmatter). Alle übrigen Texte stehen oben in der `.astro`-Datei.
+- `stoppramstein_content/` enthält die migrierten Inhalte der alten WordPress-Seite. Nur als Quelle lesen, nie verändern.
+
+## Beiträge und Termine ohne CMS
+
+Solange die Redaktionsoberfläche nicht in Betrieb ist, baut die Website Beiträge und Termine aus `src/content/_fixtures/beitraege.json` und `src/content/_fixtures/termine.json`. Neue Einträge dort folgen dem Format der vorhandenen und dem Schema in `src/content.config.ts`. Der Text steht als fertiges HTML im Feld `renderedHtml`; nur einfache Auszeichnung wie im CMS-Editor verwenden (Absätze, Zwischenüberschriften `h2`/`h3`, Listen, Zitate, Links, fett, kursiv), keine Skripte, Stile oder Einbettungen. Jeder Eintrag hier muss beim Start des CMS dort angelegt werden (siehe [`docs/OFFENE-PUNKTE.md`](./docs/OFFENE-PUNKTE.md#fixture-inhalte-beim-cms-start-übernehmen)).
+
+## Code ändern
 
 - Kein React/Vue/Preact, keine UI-Libraries (shadcn, radix, …), kein Tracking, keine externen CDNs, keine Cookies (siehe `CLAUDE.md`) — gilt für die öffentliche Astro-Seite. Das CMS in `cms/` ist ein eigenständiges, intern gehostetes Next.js/React-Projekt mit eigenen Regeln (siehe `docs/ARCHITEKTUR.md`).
-- Farben/Abstände/Schriften über die bestehenden Tailwind-Tokens (`tailwind.config.mjs` → `src/styles/global.css`) verwenden, keine neuen willkürlichen Hex-Werte in Klassen wie `bg-[#...]`.
+- Farben nur über die Tailwind-Tokens (`tailwind.config.mjs` → `src/styles/global.css`), keine Farbwerte in Klassen wie `bg-[#...]` (`guidelines.md` §7.1).
 - Inline-`<script>`-Tags vermeiden (Production-CSP ist `script-src 'self'`).
-- Kein Roh-HTML per `set:html` aus neuen Quellen ohne Begründung im PR, keine Geheimnisse im Repo (`guidelines.md` §14).
+- `set:html` nur für eigene SVG-Konstanten und das HTML aus dem CMS (`guidelines.md` §14.7), keine Geheimnisse im Repo (§14.4).
 - Neue Seiten: erst Zweck, Zielgruppe, Navigation und URL klären, dann gestalten (`guidelines.md` §16).
 - Veröffentlichte URLs nicht ändern. Wenn es doch sein muss, gehört eine 301-Weiterleitung in denselben PR (`guidelines.md` §17.8).
 
-**Am CMS (`cms/`) arbeiten:** eigenes, von der Astro-Seite unabhängiges npm-Projekt.
+**Am CMS (`cms/`) arbeiten:** eigenes, von der Astro-Seite unabhängiges npm-Projekt. Einrichtung und lokaler Start: [`cms/README.md`](./cms/README.md#schnellstart-lokale-entwicklung).
 
-```bash
-cd cms
-cp .env.example .env    # lokale Werte eintragen
-npm install
-docker compose up -d postgres   # nur die Datenbank lokal starten
-npm run dev              # Payload-Admin unter http://localhost:3000/admin
-```
-
-Der Astro-Dev-Server (`npm run dev` im Root) braucht ein erreichbares Payload, um Beiträge/Termine live zu laden — ohne laufendes `cms/` fällt er automatisch auf eine committete Fixture zurück (`src/content/_fixtures/`), reicht für reine Frontend-Arbeit.
+Der Astro-Dev-Server (`npm run dev` im Root) lädt Beiträge und Termine nur dann aus dem CMS, wenn `PAYLOAD_URL` und `PAYLOAD_API_TOKEN` gesetzt sind. Ohne `PAYLOAD_URL` nimmt er die Fixtures unter `src/content/_fixtures/`; das reicht für reine Frontend-Arbeit.
 
 ## Branch- und Commit-Konventionen
 

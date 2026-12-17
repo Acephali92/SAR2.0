@@ -21,9 +21,9 @@ Selbst gehostete Schriften: IBM Plex Sans/Serif/Mono unter `public/fonts/`. Kein
 
 Zwei bewusste Einstellungen in `astro.config.mjs`:
 - **`compressHTML: true`:** Der Astro-7-Standard (`'jsx'`) würde Leerzeichen zwischen Inline-Elementen entfernen.
-- **`vite.build.cssTarget`:** Das CSS wird für Chrome 87, Firefox 78, Safari 14 und Edge 88 erzeugt, statt für den Vite-8-Standard (Chrome 111, Firefox 114, Safari 16.4). Gebündeltes JavaScript gibt es nicht, alle Skripte laufen inline.
+- **`vite.build.cssTarget`:** Das CSS wird für Chrome 87, Firefox 78, Safari 14 und Edge 88 erzeugt, statt für den Vite-8-Standard (Chrome 111, Firefox 114, Safari 16.4). Gebündeltes JavaScript gibt es nicht: Alle Skripte liegen als Dateien unter `public/scripts/` und werden unverändert ausgeliefert.
 
-**Wichtige Grenze:** `cms/` ist eine eigenständige Next.js/React-Anwendung für die Redaktion. Sie wird **nie** in den öffentlichen Astro-Build eingebunden und läuft ausschließlich unter einer eigenen Subdomain (`redaktion.stoppramstein.de`). Das "keine JS-Frameworks"-Verbot aus `CLAUDE.md` bezieht sich auf die öffentliche Seite (`dist/`) — nicht auf dieses interne Redaktionswerkzeug.
+**Wichtige Grenze:** `cms/` ist eine eigenständige Next.js/React-Anwendung für die Redaktion. Sie wird **nie** in den öffentlichen Astro-Build eingebunden und soll ausschließlich unter einer eigenen Subdomain laufen (`redaktion.stoppramstein.de`, noch nicht gehostet, siehe [DEPLOYMENT.md](./DEPLOYMENT.md#betriebsstand)). Das "keine JS-Frameworks"-Verbot aus `CLAUDE.md` bezieht sich auf die öffentliche Seite (`dist/`) — nicht auf dieses interne Redaktionswerkzeug.
 
 ## Pfad-Aliase
 
@@ -44,7 +44,8 @@ Definiert in `tsconfig.json`:
 flowchart TD
     subgraph BUILD["Build Process (npm run build)"]
         A[Markdown Content<br/>src/content/warum-ramstein, mitmachen, seiten] --> B[Astro Content Collections]
-        P[Payload CMS<br/>redaktion.stoppramstein.de] -->|REST-API, nur veröffentlicht| PL[payload-loader.ts]
+        P[Payload CMS<br/>redaktion.stoppramstein.de] -->|mit PAYLOAD_URL: REST-API, nur veröffentlicht| PL[payload-loader.ts]
+        FX[Fixtures<br/>src/content/_fixtures/] -->|ohne PAYLOAD_URL| PL
         PL --> B
         B --> C[Zod Schema Validation]
         C --> D[Astro Build Engine]
@@ -72,122 +73,71 @@ flowchart TD
 
 Der Payload-Fetch passiert **ausschließlich zur Build-Zeit** (im `payload-loader.ts`, siehe Abschnitt "CMS-Integration"). Die ausgelieferte Website braucht Payload nie zur Laufzeit — fällt das CMS nach einem erfolgreichen Build aus, liefert `dist/` unverändert weiter aus.
 
-## Komponenten-Hierarchie
+## Layouts und Komponenten
 
 ```mermaid
 flowchart TD
-    subgraph LAYOUTS["Layout Hierarchy"]
-        BASE[BaseLayout.astro<br/>HTML shell, head, fonts, meta]
-        PAGE[PageLayout.astro<br/>Header + Footer wrapper]
-        ART[ArticleLayout.astro<br/>Long-form with ToC]
-        EVT[EventLayout.astro<br/>Event metadata display]
-        MIT[MitmachenLayout.astro<br/>Engagement pages<br/>außer aufruf, mitglied-werden]
-        ARG[ArgumentLayout.astro<br/>Warum Ramstein articles]
+    BASE[BaseLayout.astro<br/>HTML-Gerüst, head, Meta-Daten, Skip-Link]
+    PAGE[PageLayout.astro<br/>Header, main, Footer]
+    ART[ArticleLayout.astro<br/>Beiträge, Inhaltsverzeichnis]
+    EVT[EventLayout.astro<br/>Termine]
+    MIT[MitmachenLayout.astro<br/>Spenden, Ehrenamt]
+    ARG[ArgumentLayout.astro<br/>Warum Ramstein]
+    EINFACH[Startseite, Übersichten, Fakten,<br/>Impressum, Kontakt, 404 …]
+    EIGEN[mitmachen/index, aufruf,<br/>mitglied-werden]
 
-        BASE --> PAGE
-        PAGE --> ART
-        PAGE --> EVT
-        PAGE --> MIT
-        PAGE --> ARG
-    end
-
-    subgraph COMPONENTS["Component Categories"]
-        GLOBAL[global/<br/>Header, Footer]
-        UI[ui/<br/>Button, Card, Badge]
-        CONTENT[content/<br/>Callout, EventCard,<br/>PersonCard, SourceLink,<br/>VideoConsent, AufrufBilanz,<br/>NeuerAufrufKarte]
-    end
-
-    PAGE --> GLOBAL
-    ART --> CONTENT
-    EVT --> CONTENT
-    UI --> PAGE
+    BASE --> PAGE --> EINFACH
+    BASE --> ART
+    BASE --> EVT
+    BASE --> MIT
+    BASE --> ARG
+    BASE --> EIGEN
 ```
+
+Alle Layouts bauen direkt auf `BaseLayout.astro` auf. Header und Footer (`src/components/global/`) binden `PageLayout.astro`, die vier Fachlayouts und die drei Mitmachen-Seiten mit eigener Gestaltung jeweils selbst ein; `npm run check-dist` prüft, dass jede Seite beide genau einmal hat (`guidelines.md` §5.3).
+
+Komponenten unter `src/components/`:
+
+| Ordner | In Gebrauch | Ungenutzt (Audit-Paket P6) |
+|---|---|---|
+| `global/` | Header, Footer | – |
+| `ui/` | Button | Card, Badge |
+| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte | Callout, PersonCard, SourceLink |
 
 ## Request-Flow (statische Seite)
 
 ```mermaid
 sequenceDiagram
     participant B as Browser
-    participant S as Static Server
-    participant P as Pagefind
+    participant S as Webserver
 
     B->>S: GET /warum-ramstein/drohnenkrieg/
-    S->>B: HTML (pre-rendered)
-    B->>S: GET /styles.css
-    S->>B: CSS Bundle
-    B->>S: GET /fonts/IBMPlexSans-Regular.woff2
-    S->>B: Font File
-
-    Note over B: User initiates search
-    B->>P: Load /pagefind/pagefind-ui.js
-    P->>B: Search UI Script
-    B->>P: Query "Drohne"
-    P->>B: Search Results (client-side)
+    S->>B: HTML (fertig gebaut, kleines CSS inline)
+    B->>S: GET /_astro/*.css
+    S->>B: CSS
+    B->>S: GET /fonts/*.woff2
+    S->>B: Schriften
+    B->>S: GET /scripts/*.js (nur Seiten mit Interaktion)
+    S->>B: Skript
+    B->>S: GET /pagefind/pagefind-ui.js
+    S->>B: Such-Oberfläche (rund 125 KB, auf jeder Seite)
 ```
 
-## Content-Collection-Schema
+Die Pagefind-Oberfläche wird derzeit auf jeder Seite geladen, aber nirgends eingebunden; eine Suche gibt es für Besucher noch nicht. Sie zieht mit Audit-Paket P5 auf eine eigene Seite `/suche/` (siehe [OFFENE-PUNKTE.md](./OFFENE-PUNKTE.md#befristete-regel-ausnahmen-audit-2026-12)).
 
-Definiert in **`src/content.config.ts`** (Astro Content Layer API — die einzige geladene Config-Datei; eine zweite Config-Datei unter `src/content/` würde ignoriert, siehe Hinweis unten). Alle fünf Collections leben in dieser einen Datei; ein Build bricht ab, wenn die Daten nicht zum Zod-Schema passen. Details zu den Pflichtfeldern pro Collection: siehe [INHALTE-PFLEGEN.md](./INHALTE-PFLEGEN.md).
+## Content Collections
 
-- **Git-Markdown-Collections** (`warum-ramstein`, `mitmachen`, `seiten`): `glob()`-Loader gegen `src/content/<collection>/*.md`, Basis-Schema (`baseSchema`) wie bisher.
-- **CMS-Collections** (`beitraege`, `termine`): `payloadLoader()` (`src/lib/payload-loader.ts`), fetcht zur Build-Zeit gegen Payload — oder, wenn `PAYLOAD_URL` nicht gesetzt ist (lokale Entwicklung ohne laufendes `cms/`, sowie CI), gegen eine committete Fixture unter `src/content/_fixtures/`.
+Alle Collections und ihre Felder stehen in **`src/content.config.ts`**, der einzigen Quelle dafür. Astro lädt genau diese eine Datei; eine zweite unter `src/content/` würde ignoriert, es gibt kein Zusammenführen. Passen die Daten nicht zum Zod-Schema, bricht der Build mit Datei und Feld ab.
 
-> **Wichtig:** Astro lädt genau eine Config-Datei für Content Collections (`content.config.ts` hat Vorrang vor dem alten `content/config.ts`, es gibt kein Zusammenführen). Deshalb sind hier bewusst alle fünf Collections in einer Datei zusammengefasst, statt die CMS-Collections in eine separate Datei auszulagern.
+| Collection | Quelle | Loader | Adresse |
+|---|---|---|---|
+| `warum-ramstein` | `src/content/warum-ramstein/*.md` | `glob()` | `/warum-ramstein/<datei>/` |
+| `mitmachen` | `src/content/mitmachen/*.md` | `glob()` | `/mitmachen/<datei>/` |
+| `seiten` | `src/content/seiten/*.md` | `glob()` | eigene Seiten unter `src/pages/` |
+| `beitraege` | Payload oder Fixture | `payloadLoader()` (`src/lib/payload-loader.ts`) | `/analysen/<slug>/` |
+| `termine` | Payload oder Fixture | `payloadLoader()` | `/aktionen/<slug>/` |
 
-```mermaid
-erDiagram
-    BASE_SCHEMA {
-        string title "Required, min 1 char"
-        string description "Max 160 chars (SEO)"
-        date publishedAt "Required"
-        date updatedAt "Optional"
-        boolean draft "Default: false"
-    }
-
-    WARUM_RAMSTEIN {
-        enum category "drohnenkrieg|umwelt|voelkerrecht|deutschland"
-        number order "For manual sorting"
-        array sources "label + url pairs"
-    }
-
-    MITMACHEN {
-        enum ctaType "spenden|mitgliedschaft|ehrenamt|petition"
-        string contactEmail "Optional"
-        number order "For sorting"
-    }
-
-    SEITEN {
-        enum pageWidth "default|wide|narrow"
-        boolean showInNav "Default: false"
-    }
-
-    BEITRAEGE {
-        enum kategorie "nachricht|analyse"
-        string author "Optional"
-        array tags "String array"
-        array sources "label + url pairs"
-        array relatedSlugs "Related Beiträge"
-        array terminSlugs "Verknüpfte Termine (M6)"
-        object image "src + alt, selbst gehostet (siehe unten)"
-    }
-
-    TERMINE {
-        enum eventType "friedenswoche|demonstration|konferenz|workshop|sonstiges"
-        date startDate "Required"
-        date endDate "Optional"
-        object location "name, address, city"
-        string registrationUrl "Optional"
-        enum eventStatus "upcoming|ongoing|completed|cancelled"
-        array beitragSlugs "Verknüpfte Beiträge (M6)"
-    }
-
-    BASE_SCHEMA ||--o{ WARUM_RAMSTEIN : extends
-    BASE_SCHEMA ||--o{ MITMACHEN : extends
-    BASE_SCHEMA ||--o{ SEITEN : extends
-    BEITRAEGE ||--o{ TERMINE : "verknuepfterTermin / verknuepfteBeitraege"
-```
-
-`beitraege` und `termine` erweitern nicht `baseSchema` (sie haben kein `draft`-Feld — Sichtbarkeit läuft über den redaktionellen `freigabeStatus` in Payload, siehe CMS-Integration).
+Die Markdown-Collections teilen ein Basis-Schema (`baseSchema`) mit `draft`-Feld. `beitraege` und `termine` haben kein `draft`; sichtbar ist dort nur, was im CMS veröffentlicht ist (siehe [CMS-Integration](#cms-integration-payload-cms-3)). Beitrag und Termin verweisen über Slug-Listen aufeinander (`terminSlugs`, `beitragSlugs`), gepflegt wird die Verknüpfung nur am Beitrag.
 
 ## Datenverarbeitung (Art. 13 DSGVO)
 
@@ -219,7 +169,7 @@ Cookiefrei heißt aber nicht automatisch datenschutzkonform (`guidelines.md` §1
 - **Server-Logs:** IP-Adresse, Zeitpunkt, Pfad und User-Agent sind personenbezogene Daten. Speicherdauer und eine Kürzung oder Anonymisierung der IP-Adressen hängen vom Hosting-Anbieter ab und sind noch offen (siehe [OFFENE-PUNKTE.md](./OFFENE-PUNKTE.md#speicherdauer-und-anonymisierung-der-server-logs)). Danach müssen sie in `src/content/seiten/datenschutz.md` stehen.
 - **Externe Ressourcen und Einbettungen:** Die Seite lädt beim Aufruf nichts von fremden Servern, die CSP erzwingt das. Videos, Karten oder Social-Media-Beiträge werden verlinkt statt eingebettet.
 - **Zwei-Klick-Video:** Einzige Ausnahme ist der Dokumentarfilm am Ende der Startseite (`src/components/content/VideoConsent.astro`, `public/scripts/video-consent.js`). Erst nach einem Klick auf das selbst gehostete Vorschaubild lädt der Browser den Player von Odysee (USA). Dabei gehen IP-Adresse, Browserangaben und die Domain der Seite an Odysee. Der Player lädt seinerseits Google Tag Manager, Google Analytics, DoubleClick und Sentry (geprüft am 2026-11-10). Die CSP erlaubt dafür nur `frame-src https://odysee.com`. Gespeichert wird nichts. Beschrieben in der Datenschutzerklärung, Abschnitt 5.
-- **Redaktionsoberfläche:** Das CMS setzt für den Login ein Sitzungs-Cookie, nur für die Redaktion. Die Mails (Passwort-Reset, Fehlerbenachrichtigung) gehen über einen SMTP-Anbieter, der noch auszuwählen ist.
+- **Redaktionsoberfläche:** Das CMS setzt für den Login ein Sitzungs-Cookie, nur für die Redaktion. Payload selbst verschickt keine Mails (kein E-Mail-Adapter). Nur der Rebuild-Webhook schickt bei einem Fehlschlag eine Mail, über einen SMTP-Anbieter, der noch auszuwählen ist.
 - **Neue Datenverarbeitung** wird vor dem Einsatz hier und in der Datenschutzerklärung nachgezogen.
 
 ## Verzeichnisstruktur
@@ -227,67 +177,30 @@ Cookiefrei heißt aber nicht automatisch datenschutzkonform (`guidelines.md` §1
 ```
 SAR2.0/
 ├── src/
-│   ├── content.config.ts           # Schema-Definitionen ALLER Collections (SINGLE SOURCE OF TRUTH)
-│   ├── content/
-│   │   ├── warum-ramstein/         # index, drohnenkrieg, voelkerrecht, deutschland, umwelt
-│   │   ├── mitmachen/               # spenden, mitglied-werden, ehrenamt, aufruf
-│   │   ├── seiten/                  # impressum, kontakt, ueber-uns, fakten, datenschutz, presse
-│   │   └── _fixtures/                # beitraege.json, termine.json - Fallback-Daten ohne laufendes cms/ (CI, lokal)
-│   │
-│   ├── data/
-│   │   └── aufrufe.ts              # Zahlen und Texte der Aufrufe (25.305 Unterschriften, neuer Aufruf) - einzige Quelle
-│   ├── lib/
-│   │   └── payload-loader.ts       # Content-Layer-Loader gegen die Payload-API (Build-Zeit-only)
-│   ├── pages/                      # Datei-basiertes Routing (+ [...slug].astro pro Collection)
-│   ├── layouts/                    # BaseLayout, PageLayout, ArticleLayout, EventLayout, MitmachenLayout, ArgumentLayout
-│   ├── components/
-│   │   ├── global/                 # Header, Footer
-│   │   ├── ui/                     # Button, Card, Badge
-│   │   └── content/                # Callout, EventCard, PersonCard, SourceLink, VideoConsent, AufrufBilanz, NeuerAufrufKarte
-│   │
-│   └── styles/
-│       └── global.css              # Tailwind-Direktiven + CSS Custom Properties (Design-Tokens)
-│
-├── public/
-│   ├── media/cms/                  # Von payload-loader.ts heruntergeladene CMS-Bilder (build-generiert, git-ignoriert)
-│   └── scripts/                    # Page-Scripts als externe Dateien (CSP: script-src 'self', keine Inline-Scripts)
-├── scripts/                        # Prüfskripte check-*.mjs (Regeln aus guidelines.md), regel-ausnahmen.json, generate-assets.mjs
-├── tools/                          # scraper.py (einmaliges Migrationswerkzeug, siehe unten)
-├── stoppramstein_content/          # Migrierte WordPress-Inhalte — nur lesen, nicht verändern
-├── docs/                           # Diese Dokumentation
-├── dist/                           # Build-Output (git-ignoriert)
-│
-├── cms/                            # Payload CMS 3 + PostgreSQL - eigenständiges npm-Projekt (siehe unten)
-│
-├── astro.config.mjs
-├── tailwind.config.mjs
-├── tsconfig.json
-├── guidelines.md                   # Ausführliche Projektregeln
-├── CLAUDE.md                       # Verbindliche Regeln für KI-Assistenten
-└── package.json
+│   ├── content.config.ts     # Schema aller Collections (einzige Quelle)
+│   ├── content/              # Markdown-Collections, _fixtures/ für Beiträge und Termine ohne CMS
+│   ├── data/                 # Feste Daten mit einer einzigen Quelle (z. B. aufrufe.ts)
+│   ├── lib/                  # payload-loader.ts, termine.ts
+│   ├── pages/                # Datei-basiertes Routing
+│   ├── layouts/              # siehe „Layouts und Komponenten“
+│   ├── components/           # global/, ui/, content/
+│   └── styles/global.css     # Tailwind-Direktiven und Design-Tokens als CSS-Variablen
+├── public/                   # Schriften, Bilder, scripts/ (alle Seitenskripte)
+├── scripts/                  # Prüfskripte check-*.mjs, lib/regelwerk.mjs, regel-ausnahmen.json, Hilfsskripte
+├── deploy/                   # Vorlagen für Caddy und nginx
+├── cms/                      # Payload CMS 3 + PostgreSQL, eigenständiges npm-Projekt
+├── docs/                     # Diese Dokumentation
+├── tools/                    # scraper.py (einmaliges Migrationswerkzeug)
+├── stoppramstein_content/    # Migrierte WordPress-Inhalte, nur lesen
+├── astro.config.mjs, tailwind.config.mjs, tsconfig.json
+└── guidelines.md, CLAUDE.md  # Projektregeln
 ```
+
+Erzeugt und nicht im Repository: `dist/` (Build), `public/media/cms/` (beim Build heruntergeladene CMS-Bilder), `node_modules/`.
 
 ## CMS-Integration (Payload CMS 3)
 
-`cms/` ist ein vollständig eigenständiges npm-Projekt (eigene `package.json`/`package-lock.json`, **kein** npm-Workspace mit dem Astro-Root) — Astro- und Payload-Abhängigkeiten werden bewusst getrennt aktualisiert. Der Astro-Root bekommt dadurch nie ein Payload-Paket als Abhängigkeit.
-
-```
-cms/
-├── src/
-│   ├── payload.config.ts           # DB-Adapter, Editor-Feature-Allowlist, Collections, Jobs Queue
-│   ├── collections/                # Users (Rollen), Media (Upload+Alt-Pflicht), Beitraege, Termine
-│   ├── access/                     # Rollen-/Status-Zugriffsregeln (M2, M5)
-│   ├── hooks/                      # triggerRebuild (M9), setPublishedAt, addRenderedHtml, setCreatedBy
-│   ├── jobs/schedulePublish.ts     # Zeitgesteuerte Veröffentlichung (M5)
-│   ├── fields/, lib/               # Geteilte Feld-Definitionen, Lexical→HTML-Konvertierung
-│   └── app/(payload)/              # Next.js-Admin-Oberfläche (Payload-Standard-Scaffold)
-├── scripts/                        # seed-import.ts (Migration), export-content.mjs (M10)
-├── webhook/rebuild-server.mjs      # M9: nimmt Publish-Webhook entgegen, baut, tauscht dist/ atomar
-├── backup/                         # M10: nächtliches pg_dump + Uploads-Backup
-└── docker-compose.yml              # Payload, Postgres, rebuild-webhook, backup - ein Server (siehe DEPLOYMENT.md)
-```
-
-Vollständige Entwickler-Referenz (Setup, Umgebungsvariablen, Datenmodell im Detail, Scripts, Troubleshooting): [`cms/README.md`](../cms/README.md).
+`cms/` ist ein vollständig eigenständiges npm-Projekt (eigene `package.json`/`package-lock.json`, **kein** npm-Workspace mit dem Astro-Root) — Astro- und Payload-Abhängigkeiten werden bewusst getrennt aktualisiert. Der Astro-Root bekommt dadurch nie ein Payload-Paket als Abhängigkeit. Aufbau, Setup, Umgebungsvariablen und Datenmodell im Detail: [`cms/README.md`](../cms/README.md).
 
 **Datenmodell (M2, M5, M6):** Rollen `autor` (eigene Entwürfe) / `redaktion` (freigeben, veröffentlichen) / `admin` auf der `users`-Collection. Redaktioneller Status `entwurf → zur_freigabe → veroeffentlicht` als eigenes Feld (Payloads natives `drafts`/`versions` läuft zusätzlich als Revisionssicherung, ersetzt aber nicht den 3-stufigen Freigabeprozess). `beitraege.verknuepfterTermin` (relationship) und `termine.verknuepfteBeitraege` (join-Feld, spiegelt automatisch) bilden die Beitrag↔Termin-Verknüpfung aus M6 — gepflegt wird nur die Beitragsseite.
 

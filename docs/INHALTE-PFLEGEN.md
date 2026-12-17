@@ -1,225 +1,142 @@
-# Inhalte pflegen
+# Beiträge und Termine pflegen
 
-Es gibt zwei Wege, Inhalte zu pflegen, je nach Content-Typ:
+Anleitung für alle, die auf stoppramstein.de Nachrichten, Analysen und Termine schreiben, prüfen und veröffentlichen. Du brauchst dafür nur einen Zugang zur Redaktionsoberfläche, kein Technikwissen.
 
-- **Beiträge und Termine** (Nachrichten, Analysen, Veranstaltungen): über die **Redaktionsoberfläche** (Payload CMS), kein Git-/Code-Wissen nötig. Siehe Teil B unten.
-- **Alles andere** (Warum-Ramstein-Argumente, Mitmachen-Seiten, rechtliche Seiten): weiterhin als Markdown-Datei per Pull Request. Siehe Teil A unten.
+Feste Seiten wie „Warum Ramstein“, „Mitmachen“, Impressum oder Datenschutz ändert das Technikteam. Änderungswünsche dafür bitte dort melden.
 
-## Teil A: Markdown-Collections (warum-ramstein, mitmachen, seiten)
+> **Stand Dezember 2026:** Die Redaktionsoberfläche ist noch nicht in Betrieb, und die Website aktualisiert sich noch nicht automatisch. Bis dahin stellt das Technikteam Beiträge und Termine von Hand ein. Die Schreibregeln unten gelten schon jetzt.
 
-Anleitung für die Redaktion, um Inhalte über die Astro Content Collections zu pflegen. Es ist kein Code-Wissen nötig — nur Markdown (eine sehr einfache Textauszeichnung) und ein kurzer Frontmatter-Block am Anfang jeder Datei.
+## 1. Zugang und Rollen
 
-### Grundprinzip
+Den Zugang richtet eine Person mit der Rolle Admin ein. Du meldest dich mit E-Mail-Adresse und Passwort an. Nach zehn falschen Versuchen ist der Zugang für zehn Minuten gesperrt.
 
-Jede Content-Datei liegt als `.md`-Datei unter `src/content/<collection>/` und beginnt mit einem YAML-Frontmatter-Block. Das Schema pro Collection ist in `src/content.config.ts` festgelegt (Zod-Validierung) — **ein Build schlägt fehl**, wenn Pflichtfelder fehlen oder falsch typisiert sind. Das ist gewollt: fehlerhafte Inhalte gehen nicht live.
+**Passwort vergessen:** Der Link „Passwort vergessen?“ auf der Anmeldeseite verschickt derzeit keine E-Mail. Wende dich an Admin; dort kann dir ein neues Passwort gesetzt werden.
 
-Nach jeder Änderung: `npm run verify` lokal laufen lassen (siehe README), bevor committet/deployt wird.
+Jede Person hat genau eine Rolle:
 
-### Basis-Felder (alle Markdown-Collections)
+| Rolle | Darf |
+|---|---|
+| **Autor** | Beiträge und Termine anlegen, eigene bearbeiten und zur Freigabe einreichen. Eigene veröffentlichte Beiträge korrigieren (Abschnitt 7). Eigene Entwürfe löschen. Bilder hochladen. Sieht von anderen nur, was schon veröffentlicht ist. |
+| **Redaktion** | Alles von Autor, dazu: alle Beiträge und Termine bearbeiten, freigeben, veröffentlichen, zeitlich planen, zurückziehen und löschen. Bilder ändern und löschen. |
+| **Admin** | Alles von Redaktion, dazu: Zugänge anlegen, Rollen vergeben, Passwörter setzen. |
 
-```yaml
----
-title: "Seitentitel"
-description: "Meta-Beschreibung für SEO, max. 160 Zeichen"
-publishedAt: 2026-01-30
-updatedAt: 2026-02-01   # optional
-draft: false            # optional, Standard: false
----
-```
+Zwei Grenzen setzt das System noch nicht durch. Halte dich trotzdem daran, das Technikteam schließt beide Lücken:
 
-### Pflichtfelder pro Collection
+- Neue Beiträge und Termine legst du als **Entwurf** an. So ist das Statusfeld voreingestellt. Lass es so.
+- Das Feld **Geplante Veröffentlichung** füllt nur die Redaktion aus (siehe Abschnitt 5).
 
-#### `warum-ramstein/` — Kernargumente
+## 2. Die Übersicht nach dem Anmelden
 
-| Feld | Pflicht | Werte |
-|------|---------|-------|
-| `category` | Ja | `drohnenkrieg`, `umwelt`, `voelkerrecht`, `deutschland` |
-| `order` | Nein | Zahl, Standard `0` (manuelle Sortierung) |
-| `sources` | Nein | Liste `{ label, url }` — siehe Beleg-Pflicht unten |
-
-#### `mitmachen/` — Mitmach-Seiten
-
-| Feld | Pflicht | Werte |
-|------|---------|-------|
-| `ctaType` | Ja | `spenden`, `mitgliedschaft`, `ehrenamt`, `petition` |
-| `contactEmail` | Nein | Gültige E-Mail-Adresse |
-| `order` | Nein | Zahl, Standard `0` |
-
-**Ausnahme `mitglied-werden.md`:** Diese Seite hat eine eigene Gestaltung in `src/pages/mitmachen/mitglied-werden.astro`. Aus der Markdown-Datei kommen nur Titel, Description, `contactEmail` und der Abschnitt „Gut zu wissen“ (der Text unter dem Frontmatter). Hero, Schritte, Jahresbeitrag und Abschluss stehen als Texte oben in der `.astro`-Datei.
-
-#### `seiten/` — Statische Seiten (Impressum, Kontakt, …)
-
-| Feld | Pflicht | Werte |
-|------|---------|-------|
-| `pageWidth` | Nein | `default`, `wide`, `narrow` — Standard `default` |
-| `showInNav` | Nein | `true`/`false` — Standard `false` |
-
-### Beleg-Pflicht für Fakten
-
-Verbindlich laut `CLAUDE.md`: **Alle Fakten müssen belegt sein.** Keine Zahlen, Quellen oder Personen erfinden. Nutze bei `warum-ramstein`-Artikeln das `sources`-Feld:
-
-```yaml
-sources:
-  - label: "Quellenname"
-    url: "https://example.com/quelle"
-```
-
-Ist eine Aussage (noch) nicht belegbar, trage sie in [`REDAKTION-TODO.md`](./REDAKTION-TODO.md) ein, statt sie unbelegt zu veröffentlichen oder zu erfinden. Das gilt genauso für Beiträge/Termine im CMS (Teil B).
-
-### Sprachstil: keine Gendersprache
-
-Verbindlich laut `CLAUDE.md`: Keine Doppelpunkt-/Sternchen-/Unterstrich-Formen wie `Autor:in` oder `Leser*innen`. Stattdessen ein passendes neutrales Kollektivum nutzen (z. B. „Redaktion" statt `Redakteur:innen`) oder die generische Form (z. B. „Autor", „Nutzer"). Gilt für alle Texte — Markdown-Inhalte wie Beiträge im CMS.
-
-### Titel, Beschreibung, Adresse, Quellen (gilt auch im CMS)
-
-Die Seite wird von Journalisten, Wissenschaftlern und anderen zitiert. Damit das funktioniert und Inhalte gefunden werden (`guidelines.md` §16 und §17):
-
-- **Zweck:** Jede Seite und jeder Beitrag hat einen erkennbaren Zweck. Titel und erster Absatz sagen, worum es geht. Die wichtigste Aussage steht oben, Details folgen danach.
-- **Titel:** eindeutig und beschreibend, möglichst höchstens 50 Zeichen. Der Seitenname „Stopp Air Base Ramstein“ wird automatisch angehängt.
-- **Beschreibung (`description`):** ein bis zwei eigene Sätze, höchstens 160 Zeichen. Sie erscheint in Suchergebnissen und beim Teilen in sozialen Medien. Im CMS prüft das System die Länge noch nicht, bitte selbst darauf achten.
-- **Adresse (Slug) nicht ändern:** Nach der Veröffentlichung bleibt die Adresse, auch wenn sich der Titel ändert. Andere Seiten, Presseartikel und Studien verlinken darauf. Muss sie doch geändert werden, vorher die Technik informieren, damit eine Weiterleitung eingerichtet wird.
-- **Quellen sichtbar machen:** Belege direkt an der Aussage verlinken und zusätzlich im `sources`-Feld bzw. Quellenfeld eintragen. Linktexte sagen, wohin sie führen, nicht „hier“.
-- **Querverweise:** Wo es passt, auf das zugehörige Kernargument unter „Warum Ramstein“, die Faktenseite oder verwandte Analysen verlinken.
-- **Keine fremden Einbettungen:** Videos (z. B. YouTube), Karten oder Social-Media-Beiträge nicht einbetten, sondern verlinken. Eingebettete Inhalte würden beim Seitenaufruf Daten an Dritte senden. Soll ein Video doch direkt auf der Seite abspielbar sein, baut die Technik es als Zwei-Klick-Lösung ein (`guidelines.md` §14.6). Voraussetzung sind die Rechte am Vorschaubild.
-- **Handlungsaufforderungen:** höchstens eine Hauptaufforderung pro Abschnitt, klar formuliert („Jetzt spenden“, „Zur Anmeldung“). Keine Druck- oder Lockformulierungen.
-
-### Neuen Inhalt anlegen
-
-1. Neue `.md`-Datei im passenden Collection-Ordner anlegen, z. B. `src/content/warum-ramstein/<slug>.md`.
-2. Frontmatter gemäß Tabelle oben ausfüllen.
-3. Markdown-Inhalt darunter schreiben.
-4. `npm run verify` ausführen — bricht bei Schema-Fehlern mit klarer Meldung ab.
-5. `npm run dev` zur Vorschau nutzen (`http://localhost:4321`).
-
-**Beispiel:**
-
-```yaml
----
-title: "Artikeltitel"
-description: "Max. 160 Zeichen für SEO"
-publishedAt: 2026-01-15
-category: drohnenkrieg
-order: 5
-sources:
-  - label: "Quellenname"
-    url: "https://example.com/quelle"
----
-
-Markdown-Inhalt hier...
-```
-
-### Read-Only-Ordner
-
-`stoppramstein_content/` enthält migrierte WordPress-Inhalte als Referenz. **Nicht verändern** — nur als Quelle für neue, ordentlich geprüfte Inhalte in `src/content/` verwenden.
-
-## Teil B: Beiträge und Termine über die Redaktionsoberfläche pflegen
-
-Nachrichten, Analysen und Termine werden **nicht** mehr als Markdown-Datei gepflegt, sondern über die Payload-Redaktionsoberfläche — kein Git, kein Code, keine Pull Requests nötig.
-
-### Anmelden
-
-1. `https://redaktion.stoppramstein.de` aufrufen.
-2. Mit E-Mail-Adresse und Passwort anmelden (Zugang von Admin einrichten lassen). Passwort vergessen? "Passwort zurücksetzen" auf der Login-Seite nutzen.
-
-### Die Übersicht nach dem Anmelden
-
-Direkt nach dem Login steht oben auf der Startseite die **Redaktions-Übersicht** mit vier Listen:
+Oben auf der Startseite der Redaktionsoberfläche stehen vier Listen:
 
 | Liste | Zeigt |
 |---|---|
-| Offene Entwürfe | Alles im Status „Entwurf" |
-| Warten auf Freigabe | Alles im Status „Zur Freigabe" |
-| Geplante Veröffentlichungen | Alles mit einem Termin in „Geplante Veröffentlichung", der noch bevorsteht |
+| Offene Entwürfe | Status „Entwurf“ |
+| Warten auf Freigabe | Status „Zur Freigabe“ |
+| Geplante Veröffentlichungen | eingetragene Veröffentlichungszeit, die noch bevorsteht |
 | Anstehende Termine | Veranstaltungen ab heute, ohne abgesagte |
 
-Jede Zeile führt per Klick direkt in das jeweilige Dokument. Mit der Rolle Autor erscheinen nur die eigenen Beiträge und Termine, mit Redaktion und Admin alle. Leere Listen sind normal und kein Fehler.
+Mit der Rolle Autor siehst du nur deine eigenen Einträge. Ein Klick öffnet den Eintrag. Die Listen zeigen den zuletzt mit „Änderungen veröffentlichen“ bestätigten Status (siehe Abschnitt 5). Was nur automatisch zwischengespeichert ist, erscheint dort noch nicht.
 
-### Rollen
+## 3. Einen Beitrag schreiben
 
-Jede angemeldete Person hat genau eine Rolle. Die Rolle bestimmt, was sie in der Redaktionsoberfläche sehen und tun darf:
+**Beiträge → Erstellen.** Das System speichert beim Schreiben alle paar Sekunden automatisch. Öffentlich wird dadurch nichts.
 
-| Rolle | Darf |
-|-------|------|
-| **Autor** | Eigene Beiträge/Termine anlegen, bearbeiten und zur Freigabe einreichen. Sieht nur die eigenen Entwürfe, keine fremden. |
-| **Redaktion** | Alles, was Autor darf, plus: alle Beiträge/Termine aller Personen einsehen, freigeben, veröffentlichen und wieder zurückziehen. |
-| **Admin** | Alles, was Redaktion darf, plus: Nutzer anlegen, Rollen vergeben und ändern. |
+| Feld | Was hinein gehört |
+|---|---|
+| **Titel** (Pflicht) | Eindeutig und beschreibend, möglichst höchstens 50 Zeichen. Der Zusatz „Stopp Air Base Ramstein“ wird automatisch angehängt. |
+| **Slug** (rechte Spalte) | Die Adresse des Beitrags: `stoppramstein.de/analysen/<slug>/`. Entsteht beim ersten Speichern aus dem Titel und bleibt danach gleich, auch wenn du den Titel änderst. Das System macht daraus Kleinbuchstaben mit Bindestrichen (aus „ä“ wird „ae“). Vor dem Einreichen prüfen, ob er kurz und verständlich ist und zum endgültigen Titel passt. Nach der Veröffentlichung nicht mehr ändern (Abschnitt 6). |
+| **Beschreibung** (Pflicht, höchstens 160 Zeichen) | Ein bis zwei eigene Sätze. Erscheinen in Suchmaschinen, beim Teilen in sozialen Medien und in der Beitragsliste. Das System lässt nicht mehr als 160 Zeichen zu. |
+| **Kategorie** (Pflicht) | Nachricht oder Analyse. Die Website zeigt derzeit alle Beiträge gemeinsam unter „Analysen“, ohne Unterschied. |
+| **Inhalt** (Pflicht) | Der Text. Werkzeugleiste: Zwischenüberschriften (zwei Ebenen), fett, kursiv, Links, Zitate, Listen, Bilder. Die wichtigste Aussage gehört an den Anfang. |
+| **Autor (Anzeige)** | Wählst du eine Person, steht ihr Name sichtbar am Beitrag. Leer lassen, wenn kein Name erscheinen soll. |
+| **Themen/Tags** | Schlagworte. Erscheinen am Beitrag, die ersten zwei auch in der Beitragsliste. |
+| **Quellen** | Je Eintrag eine Bezeichnung und eine Adresse. Erscheinen unter dem Beitrag als Liste „Quellen“. Bei Analysen mindestens eine (Abschnitt 6). |
+| **Verwandte Beiträge** | Wird auf der Website derzeit nicht angezeigt. |
+| **Verknüpfter Termin** | Wenn sich der Beitrag auf eine Veranstaltung bezieht. Der Beitrag verlinkt dann den Termin, und der Termin verlinkt den Beitrag. Beim Termin selbst ist dafür nichts einzutragen. |
+| **Titelbild** | Erscheint derzeit nur als Vorschaubild beim Teilen in sozialen Medien, nicht im Beitrag selbst. |
 
-Wer welche Rolle bekommt, entscheidet Admin bei der Einrichtung des Zugangs — bei Fragen dazu einfach melden.
+**Bilder** (im Text oder als Titelbild): erlaubt sind PNG, JPEG und WebP, für Dokumente PDF. Beim Hochladen ist der **Alternativtext** Pflicht. Er beschreibt in einem Satz, was zu sehen ist, und wird Menschen vorgelesen, die das Bild nicht sehen können. Beispiel: „Demonstrierende mit Transparenten vor dem Haupttor der Air Base Ramstein.“ Bei PDFs: kurze Inhaltsangabe. Hochgeladene Bilder ändern oder löschen kann nur die Redaktion.
 
-### Einen Beitrag anlegen
+## 4. Einen Termin anlegen
 
-1. In der Admin-UI: **Beiträge → Erstellen**.
-2. Titel, Beschreibung (max. 160 Zeichen — das ist der kurze Anreißertext, der z. B. in der Google-Suche oder beim Teilen in sozialen Medien angezeigt wird) und Kategorie (Nachricht oder Analyse) ausfüllen.
-3. Inhalt im Rich-Text-Editor schreiben. Über die Werkzeugleiste stehen Überschriften, Listen, Links, Zitate und Bilder zur Verfügung — ähnlich wie in einem gewöhnlichen Textverarbeitungsprogramm, kein Markdown oder Code nötig.
-4. **Quellen** für alle Fakten und Zahlen im Feld „Quellen" eintragen (siehe Beleg-Pflicht oben — gilt hier genauso). Zum Beispiel:
+**Termine → Erstellen.** Titel, Slug, Beschreibung und Titelbild wie beim Beitrag; die Adresse lautet `stoppramstein.de/aktionen/<slug>/`.
 
-   | Bezeichnung | URL |
-   |---|---|
-   | Statistisches Bundesamt, Bevölkerungsbericht 2026 | `https://www.destatis.de/beispiel-quelle` |
+| Feld | Was hinein gehört |
+|---|---|
+| **Inhalt** (Pflicht) | Beschreibung der Veranstaltung: Ablauf, Programm, was mitzubringen ist. |
+| **Art der Veranstaltung** (Pflicht) | Friedenswoche, Demonstration, Konferenz, Workshop oder Sonstiges. |
+| **Beginn** (Pflicht), **Ende** | Ende nur bei mehrtägigen Veranstaltungen. |
+| **Ort** | Name des Orts (Pflicht), Adresse, Stadt. |
+| **Anmeldelink** | Vollständige Adresse ab `https://`. Wird nur angezeigt, solange der Termin „Demnächst“ ist. |
+| **Veranstaltungsstatus** | Demnächst, Läuft gerade, Abgeschlossen, Abgesagt. Ändert sich **nicht** von selbst (siehe unten). |
+| **Zugehörige Beiträge** | Füllt sich von selbst, sobald ein Beitrag diesen Termin verknüpft. |
 
-   Eine gute Quellenangabe nennt die Institution/den Urheber und führt direkt zur Originalquelle — nicht nur zu einem Zeitungsartikel, der die Zahl nur zitiert.
-5. Optional: **Verknüpfter Termin** setzen, wenn sich der Beitrag auf eine konkrete Veranstaltung bezieht (z. B. eine Ankündigung zur Friedenswoche). Der Termin zeigt dann automatisch einen Rückverweis auf diesen Beitrag — das musst du beim Termin nicht zusätzlich eintragen.
-6. Bild hochladen: Der **Alt-Text ist Pflicht**. Er beschreibt kurz, was auf dem Bild zu sehen ist, wird von Screenreadern vorgelesen (damit blinde und sehbehinderte Menschen die Website nutzen können) und angezeigt, falls das Bild nicht lädt. Beispiel: „Demonstrierende mit Transparenten vor dem Haupttor der Air Base Ramstein."
-7. Speichern. Der Status steht danach auf **Entwurf** — noch nichts davon ist öffentlich sichtbar, du kannst in Ruhe weiterschreiben oder später zurückkommen.
+Den **Veranstaltungsstatus** pflegst du von Hand:
 
-### Einen Termin anlegen
+- **Nach der Veranstaltung** auf „Abgeschlossen“ stellen. Solange er auf „Demnächst“ oder „Läuft gerade“ steht, führt die Website den Termin weiter unter den kommenden Terminen.
+- **Fällt eine Veranstaltung aus,** auf „Abgesagt“ stellen, nicht löschen. Der Termin bleibt mit dem Hinweis „abgesagt“ sichtbar, und Links darauf funktionieren weiter.
 
-Läuft genauso ab, unter **Termine → Erstellen**: Titel, Beschreibung, Art der Veranstaltung, Beginn/Ende, Ort und optional ein Anmeldelink. Der Abschnitt „Zugehörige Beiträge" füllt sich von selbst, sobald ein Beitrag auf diesen Termin verweist (siehe Schritt 5 oben) — hier ist nichts weiter zu tun.
+## 5. Prüfen und veröffentlichen
 
-### Freigabe und Veröffentlichung
+Jeder Beitrag und jeder Termin durchläuft drei Stufen. Den Status stellst du in der rechten Spalte um.
 
-Jeder Beitrag und jeder Termin durchläuft drei Stufen. Dieses Vier-Augen-Prinzip stellt sicher, dass niemand versehentlich einen unfertigen oder fehlerhaften Text live schaltet:
+**Wichtig:** Eine Änderung des Status wird erst wirksam, wenn du danach oben auf **„Änderungen veröffentlichen“** klickst. Das automatische Zwischenspeichern reicht dafür nicht. Der Klick macht den Beitrag nur dann öffentlich, wenn der Status „Veröffentlicht“ ist.
 
-1. **Entwurf** — Autor schreibt und bearbeitet in Ruhe, jederzeit änderbar, nur für die eigene Person sichtbar.
-2. **Zur Freigabe** — Autor reicht den fertigen Entwurf ein (Status im rechten Seitenmenü auf „Zur Freigabe" umstellen). Ab diesem Punkt kann nur noch Redaktion oder Admin etwas ändern — so wird verhindert, dass sich Text und Freigabe-Entscheidung auseinanderentwickeln.
-3. **Veröffentlicht** — Redaktion oder Admin prüft den Inhalt (Fakten, Quellen, Rechtschreibung), stellt den Status auf „Veröffentlicht" **und klickt oben auf „Änderungen veröffentlichen"**. Erst wenn beides erfolgt ist, ist der Beitrag öffentlich auf der Website sichtbar. Nur „Speichern" bzw. „Entwurf speichern" reicht nicht — dann bleibt der Stand ein Entwurf.
+1. **Entwurf:** Du schreibst in Ruhe. Niemand außer dir, der Redaktion und Admin sieht den Text.
+2. **Zur Freigabe:** Ist der Text fertig, stellst du den Status auf „Zur Freigabe“ und klickst „Änderungen veröffentlichen“. Der Beitrag erscheint bei der Redaktion unter „Warten auf Freigabe“. Öffentlich ist er noch nicht. Zurück auf „Entwurf“ stellen kann ihn nur die Redaktion, etwa mit einem Korrekturwunsch.
+3. **Veröffentlicht:** Die Redaktion prüft Fakten, Quellen, Rechtschreibung, Bilder und Adresse. Dann stellt sie den Status auf „Veröffentlicht“ und klickt „Änderungen veröffentlichen“. Jetzt ist der Beitrag freigegeben. Das Datum „Veröffentlicht am“ setzt das System beim ersten Mal selbst.
 
-Dasselbe gilt für spätere Korrekturen an einem bereits veröffentlichten Beitrag: Solange nur als Entwurf gespeichert wird, bleibt öffentlich die bisherige Fassung stehen, und der Entwurf ist für niemanden außerhalb der Redaktionsoberfläche sichtbar. Erst „Änderungen veröffentlichen" macht die Korrektur zur öffentlichen Fassung — die Website baut sich daraufhin automatisch neu, die Korrektur ist nach wenigen Minuten online.
+**Vorschau:** Oben rechts im Beitrag öffnet der Knopf **Vorschau** (Symbol „Link nach außen“) eine Ansicht in einem neuen Tab. Sie zeigt den aktuellen Stand samt Entwurf ungefähr so, wie er auf der Website aussieht, mit dem gelben Hinweis „Vorschau — nicht öffentlich“. Kopf- und Fußzeile der Website fehlen dort. Die Vorschau funktioniert nur angemeldet; ein Link darauf lässt sich nicht an Außenstehende weitergeben. Mit der Rolle Autor siehst du nur deine eigenen Beiträge in der Vorschau.
 
-Redaktion kann einen eingereichten Entwurf jederzeit zurück auf „Entwurf" setzen, zum Beispiel mit einem Korrekturwunsch, oder einen bereits veröffentlichten Beitrag wieder zurückziehen (z. B. wenn sich nachträglich ein Fehler zeigt).
+**Zeitgesteuert veröffentlichen (nur Redaktion):** Soll ein geprüfter Beitrag erst später online gehen, zum Beispiel am Morgen einer Aktion:
 
-### Vorschau vor dem Veröffentlichen
+1. Im Feld **Geplante Veröffentlichung** Datum und Uhrzeit eintragen.
+2. Status auf „Zur Freigabe“ lassen bzw. stellen.
+3. „Änderungen veröffentlichen“ klicken.
 
-In jedem Beitrag und Termin gibt es oben rechts den Knopf **Vorschau** (Symbol „Link nach außen"). Er öffnet in einem neuen Tab eine Ansicht, die Titel, Anrisstext, Bild mit Alt-Text, Kategorie bzw. Art der Veranstaltung, den fertig gesetzten Text, die Quellen und die verknüpften Beiträge/Termine so zeigt, wie sie auf der Website ungefähr wirken. Oben steht ein gelber Hinweis „Vorschau — nicht öffentlich" samt aktuellem Status.
+Das System schaut alle fünf Minuten nach und veröffentlicht den Beitrag, sobald die Zeit erreicht ist. Es veröffentlicht dabei jeden Beitrag mit Status „Zur Freigabe“ und erreichter Zeit, ohne weitere Prüfung. Deshalb trägt nur die Redaktion eine Zeit ein, und erst nachdem sie den Text geprüft hat.
 
-Wichtig zu wissen:
+## 6. Schreibregeln
 
-- Die Vorschau läuft **ausschließlich innerhalb der Redaktionsoberfläche** und verlangt eine Anmeldung. Es gibt keine Vorschau-Adresse, die sich an Außenstehende weitergeben ließe — wer den Link ohne Anmeldung öffnet, bekommt nur eine Fehlerseite.
-- Sie zeigt auch **unveröffentlichte Entwürfe**, inklusive der zuletzt automatisch gespeicherten Änderungen.
-- Sie bildet Schrift und Abstände der Website nach, ist aber **keine pixelgenaue Kopie** — Kopf- und Fußzeile der Website fehlen bewusst.
-- Mit der Rolle Autor lassen sich nur eigene Dokumente vorschauen, mit Redaktion und Admin alle.
+Vor dem Einreichen und vor dem Veröffentlichen durchgehen:
 
-### Ältere Fassungen wiederherstellen
+- [ ] **Belegt:** Jede Zahl und jede Tatsachenbehauptung hat eine Quelle, möglichst die Originalquelle (Behörde, Studie, Gericht), nicht nur einen Zeitungsartikel, der sie zitiert. Die Bezeichnung nennt Urheber und Titel, zum Beispiel „Statistisches Bundesamt, Bevölkerungsbericht 2026“. Belege stehen als Link an der Aussage und zusätzlich im Feld „Quellen“. Bei Analysen ist mindestens eine Quelle Pflicht.
+- [ ] **Nichts erfunden:** Keine Zahlen, Zitate, Personen oder Quellen ergänzen, die du nicht nachweisen kannst. Lässt sich eine Aussage nicht belegen, lass sie weg und gib sie an die Redaktion weiter.
+- [ ] **Keine Gendersprache:** Keine Formen mit Doppelpunkt, Sternchen, Unterstrich oder Binnen-I (`Autor:innen`, `Leser*innen`, `Helfer_innen`, `BürgerInnen`). Stattdessen ein neutrales Wort („Redaktion“, „Team“, „Mitglieder“) oder die generische Form („Autoren“, „Nutzer“). Ausnahme: wörtliche Zitate bleiben unverändert.
+- [ ] **Links sagen, wohin sie führen:** „Bericht des Wissenschaftlichen Dienstes zu Ramstein“ statt „hier“ oder „mehr“. Adressen immer vollständig ab `https://`.
+- [ ] **Nichts einbetten:** Videos, Karten oder Social-Media-Beiträge verlinken, nicht einbetten. Eingebettete Inhalte schicken beim Aufruf Daten der Lesenden an fremde Firmen. Soll ein Video doch direkt auf der Seite laufen, das Technikteam fragen.
+- [ ] **Bildrechte:** Nur Bilder hochladen, für die der Verein ein Nutzungsrecht hat. Die Erlaubnis schriftlich festhalten (zum Beispiel eine E-Mail) und der Redaktion geben. Fotos, auf denen Personen erkennbar sind, nur mit deren Einwilligung.
+- [ ] **Eine klare Handlung je Abschnitt:** Höchstens eine Aufforderung wie „Zur Anmeldung“ oder „Jetzt spenden“. Keine Druck- oder Lockformulierungen.
+- [ ] **Querverweise:** Wo es passt, auf die Argumente unter „Warum Ramstein“, die Faktenseite oder verwandte Beiträge verlinken.
+- [ ] **Adresse bleibt:** Nach der Veröffentlichung den Slug nicht mehr ändern, auch nicht, wenn sich der Titel ändert. Presse, Studien und andere Seiten verlinken darauf. Muss die Adresse doch geändert werden, zuerst das Technikteam fragen; es richtet eine Weiterleitung ein.
 
-Das System speichert automatisch frühere Fassungen (Reiter **Versionen** im Dokument). Wer welche zurückholen darf:
+## 7. Korrigieren, zurückziehen, ältere Fassung
 
-| Rolle | Darf wiederherstellen |
-|-------|----------------------|
-| **Autor** | Nur eigene Dokumente, und nur solange sie **nicht veröffentlicht** sind. Fremde Dokumente sind weder sichtbar noch wiederherstellbar. |
-| **Redaktion / Admin** | Jede Fassung jedes Beitrags und Termins, auch bei veröffentlichten Inhalten. |
+**Korrektur an einem veröffentlichten Beitrag:** Öffnen, ändern, „Änderungen veröffentlichen“ klicken. Erst dann ersetzt die Korrektur die öffentliche Fassung; bis dahin bleibt die alte stehen. Das gilt auch für die Rolle Autor bei eigenen Beiträgen: Die Korrektur geht **ohne erneute Freigabe** online. Kleine Korrekturen (Tippfehler, defekter Link) sind so in Ordnung. Neue Aussagen oder Zahlen vorher mit der Redaktion abstimmen.
 
-„Wiederherstellen" überschreibt den aktuellen Stand mit der gewählten älteren Fassung — der bisherige Stand geht dabei nicht verloren, sondern wird selbst wieder als Version abgelegt. Der Freigabestatus ändert sich nicht heimlich mit: Ein veröffentlichter Beitrag bleibt veröffentlicht, und die Website wird nur dann neu gebaut, wenn sich der Status tatsächlich auf oder von „Veröffentlicht" ändert.
+**Zurückziehen (nur Redaktion):** Status auf „Entwurf“ stellen und „Änderungen veröffentlichen“ klicken. Der Beitrag verschwindet von der Website, bleibt aber in der Redaktionsoberfläche erhalten.
 
-Versucht man als Autor, eine veröffentlichte Fassung zurückzusetzen, erscheint ein deutscher Hinweis mit der Bitte, die Redaktion anzusprechen.
+**Nicht löschen, was schon veröffentlicht war:** Ein gelöschter Beitrag bleibt bis zur nächsten Aktualisierung der Website sichtbar, und seine Adresse führt danach ins Leere. Zurückziehen statt löschen. Termine, die ausfallen, auf „Abgesagt“ stellen (Abschnitt 4).
 
-### Zeitgesteuerte Veröffentlichung
+**Ältere Fassung wiederherstellen:** Reiter **Versionen** im Beitrag. Dort liegen die früheren Stände, und „Wiederherstellen“ schreibt den gewählten Stand zurück. Der bisherige Stand bleibt als Version erhalten. Mit der Rolle Autor geht das nur bei eigenen Beiträgen, die noch nicht veröffentlicht sind; sonst erscheint ein Hinweis, die Redaktion anzusprechen. Nach dem Wiederherstellen den Status in der rechten Spalte prüfen und mit „Änderungen veröffentlichen“ bestätigen.
 
-Manchmal soll ein Beitrag erst zu einem bestimmten Zeitpunkt live gehen, z. B. am Morgen einer Aktion. Dafür im Feld **Geplante Veröffentlichung** (rechte Seitenleiste) ein Datum und eine Uhrzeit eintragen, während der Status auf „Zur Freigabe" steht. Das System prüft danach alle paar Minuten automatisch, ob der Zeitpunkt erreicht ist, und veröffentlicht den Beitrag dann von selbst — eine vorherige Freigabe durch Redaktion bleibt trotzdem Voraussetzung. Ein Entwurf, der nie freigegeben wurde, geht also auch dann nicht automatisch live, wenn die geplante Zeit verstreicht.
+## 8. Wann ist es online?
 
-### Was passiert nach dem Veröffentlichen?
+Sobald die Redaktionsoberfläche in Betrieb ist, baut sich die Website nach jedem Klick auf „Änderungen veröffentlichen“, der die öffentliche Fassung ändert, von selbst neu. Die Änderung ist dann in der Regel nach wenigen Minuten online, bei geplanter Veröffentlichung bis zu fünf Minuten nach der eingetragenen Zeit plus diese Bauzeit. Schlägt der Neubau fehl, bleibt die bisherige Fassung der Website stehen.
 
-Nichts, was du selbst noch tun musst — die Website baut sich **automatisch neu** und zeigt die Änderung binnen weniger Minuten. Kein manueller Build, kein Deploy, kein Git nötig. Ein Blick auf die Live-Seite nach ein paar Minuten genügt, um zu prüfen, dass alles wie gewünscht aussieht.
+Schau nach dem Veröffentlichen kurz auf der Website nach, ob alles wie gewünscht aussieht.
 
-### Häufige Fragen
+## 9. Häufige Probleme
 
-**Wie lange dauert es, bis meine Änderung online ist?**
-In der Regel wenige Minuten nach der Veröffentlichung. Bei einer zeitgesteuerten Veröffentlichung kann es zusätzlich bis zu rund fünf bis zehn Minuten nach dem geplanten Zeitpunkt dauern, da das System nur in diesem Abstand nachschaut.
+**„Warten auf Freigabe“ ist leer, obwohl ich eingereicht habe.** Nach dem Umstellen auf „Zur Freigabe“ fehlt der Klick auf „Änderungen veröffentlichen“ (Abschnitt 5).
 
-**Ich habe nach der Veröffentlichung einen Fehler gefunden — was jetzt?**
-Beitrag öffnen, korrigieren und oben auf „Änderungen veröffentlichen" klicken. Die Website baut sich daraufhin automatisch neu, die Korrektur ist nach wenigen Minuten online. (Nur „Entwurf speichern" reicht nicht — dann bleibt öffentlich die alte Fassung stehen.) Bei gravierenden Fehlern kann Redaktion den Beitrag jederzeit kurzzeitig auf „Entwurf" zurücksetzen, bis die Korrektur fertig ist.
+**Ich kann den Status nicht auf „Veröffentlicht“ stellen.** Das darf nur die Redaktion. Mit der Rolle Autor kommst du bis „Zur Freigabe“.
 
-**Warum sehe ich nicht die Entwürfe von anderen im Team?**
-Das ist Absicht (siehe Rollen-Tabelle oben): Autor sieht nur eigene Entwürfe, damit niemand versehentlich fremde, noch unfertige Texte bearbeitet. Redaktion und Admin sehen alles.
+**Ich sehe die Entwürfe anderer nicht.** Absicht: Mit der Rolle Autor siehst du nur eigene Entwürfe, damit niemand versehentlich fremde, unfertige Texte ändert.
 
-**Ich kann den Status nicht auf „Veröffentlicht" stellen — woran liegt das?**
-Nur Redaktion und Admin dürfen diesen Schritt ausführen (siehe Rollen-Tabelle). Mit der Rolle Autor lässt sich ein Beitrag nur bis „Zur Freigabe" bringen.
+**Das Bild lässt sich nicht speichern.** Der Alternativtext fehlt, oder das Format ist nicht PNG, JPEG, WebP oder PDF.
+
+**Die Beschreibung lässt sich nicht speichern.** Sie ist länger als 160 Zeichen.
+
+**Meine Änderung ist nicht auf der Website.** Prüfen: Status „Veröffentlicht“ und danach „Änderungen veröffentlichen“ geklickt? Wenn ja und nach einer Viertelstunde noch nichts zu sehen ist, dem Technikteam Bescheid geben.
