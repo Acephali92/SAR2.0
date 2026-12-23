@@ -50,13 +50,6 @@
   },
   {
     "regel": "§9.1",
-    "ort": "/images/slide1.jpg",
-    "begruendung": "Bildmaße werden mit P6 ergänzt.",
-    "verweis": "docs/OFFENE-PUNKTE.md",
-    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
-  },
-  {
-    "regel": "§9.1",
     "ort": "/images/slide2.jpg",
     "begruendung": "Bildmaße werden mit P6 ergänzt.",
     "verweis": "docs/OFFENE-PUNKTE.md",
@@ -108,13 +101,6 @@
     "regel": "§9.1",
     "ort": "/images/hilf-uns-bei-der-organisation.jpg",
     "begruendung": "Bildmaße werden mit P6 ergänzt.",
-    "verweis": "docs/OFFENE-PUNKTE.md",
-    "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
-  },
-  {
-    "regel": "§9.2",
-    "ort": "/images/slide1.jpg",
-    "begruendung": "WebP/AVIF-Fassung wird mit P6 erzeugt.",
     "verweis": "docs/OFFENE-PUNKTE.md",
     "stichwort": "Audit-Paket P6: Bildmaße und Bildformate"
   },

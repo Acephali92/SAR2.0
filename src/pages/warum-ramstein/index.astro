@@ -18,7 +18,13 @@ const sortedTopics = allTopics
 const topics = sortedTopics.filter((topic: TopicEntry) => topic.id !== 'index');
 
 // Category config with images
-const categoryConfig: Record<string, { label: string; color: string; bgColor: string; image: string }> = {
+// Umwelt und Deutschland: Standbilder aus dem Vorspann des Kampagnenvideos „Friedenscamps Stopp
+// Air Base Ramstein“ (eigene Aufnahme, Auskunft 2026-12-23), 16:9-Ausschnitt über dem eingebrannten
+// Quellen-Hinweis, leicht entrauscht (hqdn3d), mit sharp auf 960 px, ohne Metadaten. Umwelt: Tiefflug
+// eines Propellerflugzeugs (1:16,7); Deutschland: zweisprachiges Verkehrsschild (0:30,0).
+// Ort und Flugzeugtyp belegt das Bild nicht, deshalb nennt der Alt-Text sie nicht.
+// width/height nur für Bilder mit bekannten Maßen (§9.1; slide*.jpg sind bis Audit-Paket P6 ausgenommen).
+const categoryConfig: Record<string, { label: string; color: string; bgColor: string; image: string; width?: number; height?: number }> = {
   drohnenkrieg: {
     label: 'Drohnenkrieg',
     color: 'text-amber-600',
@@ -29,7 +35,9 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
     label: 'Umwelt',
     color: 'text-emerald-600',
     bgColor: 'bg-emerald-50',
-    image: '/images/slide4.jpg'
+    image: '/images/ramstein-tiefflug-960.jpg',
+    width: 960,
+    height: 540
   },
   voelkerrecht: {
     label: 'Völkerrecht',
@@ -41,7 +49,9 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
     label: 'Deutschland',
     color: 'text-sky-600',
     bgColor: 'bg-sky-50',
-    image: '/images/slide2.jpg'
+    image: '/images/ramstein-schild-zweisprachig-960.jpg',
+    width: 960,
+    height: 540
   },
 };
 ---
@@ -63,11 +73,28 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
       </p>
     </div>
     <div>
-      <img
-        src="/images/slide2.jpg"
-        alt="Protest gegen Air Base Ramstein"
-        class="rounded-lg shadow-lg w-full h-auto"
-      />
+      <!--
+        Luftbild der Air Base Ramstein aus einem Flugzeugfenster. Fremdaufnahme; die Nutzung ist
+        erlaubt, der Urheber möchte nicht genannt werden (Auskunft 2026-12-23). Vor der Lieferung in
+        Canva per KI hochgerechnet bzw. bearbeitet (Auskunft 2026-12-23). Hier unbeschnitten mit sharp
+        auf 960 und 1920 px verkleinert, Metadaten entfernt. Siehe docs/REDAKTION-TODO.md.
+      -->
+      <picture>
+        <source
+          type="image/webp"
+          srcset="/images/ramstein-luftbild-960.webp 960w, /images/ramstein-luftbild-1920.webp 1920w"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+        />
+        <img
+          src="/images/ramstein-luftbild-1920.jpg"
+          srcset="/images/ramstein-luftbild-960.jpg 960w, /images/ramstein-luftbild-1920.jpg 1920w"
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          width="1920"
+          height="1080"
+          alt="Die Air Base Ramstein von oben, fotografiert aus dem Fenster eines Flugzeugs, mit Start- und Landebahnen, Vorfeldern und umliegendem Wald"
+          class="rounded-lg shadow-lg w-full h-auto"
+        />
+      </picture>
     </div>
   </section>
 
@@ -90,6 +117,8 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
               <img
                 src={config.image}
                 alt={topic.data.title}
+                width={config.width}
+                height={config.height}
                 class="w-full h-full object-cover transition-transform group-hover:scale-105"
               />
             </div>
@@ -109,23 +138,47 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
     }
   </section>
 
-  <!-- Call to Action -->
-  <section class="mt-16 rounded-lg border border-amber-200 bg-amber-50 p-8 text-center">
-    <h2 class="mb-4 text-2xl font-bold text-slate-900">Unsere Forderung</h2>
-    <p class="mx-auto mb-6 max-w-xl text-xl text-slate-700">
-      Von deutschem Boden darf nie wieder Krieg ausgehen!
-    </p>
-    <p class="mx-auto max-w-xl text-slate-600">
-      Wir fordern die Schließung der US Air Base Ramstein und ein Ende der
-      deutschen Beteiligung an völkerrechtswidrigen Militäroperationen.
-    </p>
-    <div class="mt-8">
-      <a
-        href="/mitmachen/aufruf/"
-        class="inline-flex items-center gap-2 rounded-md bg-amber-500 px-6 py-3 font-semibold text-white no-underline transition-colors hover:bg-amber-600"
-      >
-        Aufruf unterzeichnen
-      </a>
+  <!-- Call to Action: links der Wegweiser zur Airbase, rechts die Forderung (auf dem Handy Bild oben) -->
+  <section class="mt-16 grid gap-8 rounded-lg border border-amber-200 bg-amber-50 p-8 text-center md:grid-cols-[2fr_3fr] md:items-center md:text-left">
+    <!--
+      Standbild aus dem Vorspann des Kampagnenvideos „Friedenscamps Stopp Air Base Ramstein“ (eigene
+      Aufnahme, Auskunft 2026-12-23), 0:21,2: 16:9-Ausschnitt über dem eingebrannten Quellen-Hinweis,
+      leicht entrauscht (hqdn3d), mit sharp auf 960 und 1824 px, ohne Metadaten.
+    -->
+    <picture>
+      <source
+        type="image/webp"
+        srcset="/images/ramstein-wegweiser-airbase-960.webp 960w, /images/ramstein-wegweiser-airbase-1824.webp 1824w"
+        sizes="(min-width: 768px) 40vw, 100vw"
+      />
+      <img
+        src="/images/ramstein-wegweiser-airbase-1824.jpg"
+        srcset="/images/ramstein-wegweiser-airbase-960.jpg 960w, /images/ramstein-wegweiser-airbase-1824.jpg 1824w"
+        sizes="(min-width: 768px) 40vw, 100vw"
+        width="1824"
+        height="1026"
+        alt="Wegweiser „Airbase“ mit Pfeil über dem Ortsschild „Ramstein-Miesenbach“; darauf ein Aufkleber „Frieden“ mit Pfeil, darunter „Krieg“ durchgestrichen"
+        loading="lazy"
+        class="w-full h-auto rounded-lg shadow-sm"
+      />
+    </picture>
+    <div>
+      <h2 class="mb-4 text-2xl font-bold text-slate-900">Unsere Forderung</h2>
+      <p class="mx-auto mb-6 max-w-xl text-xl text-slate-700 md:mx-0">
+        Von deutschem Boden darf nie wieder Krieg ausgehen!
+      </p>
+      <p class="mx-auto max-w-xl text-slate-600 md:mx-0">
+        Wir fordern die Schließung der US Air Base Ramstein und ein Ende der
+        deutschen Beteiligung an völkerrechtswidrigen Militäroperationen.
+      </p>
+      <div class="mt-8">
+        <a
+          href="/mitmachen/aufruf/"
+          class="inline-flex items-center gap-2 rounded-md bg-amber-500 px-6 py-3 font-semibold text-white no-underline transition-colors hover:bg-amber-600"
+        >
+          Aufruf unterzeichnen
+        </a>
+      </div>
     </div>
   </section>
 </PageLayout>
