@@ -1,12 +1,13 @@
 // Hintergrundvideo im Hero (MitmachenHero): <video data-hero-video> über dem Foto und
-// <button data-hero-video-toggle> zum Anhalten (WCAG 2.2.2).
+// [data-hero-video-controls] mit Nachweis und <button data-hero-video-toggle> zum Anhalten (WCAG 2.2.2).
 // Das Video spielt nur ab 1024 px Breite, ohne „Bewegung reduzieren“ (prefers-reduced-motion)
 // und ohne Datensparmodus. Sonst wird es nicht geladen (preload="none") und das Foto bleibt
 // stehen. Außerhalb des sichtbaren Bereichs pausiert es, damit es keine Rechenzeit kostet.
 document.addEventListener('DOMContentLoaded', () => {
   const video = document.querySelector('[data-hero-video]');
   const toggle = document.querySelector('[data-hero-video-toggle]');
-  if (!video || !toggle) return;
+  const controls = document.querySelector('[data-hero-video-controls]');
+  if (!video || !toggle || !controls) return;
 
   const label = toggle.querySelector('[data-hero-video-label]');
   const iconPause = toggle.querySelector('[data-icon-pause]');
@@ -36,7 +37,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!allowed()) {
       video.pause();
       video.classList.replace('opacity-100', 'opacity-0');
-      toggle.classList.replace('inline-flex', 'hidden');
+      controls.classList.replace('flex', 'hidden');
       return;
     }
     if (visible && !pausedByUser) play();
@@ -45,7 +46,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   video.addEventListener('playing', () => {
     video.classList.replace('opacity-0', 'opacity-100');
-    toggle.classList.replace('hidden', 'inline-flex');
+    controls.classList.replace('hidden', 'flex');
     render();
   });
   video.addEventListener('pause', render);

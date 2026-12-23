@@ -30,7 +30,7 @@ import Footer from '@components/global/Footer.astro';
 import MitmachenHero from '@components/content/MitmachenHero.astro';
 import MitmachenAbschluss from '@components/content/MitmachenAbschluss.astro';
 import KontaktKarte from '@components/content/KontaktKarte.astro';
-import { icons, primaryButton, secondaryButtonDark, textLink, type MitmachenBild } from '@/lib/mitmachen-ui';
+import { icons, primaryButton, secondaryButtonDark, textLink, type MitmachenBild, type MitmachenVideo } from '@/lib/mitmachen-ui';
 
 const entry = await getEntry('mitmachen', 'ehrenamt');
 if (!entry) {
@@ -125,6 +125,13 @@ const heroImage: MitmachenBild = {
   src: '/images/ehrenamt-hero-1920.jpg',
   alt: 'Viele Menschen sitzen in einem großen Zelt auf einer Wiese an langen Tischen beim gemeinsamen Essen, seitlich hängen Transparente gegen Mittelstreckenwaffen',
 };
+// Hintergrundvideo (nur ab 1024 px, siehe MitmachenHero): Zeltaufbau beim Friedenscamp,
+// Aufnahme der Kampagne (2026-12-23 geliefert). Bearbeitung: 5,0–9,8 s aus der 4K-Datei,
+// gespiegelt (Helfer in der linken Bildhälfte, rechts steht der Text), 1280 × 720 px,
+// auf 0,6-fache Geschwindigkeit verlangsamt (Zwischenbilder per minterpolate), Ende in einer
+// Sekunde in den Anfang übergeblendet (7 s Schleife), H.264 ohne Ton, CRF 28.
+const heroVideo: MitmachenVideo = { mp4: '/videos/ehrenamt-hero.mp4' };
+
 const closingImage: MitmachenBild | undefined = undefined;
 ---
 
@@ -139,6 +146,7 @@ const closingImage: MitmachenBild | undefined = undefined;
         heading="Packen Sie mit an."
         lead="Die Kampagne Stopp Air Base Ramstein lebt vom Engagement vieler Freiwilliger. Ob Sie viel oder wenig Zeit haben, ob Sie Erfahrung mitbringen oder neu in der Friedensbewegung sind: Wir freuen uns über jede Unterstützung."
         image={heroImage}
+        video={heroVideo}
       >
         <a href="#einsteigen" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
           Mithelfen

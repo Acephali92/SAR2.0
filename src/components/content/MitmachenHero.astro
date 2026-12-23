@@ -9,7 +9,8 @@
  *
  * Optional mit Video (nur zusammen mit Foto): stummes Hintergrundvideo über dem Foto, gesteuert von
  * public/scripts/hero-video.js. Es spielt nur ab lg, ohne „Bewegung reduzieren“ und ohne
- * Datensparmodus, sonst bleibt das Foto stehen. Ein Knopf hält es an (WCAG 2.2.2).
+ * Datensparmodus, sonst bleibt das Foto stehen. Ein Knopf hält es an (WCAG 2.2.2); ein fremder
+ * Urheber (video.nachweis) steht daneben.
  *
  * Slot (Standard): Handlungen unter dem Lead, z. B. Hauptknopf und Randnotiz.
  */
@@ -96,16 +97,26 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
 
     {video && (
       <>
-        <!-- Erscheint erst, wenn das Video läuft (hero-video.js tauscht `hidden` gegen `inline-flex`). -->
-        <button
-          type="button"
-          class="absolute bottom-5 right-5 z-10 hidden items-center gap-2 rounded-full bg-slate-950/70 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-slate-950/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
-          data-hero-video-toggle
-        >
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-pause set:html={icons.pause} />
-          <svg class="hidden h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-play set:html={icons.play} />
-          <span data-hero-video-label>Video anhalten</span>
-        </button>
+        <!-- Erscheint erst, wenn das Video läuft (hero-video.js tauscht `hidden` gegen `flex`). -->
+        <div class="absolute bottom-5 right-5 z-10 hidden items-center gap-3" data-hero-video-controls>
+          {video.nachweis && (
+            <p class="m-0 rounded bg-slate-950/70 px-2 py-0.5 text-[11px] leading-tight text-slate-200">
+              Video:{' '}
+              {video.nachweisUrl ? (
+                <a href={video.nachweisUrl} target="_blank" rel="noopener noreferrer" class="text-slate-100 underline decoration-1 underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{video.nachweis}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
+              ) : video.nachweis}
+            </p>
+          )}
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 rounded-full bg-slate-950/70 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-slate-950/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
+            data-hero-video-toggle
+          >
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-pause set:html={icons.pause} />
+            <svg class="hidden h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-play set:html={icons.play} />
+            <span data-hero-video-label>Video anhalten</span>
+          </button>
+        </div>
         <script type="module" src="/scripts/hero-video.js"></script>
       </>
     )}

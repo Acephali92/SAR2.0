@@ -12,12 +12,17 @@ Die Heroes von `/mitmachen/spenden/` und `/mitmachen/ehrenamt/` zeigten bis zur 
 - *Rechte:* Beide Fotos hat der Betreiber selbst aufgenommen. Die erkennbaren Personen haben zugestimmt (Auskunft 2026-12-23, `docs/REDAKTION-TODO.md`).
 - *Nachweis:* Sichtprüfung bei 390, 1280 und 1920 px; `npm run verify` ist grün.
 
-### Hero mit Hintergrundvideo vorbereitet
+### Hintergrundvideos für Spenden und Ehrenamt
 
-`MitmachenHero` kann über dem Foto ein stummes, selbst gehostetes Video in Dauerschleife zeigen (Eigenschaft `video`, Typ `MitmachenVideo` in `src/lib/mitmachen-ui.ts`). Für den Spenden-Hero ist es vorgesehen, die Datei fehlt noch (`docs/REDAKTION-TODO.md`).
+`MitmachenHero` kann über dem Foto ein stummes, selbst gehostetes Video in Dauerschleife zeigen (Eigenschaft `video`, Typ `MitmachenVideo` in `src/lib/mitmachen-ui.ts`). Spenden und Ehrenamt nutzen das.
 
-- *Fix:* `public/scripts/hero-video.js` startet das Video nur ab 1024 px Breite, ohne „Bewegung reduzieren“ und ohne Datensparmodus. Sonst wird es nicht geladen (`preload="none"`) und das Foto bleibt stehen. Ein Knopf „Video anhalten“ erscheint, sobald das Video läuft (WCAG 2.2.2). Außerhalb des sichtbaren Bereichs pausiert das Video. Keine fremden Server, die CSP bleibt unverändert.
-- *Nachweis:* Mit einem lokalen Probeclip in Firefox über WebDriver BiDi geprüft: Das Video läuft bei 1280 px an, der Knopf hält es an und startet es wieder, beim Wegscrollen pausiert es. Bei 390 px und mit „Bewegung reduzieren“ bleibt es aus und der Knopf verborgen. Der Probeclip ist nicht im Repository.
+- *Fix:* `public/scripts/hero-video.js` startet das Video nur ab 1024 px Breite, ohne „Bewegung reduzieren“ und ohne Datensparmodus. Sonst wird es nicht geladen (`preload="none"`) und das Foto bleibt stehen. Ein Knopf „Video anhalten“ erscheint, sobald das Video läuft (WCAG 2.2.2), daneben bei fremden Aufnahmen der Urheber. Außerhalb des sichtbaren Bereichs pausiert das Video. Keine fremden Server, die CSP bleibt unverändert.
+- *Videos:*
+  - Spenden: Demonstrationszug aus dem Livestream von DauerwelleDemoReport (zur Verfügung gestellt, Auskunft 2026-12-23). Kanallogo abgeschnitten, Nachweis mit Link sichtbar. Stabilisiert, 12 s, 854 × 416 px, 1,4 MB.
+  - Ehrenamt: Zeltaufbau beim Friedenscamp, Aufnahme der Kampagne. Gespiegelt, damit die Helfer links neben dem Text stehen, verlangsamt, 7 s, 1280 × 720 px, 0,9 MB.
+  - Beide als nahtlose Schleife (das Ende blendet in einer Sekunde in den Anfang über), H.264 ohne Ton und ohne Metadaten. Die Bearbeitung steht bei `heroVideo` in der jeweiligen Seite.
+- *Offen:* Erlaubnis bzw. Zustimmung schriftlich festhalten, siehe `docs/REDAKTION-TODO.md`.
+- *Nachweis:* In Firefox über WebDriver BiDi geprüft: Bei 1024 und 1280 px laufen beide Videos an, der Knopf hält sie an und startet sie wieder, beim Wegscrollen pausieren sie. Bei 390 px und mit „Bewegung reduzieren“ bleiben sie aus, Knopf und Nachweis sind verborgen. `npm run verify` ist grün.
 
 ## 2026-12-22
 

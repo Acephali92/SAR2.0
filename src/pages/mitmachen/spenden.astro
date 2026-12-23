@@ -101,15 +101,18 @@ const heroImage: MitmachenBild = {
   src: '/images/spenden-hero-1920.jpg',
   alt: 'Buntes Transparent mit der Aufschrift „Friedenscamp“ unter einem Sonnendach, dahinter Bäume und Polizeifahrzeuge',
 };
-// Hintergrundvideo für den Hero (vorbereitet, Datei fehlt noch): Ausschnitt 01:02:18–01:02:50 aus
-// dem Livestream „Stopp Airbase Ramstein – Vom Soldaten zum Friedensaktivisten“. Erst einbauen,
-// wenn die Nutzungsrechte geklärt sind (docs/REDAKTION-TODO.md), am besten aus der Originaldatei:
-//   ffmpeg -ss 01:02:18 -to 01:02:50 -i original.mp4 -an -vf "scale=1280:-2,fps=25" -c:v libx264 \
-//     -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart public/videos/spenden-hero-720.mp4
-//   ffmpeg -ss 01:02:18 -to 01:02:50 -i original.mp4 -an -vf "scale=1280:-2,fps=25" -c:v libvpx-vp9 \
-//     -crf 36 -b:v 0 -row-mt 1 public/videos/spenden-hero-720.webm
-// Dann: heroVideo = { mp4: '/videos/spenden-hero-720.mp4', webm: '/videos/spenden-hero-720.webm' }.
-const heroVideo: MitmachenVideo | undefined = undefined;
+// Hintergrundvideo (nur ab 1024 px, siehe MitmachenHero): Ausschnitt aus dem Livestream
+// „Stopp Airbase Ramstein – Vom Soldaten zum Friedensaktivisten“ von DauerwelleDemoReport,
+// der die Aufnahmen der Kampagne zur Verfügung gestellt hat (Auskunft Betreiber 2026-12-23).
+// Bearbeitung: 01:02:22–01:02:35 aus der 480p-Fassung, oberer Streifen mit dem eingeblendeten
+// Kanallogo abgeschnitten (Nachweis steht stattdessen sichtbar neben dem Pause-Knopf),
+// stabilisiert (vidstab), Ende in einer Sekunde in den Anfang übergeblendet (12 s Schleife),
+// H.264 ohne Ton, 854 × 416 px, CRF 30.
+const heroVideo: MitmachenVideo = {
+  mp4: '/videos/spenden-hero.mp4',
+  nachweis: 'DauerwelleDemoReport',
+  nachweisUrl: 'https://www.youtube.com/@DauerwelleDemoReport',
+};
 
 const closingImage: MitmachenBild | undefined = undefined;
 

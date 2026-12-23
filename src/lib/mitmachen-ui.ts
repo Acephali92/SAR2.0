@@ -55,11 +55,16 @@ export interface MitmachenBild {
 
 /**
  * Stummes Hintergrundvideo für den Hero (MitmachenHero), selbst gehostet unter public/videos/.
- * Kurz (10–30 s), ohne Ton, 1280 px breit, 16:9. Das Hero-Bild bleibt Standbild darunter.
+ * Kurze, nahtlose Schleife (Ende blendet in den Anfang über), ohne Ton, höchstens 1280 px breit.
+ * Das Hero-Bild bleibt Standbild darunter.
  */
 export interface MitmachenVideo {
-  /** MP4 (H.264), z. B. '/videos/spenden-hero-720.mp4' */
+  /** MP4 (H.264), z. B. '/videos/spenden-hero.mp4' */
   mp4: string;
-  /** Optional WebM (VP9), meist kleiner; wird zuerst angeboten */
+  /** Optional WebM (VP9); wird zuerst angeboten, lohnt sich nur, wenn die Datei kleiner ist */
   webm?: string;
+  /** Urheber, falls nicht von der Kampagne; wird neben dem Pause-Knopf genannt */
+  nachweis?: string;
+  /** Link zum Urheber */
+  nachweisUrl?: string;
 }
