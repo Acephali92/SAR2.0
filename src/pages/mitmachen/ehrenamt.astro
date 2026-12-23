@@ -115,8 +115,9 @@ const steps = [
 
 // ---------------------------------------------------------------------------
 // Bilder: Hero-Foto von der Kampagne (2026-12-23), auf 16:9 zugeschnitten und mit sharp zu
-// 960/1920 px (JPG + WebP, ohne Metadaten) wie bei mitglied-werden.astro. Abschlussfoto
-// folgt (Briefing in docs/REDAKTION-TODO.md), bis dahin die fotofreie Fassung.
+// 960/1920 px (JPG + WebP, ohne Metadaten) wie bei mitglied-werden.astro. Abschlussfoto aus
+// dem Kampagnenvideo „Friedenscamps Stopp Air Base Ramstein“ (eigene Aufnahme, Auskunft
+// 2026-12-23).
 // ---------------------------------------------------------------------------
 
 const heroImage: MitmachenBild = {
@@ -132,7 +133,15 @@ const heroImage: MitmachenBild = {
 // Sekunde in den Anfang übergeblendet (7 s Schleife), H.264 ohne Ton, CRF 28.
 const heroVideo: MitmachenVideo = { mp4: '/videos/ehrenamt-hero.mp4' };
 
-const closingImage: MitmachenBild | undefined = undefined;
+// Abschluss: zwei Helfer schlagen beim Aufbau des Camps einen Holzpfosten ein (6:24,4 im Video).
+// 16:9-Ausschnitt über dem eingebrannten Quellen-Hinweis, leicht entrauscht, 960/1824 px
+// (mehr gibt die 1080p-Quelle nicht her), JPG + WebP ohne Metadaten.
+const closingImage: MitmachenBild = {
+  webp: '/images/fc24-pfosten-einschlagen-960.webp 960w, /images/fc24-pfosten-einschlagen-1824.webp 1824w',
+  jpg: '/images/fc24-pfosten-einschlagen-960.jpg 960w, /images/fc24-pfosten-einschlagen-1824.jpg 1824w',
+  src: '/images/fc24-pfosten-einschlagen-1824.jpg',
+  alt: '',
+};
 ---
 
 <BaseLayout title={title} description={description} ogImage={heroImage.src}>

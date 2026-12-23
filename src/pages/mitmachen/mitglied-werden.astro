@@ -32,7 +32,7 @@ import Footer from '@components/global/Footer.astro';
 import MitmachenHero from '@components/content/MitmachenHero.astro';
 import MitmachenAbschluss from '@components/content/MitmachenAbschluss.astro';
 import KontaktKarte from '@components/content/KontaktKarte.astro';
-import { icons, primaryButton, textLink, type MitmachenBild } from '@/lib/mitmachen-ui';
+import { icons, primaryButton, textLink, type MitmachenBild, type MitmachenVideo } from '@/lib/mitmachen-ui';
 
 const entry = await getEntry('mitmachen', 'mitglied-werden');
 if (!entry) {
@@ -68,12 +68,23 @@ const postalAddress = ['Aktiv für den Frieden – Stopp Ramstein e.V.', 'Saarst
 // Bilder (erzeugt mit sharp aus Originalfotos der Kampagne, 16:9)
 // ---------------------------------------------------------------------------
 
+// Hero-Foto und Hintergrundvideo stammen aus dem Kampagnenvideo „Friedenscamps Stopp Air Base
+// Ramstein“ (eigene Aufnahme, Auskunft 2026-12-23). Das Foto ist das erste Bild des Videos, so
+// blendet das Video ohne Sprung ein; 1440 px, weil der Ausschnitt nicht mehr hergibt.
 const heroImage: MitmachenBild = {
-  webp: '/images/mitglied-werden-hero-960.webp 960w, /images/mitglied-werden-hero-1920.webp 1920w',
-  jpg: '/images/mitglied-werden-hero-960.jpg 960w, /images/mitglied-werden-hero-1920.jpg 1920w',
-  src: '/images/mitglied-werden-hero-1920.jpg',
-  alt: 'Demonstrationszug mit Friedensfahnen an einem rot durchgestrichenen Wegweiser zur Air Base',
+  webp: '/images/fc24-gemeinschaft-poster-960.webp 960w, /images/fc24-gemeinschaft-poster-1440.webp 1440w',
+  jpg: '/images/fc24-gemeinschaft-poster-960.jpg 960w, /images/fc24-gemeinschaft-poster-1440.jpg 1440w',
+  src: '/images/fc24-gemeinschaft-poster-1440.jpg',
+  alt: 'Zwei Menschen bohren beim Aufbau des Friedenscamps 2024 gemeinsam mit einem Erdbohrer ein Loch in die Wiese',
 };
+// Hintergrundvideo (nur ab 1024 px, siehe MitmachenHero): „Gemeinschaft im Camp“, drei
+// Einstellungen, je eine Sekunde übergeblendet, das Ende blendet in den Anfang (11,6 s Schleife):
+// 3:51,36–3:56,49 gemeinsam bohren (Ausschnitt 1440 × 810), 2:33,03–2:37,49 Zuhören im Zelt
+// (1280 × 720), 4:44,03–4:49,04 Material tragen (1824 × 1026). Jeweils über dem eingebrannten
+// Quellen-Hinweis beschnitten, leicht entrauscht, 1280 × 720 px, H.264 CRF 30, ohne Ton und
+// Metadaten. Keine Zeitlupe, keine Zwischenbilder. Keine WebM-Fassung: MitmachenHero gibt für
+// WebM keinen Codec an, und AV1 spielt nicht jeder Safari ab.
+const heroVideo: MitmachenVideo = { mp4: '/videos/fc24-gemeinschaft-1280.mp4' };
 
 const closingImage: MitmachenBild = {
   jpg: '/images/mitglied-werden-gemeinschaft-960.jpg 960w, /images/mitglied-werden-gemeinschaft-1920.jpg 1920w',
@@ -88,13 +99,14 @@ const closingImage: MitmachenBild = {
     <Header />
 
     <main id="main-content" class="flex-1">
-      <!-- Hero: Schild mit rotem Kreuz links im Bild, Text ab lg rechts -->
+      <!-- Hero: Aufbau des Friedenscamps links im Bild (ab lg als Video), Text ab lg rechts -->
       <MitmachenHero
         title={title}
         kicker={['Fördermitgliedschaft', 'Aktiv für den Frieden']}
         heading="Frieden braucht Menschen, die sich engagieren."
         lead="Unterstützen Sie Stopp Air Base Ramstein und werden Sie Teil einer Gemeinschaft, die sich für Frieden, Völkerverständigung und eine Zukunft ohne Krieg einsetzt."
         image={heroImage}
+        video={heroVideo}
         imageClass="object-[30%_45%] lg:object-[20%_40%]"
       >
         <a href="#so-werden-sie-mitglied" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>

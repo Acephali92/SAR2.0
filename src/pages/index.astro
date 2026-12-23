@@ -29,10 +29,27 @@ const film = {
 };
 
 // Hero slides - each with unique content and background
-const heroSlides = [
+// width/height nur für Bilder mit bekannten Maßen (§9.1; slide*.jpg sind bis Audit-Paket P6 ausgenommen).
+const heroSlides: Array<{
+  id: string;
+  image: string;
+  width?: number;
+  height?: number;
+  headline: string;
+  subline: string;
+  ctaLine: string;
+  ctaText: string;
+  ctaHref: string;
+  ctaColor: string;
+}> = [
   {
     id: 'appell',
-    image: '/images/slide1.jpg',
+    // Standbild aus dem Vorspann des Kampagnenvideos „Friedenscamps Stopp Air Base Ramstein“
+    // (eigene Aufnahme, Auskunft 2026-12-23), 0:10,3: 16:9-Ausschnitt 1824 × 1026 über dem
+    // eingebrannten Quellen-Hinweis, leicht entrauscht (hqdn3d), ohne Metadaten.
+    image: '/images/ramstein-hangar-1824.jpg',
+    width: 1824,
+    height: 1026,
     headline: 'Airbase Ramstein schliessen.',
     subline: 'Kein Krieg von deutschem Boden. Stationierungsabkommen kündigen.',
     ctaLine: 'Unterzeichne jetzt den neuen Aufruf.',
@@ -99,6 +116,8 @@ const heroSlides = [
           <img
             src={slide.image}
             alt=""
+            width={slide.width}
+            height={slide.height}
             class="absolute inset-0 h-full w-full object-cover"
             aria-hidden="true"
             loading={index === 0 ? 'eager' : 'lazy'}

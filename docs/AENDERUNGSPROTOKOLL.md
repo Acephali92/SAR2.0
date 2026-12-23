@@ -4,6 +4,21 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-23
 
+### Bilder aus dem Friedenscamp-Video, Luftbild auf /warum-ramstein/
+
+Mitglied werden hatte kein Hintergrundvideo, Spenden und Ehrenamt endeten ohne Abschlussfoto. `/warum-ramstein/` und Slide 1 der Startseite zeigten die alten `slide*.jpg` ohne Bildmaße.
+
+- *Fix:* Aus dem Kampagnenvideo „Friedenscamps Stopp Air Base Ramstein“ (1080p) Standbilder und eine Hero-Sequenz erzeugt. Der Ausschnitt liegt über dem eingebrannten Quellen-Hinweis (1824 × 1026 px), leicht entrauscht, nicht hochgerechnet, ohne Metadaten.
+  - `/mitmachen/mitglied-werden/`: Hintergrundvideo „Gemeinschaft im Camp“ mit drei Einstellungen (gemeinsam bohren, Zuhören im Zelt, Material tragen), 11,6 s Schleife, 1280 × 720 px, H.264, 2,0 MB, ohne Ton (`public/videos/fc24-gemeinschaft-1280.mp4`). Das erste Bild des Videos ist das neue Hero-Foto und Vorschaubild beim Teilen (`fc24-gemeinschaft-poster-*`).
+  - Abschlussfotos: das Camp zur blauen Stunde auf Spenden (`fc24-camp-nacht-*`), zwei Helfer beim Einschlagen eines Pfostens auf Ehrenamt (`fc24-pfosten-einschlagen-*`).
+  - Startseite, Slide 1: Hangar aus dem Vorspann (`ramstein-hangar-1824.jpg`, mit Bildmaßen).
+  - `/warum-ramstein/`: Karten Deutschland (zweisprachiges Verkehrsschild) und Umwelt (Tiefflug), dazu der Wegweiser „Airbase“ mit Ortsschild Ramstein-Miesenbach im Kasten „Unsere Forderung“, der dafür ab 768 px zweispaltig ist.
+- *Luftbild:* Der Hero von `/warum-ramstein/` zeigt die Air Base aus einem Flugzeugfenster (`public/images/ramstein-luftbild-*`, 960 und 1920 px, JPG und WebP).
+- *Text:* Der Abschluss von `/mitmachen/spenden/` wirbt direkter und kommt ohne Doppelpunkt aus.
+- *Rechte:* Das Video ist eine eigene Aufnahme der Kampagne und frei nutzbar. Die erkennbaren Personen sind Teil einer Versammlung (Auskunft 2026-12-23). Das Luftbild ist eine Fremdaufnahme: Die Nutzung ist erlaubt, der Urheber möchte nicht genannt werden, und das Bild wurde vor der Lieferung in Canva per KI hochgerechnet bzw. bearbeitet (Auskunft 2026-12-23).
+- *Offen:* Schriftliche Erlaubnis für das Luftbild, und die Abschlussfotos haben 1824 px statt der gewünschten 2400 px. Beides steht in `docs/REDAKTION-TODO.md`.
+- *Nachweis:* Sichtprüfung bei 390, 1280 und 1920 px; `npm run verify` ist grün.
+
 ### Drohnen-Begleiter durch feste Illustrationen ersetzt, weitere Illustrationen
 
 Die Drohne, die auf `/fakten/` per Skript neben den Kapiteln I–III mitflog (PR #58), erschien erst ab 1536 px Fensterbreite und nur mit JavaScript. Auf üblichen Bildschirmen war sie nie zu sehen.
