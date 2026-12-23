@@ -1,0 +1,41 @@
+---
+/**
+ * @component HeroBrotkrumen
+ * @description Brotkrumen „Startseite › Mitmachen › Seite“ in Weiß, oben auf einem dunklen
+ *              Hero liegend. Gemeinsam für die Mitmachen-Seiten (aufruf, mitglied-werden,
+ *              spenden, ehrenamt).
+ */
+
+import { icons } from '@/lib/mitmachen-ui';
+
+interface Props {
+  /** Titel der aktuellen Seite (letzte Stufe, aria-current) */
+  title: string;
+}
+
+const { title } = Astro.props;
+const linkClass =
+  'rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white';
+---
+
+<div class="absolute inset-x-0 top-0">
+  <div class="container mx-auto px-4 pt-5">
+    <nav aria-label="Brotkrumen">
+      <ol class="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
+        <li class="m-0">
+          <a href="/" class={linkClass}>Startseite</a>
+        </li>
+        <li class="m-0" aria-hidden="true">
+          <svg aria-hidden="true" class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
+        </li>
+        <li class="m-0">
+          <a href="/mitmachen/" class={linkClass}>Mitmachen</a>
+        </li>
+        <li class="m-0" aria-hidden="true">
+          <svg aria-hidden="true" class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
+        </li>
+        <li class="m-0"><span class="font-semibold text-white" aria-current="page">{title}</span></li>
+      </ol>
+    </nav>
+  </div>
+</div>

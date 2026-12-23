@@ -1,49 +1,21 @@
 ---
 title: "Spenden"
-description: "Unterstützen Sie die Kampagne Stopp Air Base Ramstein mit einer Spende. Jeder Beitrag hilft."
+description: "Spenden Sie für die Kampagne Stopp Air Base Ramstein: Spendenkonto, GiroCode und Spendenquittung. Spenden sind steuerlich absetzbar."
 publishedAt: 2024-01-01
 ctaType: "spenden"
 contactEmail: "info@stoppramstein.de"
 order: 1
+# Gestaltung, Hero, Schritte und Kontodaten: src/pages/mitmachen/spenden.astro, Kontodaten in
+# src/data/spendenkonto.ts. Hier steht nur der Abschnitt „Gut zu wissen“.
+# Quellen: stoppramstein_content/spenden.md (Spendenquittung, 300-Euro-Regel, Gemeinnützigkeit).
 ---
 
-## Ihre Spende für den Frieden
+### Spendenquittung
 
-Die Kampagne „Stopp Air Base Ramstein" ist auf Ihre Unterstützung angewiesen. Wir finanzieren uns ausschließlich durch Spenden und Mitgliedsbeiträge – ohne staatliche Förderung oder Konzerngelder.
+Geben Sie im Verwendungszweck zusätzlich Ihre Adresse an, dann erhalten Sie von uns eine **Spendenquittung**.
 
-Jede kleine und große Spende hilft, unsere Aktionen erfolgreich zu gestalten:
+Bei Spenden bis zu 300 Euro je Zahlung ist keine formale Zuwendungsbescheinigung erforderlich. Für die Steuererklärung reicht eine Kopie der Buchungsbestätigung oder des Kontoauszuges. Wir stellen Ihnen aber gern eine Spendenquittung aus, wenn Sie das wünschen.
 
-- Friedenswochen und Demonstrationen
-- Öffentlichkeitsarbeit und Aufklärung
-- Rechtliche Unterstützung
-- Internationale Vernetzung
+### Wer Ihre Spende erhält
 
-## Spendenkonto
-
-**Kontoinhaber:** Aktiv für den Frieden – Stopp Ramstein e.V.
-
-**IBAN:** DE38 1005 0000 0190 6460 80
-
-**BIC:** BELADEBEXXX
-
-**Verwendungszweck:** Spende Stopp Ramstein
-
-## Steuerliche Absetzbarkeit
-
-Wir sind als **gemeinnütziger Verein** anerkannt. Fördermitgliedsbeiträge und Spenden sind steuerlich abzugsfähig.
-
-**Spendenquittung:** Geben Sie als Verwendungszweck zusätzlich Ihre Adresse an und Sie erhalten von uns eine Spendenquittung.
-
-**Hinweis:** Bei Spenden und Mitgliedsbeiträgen bis zu 300 Euro je Zahlung ist keine formale Zuwendungsbescheinigung erforderlich. Für Ihre Steuererklärung reicht eine Kopie der Buchungsbestätigung oder des Kontoauszuges aus.
-
-## Regelmäßig unterstützen
-
-Sie möchten die Kampagne langfristig unterstützen? Dann werden Sie Fördermitglied in unserem Verein.
-
-[Fördermitglied werden →](/mitmachen/mitglied-werden/)
-
-## Kontakt
-
-Bei Fragen zu Spenden wenden Sie sich an:
-
-**E-Mail:** info@stoppramstein.de
+Empfänger ist der Verein **Aktiv für den Frieden – Stopp Ramstein e.V.**, der die Kampagne Stopp Air Base Ramstein trägt. Der Verein ist als gemeinnützig anerkannt. Spenden und Fördermitgliedsbeiträge sind steuerlich abzugsfähig.

@@ -1,0 +1,37 @@
+---
+/**
+ * @component KontaktKarte
+ * @description Abschließende Kontaktkarte der Mitmachen-Seiten: Mail-Symbol, Überschrift,
+ *              ein Satz und die E-Mail-Adresse als mailto-Link (optional mit Betreff).
+ */
+
+import { icons, textLink } from '@/lib/mitmachen-ui';
+
+interface Props {
+  title: string;
+  text: string;
+  email: string;
+  /** Betreff der E-Mail, wird kodiert angehängt */
+  subject?: string;
+}
+
+const { title, text, email, subject } = Astro.props;
+const href = subject ? `mailto:${email}?subject=${encodeURIComponent(subject)}` : `mailto:${email}`;
+---
+
+<section class="bg-white py-14 md:py-16" aria-labelledby="kontakt-title">
+  <div class="container mx-auto px-4">
+    <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-lg border border-slate-200 bg-slate-50 p-8 text-center sm:flex-row sm:text-left">
+      <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 text-white" aria-hidden="true">
+        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.mail} />
+      </div>
+      <div>
+        <h2 id="kontakt-title" class="mb-1 text-xl font-bold text-slate-900">{title}</h2>
+        <p class="mb-2 text-slate-700">{text}</p>
+        <a href={href} target="_blank" rel="noopener noreferrer" class={`break-words text-lg ${textLink}`}>
+          {email}
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

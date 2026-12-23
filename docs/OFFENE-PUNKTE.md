@@ -110,7 +110,7 @@ Bisher bekannt sind nur die 21 migrierten Seiten aus den Zeilen „Original URL�
 | `/aufruf` | `/mitmachen/aufruf/` | |
 | `/spenden/` | `/mitmachen/spenden/` | |
 | `/werde-mitglied-foerderverein` | `/mitmachen/mitglied-werden/` | |
-| `/hilf-uns-bei-der-organisation/` | `/mitmachen/ehrenamt/` | Inhalt vergleichen |
+| `/hilf-uns-bei-der-organisation/` | `/mitmachen/ehrenamt/` | Inhalt verglichen (2026-12-22), Zusage „wir melden uns“ übernommen |
 | `/der-griff-nach-groenland/` | `/analysen/der-griff-nach-groenland/` | Slug laut Fixture, im CMS prüfen |
 | `/was-hat-der-us-voelkerrechtsbruch-gegenueber-venezuela-mit-der-air-base-ramstein-zu-tun/` | `/analysen/venezuela-ramstein/` | Slug laut Fixture, im CMS prüfen |
 | `/friedenswoche-2026-20-bis-28-juni/`, `/event/friedenswoche-2026-20-bis-28-juni/` | `/aktionen/friedenswoche-2026/` | Slug laut Fixture, im CMS prüfen |
