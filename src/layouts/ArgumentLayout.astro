@@ -57,6 +57,24 @@ const categoryConfig = {
 
 const config = categoryConfig[category];
 
+// Optional illustration in the article header (decorative). Files in public/images as <name>-<width>.{avif,png}.
+interface Illustration {
+  name: string;
+  widths: [number, number];
+  width: number;
+  height: number;
+}
+const illustrations: Partial<Record<Props['category'], Illustration>> = {
+  // Drone seen from above (Canva element, edited, converted to greyscale)
+  drohnenkrieg: { name: 'illu-drohne-draufsicht', widths: [192, 384], width: 384, height: 374 },
+  // GHS hazard pictogram "hazardous to the environment" (GHS09, Canva version): PFAS, kerosene, emissions
+  umwelt: { name: 'illu-schild-umweltgefaehrlich', widths: [192, 384], width: 384, height: 385 },
+};
+const illustration = illustrations[category];
+const illustrationSizes = '(min-width: 768px) 10rem, 6rem';
+const illustrationSet = (ext: string) =>
+  illustration ? illustration.widths.map((w) => `/images/${illustration.name}-${w}.${ext} ${w}w`).join(', ') : '';
+
 // Format dates in German locale
 const formatDate = (date: Date) => {
   return date.toLocaleDateString('de-DE', {
@@ -129,29 +147,45 @@ const accent = accentClasses[config.accentColor];
         <!-- Main Content -->
         <article class="argument-content">
           <!-- Article Header -->
-          <header class="article-header">
-            <!-- Category Badge -->
-            <div class={`category-badge ${accent.badge}`}>
-              <svg class={`category-icon ${accent.icon}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={config.icon} />
-              <span>{config.label}</span>
-            </div>
+          <header class:list={['article-header', { 'article-header-illustrated': illustration }]}>
+            {illustration && (
+              <picture class="article-illustration">
+                <source type="image/avif" srcset={illustrationSet('avif')} sizes={illustrationSizes} />
+                <img
+                  src={`/images/${illustration.name}-${illustration.widths[0]}.png`}
+                  srcset={illustrationSet('png')}
+                  sizes={illustrationSizes}
+                  width={illustration.width}
+                  height={illustration.height}
+                  alt=""
+                  decoding="async"
+                />
+              </picture>
+            )}
+            <div class="article-header-text">
+              <!-- Category Badge -->
+              <div class={`category-badge ${accent.badge}`}>
+                <svg class={`category-icon ${accent.icon}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={config.icon} />
+                <span>{config.label}</span>
+              </div>
 
-            <!-- Title -->
-            <h1 class="article-title">{title}</h1>
+              <!-- Title -->
+              <h1 class="article-title">{title}</h1>
 
-            <!-- Description -->
-            <p class="article-lead">{description}</p>
+              <!-- Description -->
+              <p class="article-lead">{description}</p>
 
-            <!-- Meta -->
-            <div class="article-meta">
-              <time datetime={publishedAt.toISOString()}>
-                {formatDate(publishedAt)}
-              </time>
-              {updatedAt && (
-                <span class="meta-updated">
-                  (aktualisiert: {formatDate(updatedAt)})
-                </span>
-              )}
+              <!-- Meta -->
+              <div class="article-meta">
+                <time datetime={publishedAt.toISOString()}>
+                  {formatDate(publishedAt)}
+                </time>
+                {updatedAt && (
+                  <span class="meta-updated">
+                    (aktualisiert: {formatDate(updatedAt)})
+                  </span>
+                )}
+              </div>
             </div>
           </header>
 
@@ -435,6 +469,42 @@ const accent = accentClasses[config.accentColor];
     margin-bottom: 2.5rem;
     padding-bottom: 2rem;
     border-bottom: 1px solid #e2e8f0;
+  }
+
+  /* Header with illustration: small above the badge on mobile, to the right of the title from md */
+  .article-header-illustrated {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .article-illustration {
+    width: 6rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .article-illustration img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 768px) {
+    .article-header-illustrated {
+      flex-direction: row-reverse;
+      align-items: center;
+      gap: 2.5rem;
+    }
+
+    .article-header-text {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .article-illustration {
+      flex-shrink: 0;
+      width: 10rem;
+      margin-bottom: 0;
+    }
   }
 
   .category-badge {
