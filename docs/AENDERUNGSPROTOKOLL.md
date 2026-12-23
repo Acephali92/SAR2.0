@@ -4,6 +4,15 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-23
 
+### Drohnen-Begleiter durch feste Illustrationen ersetzt, weitere Illustrationen
+
+Die Drohne, die auf `/fakten/` per Skript neben den Kapiteln I–III mitflog (PR #58), erschien erst ab 1536 px Fensterbreite und nur mit JavaScript. Auf üblichen Bildschirmen war sie nie zu sehen.
+
+- *Fix:* Begleiter vollständig entfernt (`public/scripts/fakten-drone.js`, Markup, CSS, `public/images/drohne-*`). Stattdessen drei feste Grafiken ohne Animation, auf allen Breiten sichtbar und dekorativ (`alt=""`): die Drohne von unten neben dem Titel von Kapitel I (gespiegelt, Nase zum Text), die Draufsicht im Kopf von `/warum-ramstein/drohnenkrieg/` (neues optionales Feld je Kategorie in `ArgumentLayout.astro`, in Graustufen) und eine Landebahn als einmalige Zäsur zwischen Kapitel II und III sowie auf der 404-Seite. Drohne und Landebahn stehen nie zusammen, weil die Drohnen nicht in Ramstein starten. Mit sharp beschnitten, 1x/2x als Paletten-PNG und AVIF (`public/images/illu-*`, je unter 20 KB).
+- *Weitere Illustrationen:* Verkehrszeichen „Flugbetrieb“ im Kopf von Kapitel IV auf `/fakten/` (Transportflüge, Fluglärm, Kerosinablass); GHS-Piktogramm „umweltgefährlich“ im Kopf von `/warum-ramstein/umwelt/`; eine Demo-Menge mit Megafon auf `/mitmachen/`, die auf der dunklen Fläche des Zitats steht (in slate-900 eingefärbt, geht nahtlos in die Fläche über; die Welle entfällt dort, weil die Grafik eine gerade Standfläche hat); ein Protestschild „STOP WAR“ im Kasten „Eigene Aktion organisieren?“ auf `/aktionen/`. Jede Grafik steht genau einmal. Das gelieferte Biohazard-Zeichen wird nicht verwendet, weil es für biologische und nicht für chemische Gefahren steht.
+- *Offen:* Canva-Lizenz prüfen, siehe `docs/REDAKTION-TODO.md`.
+- *Nachweis:* Sichtprüfung bei 390, 768, 1280 und 1920 px; `npm run verify` ist grün.
+
 ### Logo im Footer
 
 Der Footer begann mit der Textüberschrift „Stopp Air Base Ramstein“ und zeigte kein Logo.

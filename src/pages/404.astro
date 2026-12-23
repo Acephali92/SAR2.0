@@ -14,6 +14,24 @@ import Button from '@components/ui/Button.astro';
   noIndex
 >
   <div class="mx-auto max-w-2xl py-16 text-center">
+    <!-- Landebahn (Canva-Element): die Sperrflächen-Winkel am Bahnende stehen für „hier geht es nicht weiter“ -->
+    <picture class="mx-auto mb-10 block max-w-md" aria-hidden="true">
+      <source
+        type="image/avif"
+        srcset="/images/illu-landebahn-384.avif 384w, /images/illu-landebahn-768.avif 768w"
+        sizes="(min-width: 640px) 28rem, 100vw"
+      />
+      <img
+        src="/images/illu-landebahn-384.png"
+        srcset="/images/illu-landebahn-384.png 384w, /images/illu-landebahn-768.png 768w"
+        sizes="(min-width: 640px) 28rem, 100vw"
+        width="768"
+        height="67"
+        alt=""
+        decoding="async"
+        class="block h-auto w-full"
+      />
+    </picture>
     <p class="mb-4 text-6xl font-bold text-content-tertiary">404</p>
     <h1 class="mb-4 text-2xl font-bold">Seite nicht gefunden</h1>
     <p class="mb-8 text-content-secondary">

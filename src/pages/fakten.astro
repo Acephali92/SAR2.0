@@ -6,10 +6,6 @@
  * quiet confidence, precision, and longevity.
  *
  * Features a persistent sticky ToC for desktop navigation.
- *
- * Scroll companion (public/scripts/fakten-drone.js): on wide screens a drone
- * accompanies the chapters marked with data-drone-zone. Kept deliberately
- * restrained — given the subject it must never read as playful or as a mascot.
  */
 
 import PageLayout from '@layouts/PageLayout.astro';
@@ -204,12 +200,28 @@ const furtherReading = [
       </nav>
 
       <!-- Chapter I: Drone War Crimes -->
-      <section id="kapitel-1" class="chapter" aria-labelledby="chapter-1-title" data-drone-zone>
-        <header class="chapter-header">
-          <span class="chapter-number">Kapitel I</span>
-          <h2 id="chapter-1-title" class="chapter-title">
-            Die Verbrechen des Drohnenkriegs
-          </h2>
+      <section id="kapitel-1" class="chapter" aria-labelledby="chapter-1-title">
+        <header class="chapter-header chapter-header-illustrated">
+          <div>
+            <span class="chapter-number">Kapitel I</span>
+            <h2 id="chapter-1-title" class="chapter-title">
+              Die Verbrechen des Drohnenkriegs
+            </h2>
+          </div>
+          <!-- Illustration: MQ-9 von unten (Canva-Element, bearbeitet), gespiegelt, damit die Nase zum Titel zeigt -->
+          <picture class="chapter-illustration">
+            <source type="image/avif" srcset="/images/illu-drohne-unten-320.avif 320w, /images/illu-drohne-unten-640.avif 640w" sizes="(min-width: 768px) 18rem, 12rem" />
+            <img
+              src="/images/illu-drohne-unten-320.png"
+              srcset="/images/illu-drohne-unten-320.png 320w, /images/illu-drohne-unten-640.png 640w"
+              sizes="(min-width: 768px) 18rem, 12rem"
+              width="640"
+              height="323"
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          </picture>
         </header>
 
         <div class="prose-dossier">
@@ -285,7 +297,7 @@ const furtherReading = [
       </section>
 
       <!-- Chapter II: Germany's Complicity -->
-      <section id="kapitel-2" class="chapter" aria-labelledby="chapter-2-title" data-drone-zone>
+      <section id="kapitel-2" class="chapter" aria-labelledby="chapter-2-title">
         <header class="chapter-header">
           <span class="chapter-number">Kapitel II</span>
           <h2 id="chapter-2-title" class="chapter-title">
@@ -325,8 +337,25 @@ const furtherReading = [
         </div>
       </section>
 
+      <!-- Zäsur vor Kapitel III: Landebahn (Canva-Element), allgemeines Symbol, nicht die Ramsteiner Bahn (dort 08/26 und 09/27) -->
+      <div class="runway-divider" aria-hidden="true">
+        <picture class="runway-picture">
+          <source type="image/avif" srcset="/images/illu-landebahn-384.avif 384w, /images/illu-landebahn-768.avif 768w" sizes="(min-width: 640px) 28rem, 100vw" />
+          <img
+            src="/images/illu-landebahn-384.png"
+            srcset="/images/illu-landebahn-384.png 384w, /images/illu-landebahn-768.png 768w"
+            sizes="(min-width: 640px) 28rem, 100vw"
+            width="768"
+            height="67"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </picture>
+      </div>
+
       <!-- Chapter III: Wars Through Ramstein -->
-      <section id="kapitel-3" class="chapter" aria-labelledby="chapter-3-title" data-drone-zone>
+      <section id="kapitel-3" class="chapter" aria-labelledby="chapter-3-title">
         <header class="chapter-header">
           <span class="chapter-number">Kapitel III</span>
           <h2 id="chapter-3-title" class="chapter-title">
@@ -396,11 +425,25 @@ const furtherReading = [
 
       <!-- Chapter IV: Environmental Destruction -->
       <section id="kapitel-4" class="chapter" aria-labelledby="chapter-4-title">
-        <header class="chapter-header">
-          <span class="chapter-number">Kapitel IV</span>
-          <h2 id="chapter-4-title" class="chapter-title">
-            Umwelt- und Gesundheitskiller Militär
-          </h2>
+        <header class="chapter-header chapter-header-illustrated">
+          <div>
+            <span class="chapter-number">Kapitel IV</span>
+            <h2 id="chapter-4-title" class="chapter-title">
+              Umwelt- und Gesundheitskiller Militär
+            </h2>
+          </div>
+          <!-- Illustration: Verkehrszeichen „Flugbetrieb“ (Canva-Fassung) – Bezug: Transportflüge, Fluglärm, Kerosinablass -->
+          <img
+            src="/images/illu-schild-flugbetrieb-160.png"
+            srcset="/images/illu-schild-flugbetrieb-160.png 160w, /images/illu-schild-flugbetrieb-320.png 320w"
+            sizes="(min-width: 768px) 7rem, 5rem"
+            width="320"
+            height="281"
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class="chapter-illustration chapter-illustration-sign"
+          />
         </header>
 
         <div class="prose-dossier">
@@ -490,33 +533,9 @@ const furtherReading = [
       </section>
     </article>
   </div>
-
-  <!-- Scroll companion: decorative, only on wide screens, driven by fakten-drone.js -->
-  <div class="drone-companion" data-drone aria-hidden="true">
-    <div class="drone-craft">
-      <picture>
-        <source
-          type="image/avif"
-          srcset="/images/drohne-400.avif 400w, /images/drohne-795.avif 795w"
-          sizes="13rem"
-        />
-        <img
-          src="/images/drohne-400.png"
-          srcset="/images/drohne-400.png 400w, /images/drohne-795.png 795w"
-          sizes="13rem"
-          width="795"
-          height="400"
-          alt=""
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-    </div>
-  </div>
 </PageLayout>
 
 <script type="module" src="/scripts/fakten-toc.js"></script>
-<script type="module" src="/scripts/fakten-drone.js"></script>
 
 <style>
   /* ========================================
@@ -810,6 +829,58 @@ const furtherReading = [
     margin-bottom: 2rem;
   }
 
+  /* Kapitel mit Illustration: mobil steht die Grafik rechtsbündig über der Nummer, ab md rechts neben dem Titel */
+  .chapter-header-illustrated {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .chapter-illustration {
+    order: -1;
+    align-self: flex-end;
+    width: min(12rem, 60%);
+    margin-bottom: 1rem;
+  }
+
+  /* Kompakte Schilder statt breiter Illustrationen */
+  .chapter-illustration-sign {
+    width: 5rem;
+    height: auto;
+  }
+
+  .chapter-illustration img,
+  .runway-picture img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  @media (min-width: 768px) {
+    .chapter-header-illustrated {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .chapter-illustration {
+      order: 0;
+      flex-shrink: 0;
+      width: clamp(12rem, 35%, 18rem);
+      margin-bottom: 0.25rem;
+    }
+
+    .chapter-illustration-sign {
+      width: 7rem;
+    }
+  }
+
+  /* Landebahn als einmalige Zäsur zwischen zwei Kapiteln */
+  .runway-divider {
+    max-width: 28rem;
+    margin: 0 auto 4rem;
+  }
+
   .chapter-number {
     display: block;
     font-size: 0.75rem;
@@ -1075,80 +1146,6 @@ const furtherReading = [
     font-size: 0.8125rem;
     color: #94a3b8;
     margin-top: 0.125rem;
-  }
-
-  /* ========================================
-     Drone Scroll Companion
-     Only where the right margin beside the ToC is free (≥ 96rem).
-     Position and rotation come from fakten-drone.js via custom properties.
-     ======================================== */
-
-  .drone-companion {
-    display: none;
-  }
-
-  @media (min-width: 96rem) {
-    .drone-companion {
-      display: block;
-      position: fixed;
-      top: 0;
-      right: 1.25rem;
-      z-index: 40;
-      width: clamp(10rem, calc((100vw - 72rem) / 2 - 2rem), 13rem);
-      pointer-events: none;
-      opacity: 0;
-      transform: translate3d(var(--drone-x, 0px), var(--drone-y, 28vh), 0) rotate(var(--drone-r, 0deg));
-      transform-origin: 45% 55%;
-      transition: opacity 0.9s ease;
-      will-change: transform, opacity;
-    }
-
-    .drone-companion.is-present {
-      opacity: 1;
-    }
-  }
-
-  /* Barely perceptible hover, so it holds position like an aircraft rather than a sticker */
-  .drone-craft {
-    animation: drone-hover 7s ease-in-out infinite alternate;
-  }
-
-  .drone-companion.is-paused .drone-craft {
-    animation-play-state: paused;
-  }
-
-  .drone-craft img {
-    display: block;
-    width: 100%;
-    height: auto;
-    /* Source faces right; mirrored so the nose points at the text */
-    transform: scaleX(-1);
-    opacity: 0.78;
-  }
-
-  @keyframes drone-hover {
-    from {
-      transform: translateY(-3px) rotate(-0.4deg);
-    }
-    to {
-      transform: translateY(3px) rotate(0.4deg);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .drone-craft {
-      animation: none;
-    }
-
-    .drone-companion {
-      transition-duration: 0.2s;
-    }
-  }
-
-  @media print {
-    .drone-companion {
-      display: none;
-    }
   }
 
   /* Screen reader only */
