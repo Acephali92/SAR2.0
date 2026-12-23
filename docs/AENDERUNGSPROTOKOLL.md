@@ -4,6 +4,13 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-23
 
+### Logo im Footer
+
+Der Footer begann mit der Textüberschrift „Stopp Air Base Ramstein“ und zeigte kein Logo.
+
+- *Fix:* Die Schwarz-Weiß-Fassung des Kampagnenlogos mit Spiegelung steht jetzt als Überschrift der ersten Spalte (Alternativtext „Stopp Air Base Ramstein“). Die gelieferte SVG enthielt nur ein 2000-px-PNG mit Graustufen-Maske. Mit sharp freigestellt, beschnitten und als Paletten-PNG mit 160 und 320 px erzeugt (`public/images/logo-schwarz-weiss-*.png`, 14 und 38 KB). Die Fassung taugt nur für hellen Grund, weil Schild und Taube nicht deckend sind. Der Header behält das bunte Logo.
+- *Nachweis:* Sichtprüfung bei 390 und 1280 px; `npm run verify` ist grün.
+
 ### Hero-Fotos für Spenden und Ehrenamt
 
 Die Heroes von `/mitmachen/spenden/` und `/mitmachen/ehrenamt/` zeigten bis zur Lieferung der Fotos die fotofreie Fassung.
