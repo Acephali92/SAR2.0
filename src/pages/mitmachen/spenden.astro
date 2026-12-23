@@ -101,18 +101,12 @@ const heroImage: MitmachenBild = {
   src: '/images/spenden-hero-1920.jpg',
   alt: 'Buntes Transparent mit der Aufschrift „Friedenscamp“ unter einem Sonnendach, dahinter Bäume und Polizeifahrzeuge',
 };
-// Hintergrundvideo (nur ab 1024 px, siehe MitmachenHero): Ausschnitt aus dem Livestream
-// „Stopp Airbase Ramstein – Vom Soldaten zum Friedensaktivisten“ von DauerwelleDemoReport,
-// der die Aufnahmen der Kampagne zur Verfügung gestellt hat (Auskunft Betreiber 2026-12-23).
-// Bearbeitung: 01:02:22–01:02:35 aus der 480p-Fassung, oberer Streifen mit dem eingeblendeten
-// Kanallogo abgeschnitten (Nachweis steht stattdessen sichtbar neben dem Pause-Knopf),
-// stabilisiert (vidstab), Ende in einer Sekunde in den Anfang übergeblendet (12 s Schleife),
-// H.264 ohne Ton, 854 × 416 px, CRF 30.
-const heroVideo: MitmachenVideo = {
-  mp4: '/videos/spenden-hero.mp4',
-  nachweis: 'DauerwelleDemoReport',
-  nachweisUrl: 'https://www.youtube.com/@DauerwelleDemoReport',
-};
+// Hintergrundvideo (nur ab 1024 px, siehe MitmachenHero): Aufnahme der Kampagne von der
+// Kundgebung am Friedenscamp (Datei „Judiths Rede“, geliefert 2026-12-23). Drei Einstellungen,
+// je eine Sekunde übergeblendet, das Ende blendet in den Anfang (13,8 s Schleife):
+// 24,0–27,8 s Schild „STOPPT NATO-KRIEGE!“, 36–41 s Weg zur Kundgebung, 70–78 s Kundgebung.
+// 1280 × 720 px aus 4K, leicht entrauscht, H.264 ohne Ton und Metadaten, CRF 32.
+const heroVideo: MitmachenVideo = { mp4: '/videos/spenden-hero-kundgebung.mp4' };
 
 const closingImage: MitmachenBild | undefined = undefined;
 
