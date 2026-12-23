@@ -100,7 +100,7 @@ Komponenten unter `src/components/`:
 |---|---|---|
 | `global/` | Header, Footer | – |
 | `ui/` | Button | Card, Badge |
-| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`) | Callout, PersonCard, SourceLink |
+| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo aus `public/videos/`, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`) | Callout, PersonCard, SourceLink |
 
 ## Request-Flow (statische Seite)
 
