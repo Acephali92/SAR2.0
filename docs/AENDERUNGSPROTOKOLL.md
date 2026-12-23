@@ -12,6 +12,14 @@ Die Heroes von `/mitmachen/spenden/` und `/mitmachen/ehrenamt/` zeigten bis zur 
 - *Rechte:* Beide Fotos hat der Betreiber selbst aufgenommen. Die erkennbaren Personen haben zugestimmt (Auskunft 2026-12-23, `docs/REDAKTION-TODO.md`).
 - *Nachweis:* Sichtprüfung bei 390, 1280 und 1920 px; `npm run verify` ist grün.
 
+### Spenden-Video durch eigene Aufnahme der Kundgebung ersetzt
+
+Das Demo-Video im Spenden-Hero stammte aus einer 480p-Fassung und wirkte am Desktop zu unscharf.
+
+- *Fix:* Ersetzt durch eine 4K-Aufnahme der Kampagne von der Kundgebung am Friedenscamp. Drei Einstellungen (Schild „STOPPT NATO-KRIEGE!“, Weg zur Kundgebung, Kundgebung mit Friedenscamp-Banner) gehen mit Überblendungen ineinander über, das Ende blendet in den Anfang. 13,8 s, 1280 × 720 px, 3,4 MB. Neuer Dateiname `public/videos/spenden-hero-kundgebung.mp4`, damit kein Browser das alte Video aus dem Cache zeigt. Der Nachweis für DauerwelleDemoReport entfällt.
+- *Offen:* Zustimmung der Rednerin, siehe `docs/REDAKTION-TODO.md`.
+- *Nachweis:* In Firefox über WebDriver BiDi bei 1280 px geprüft; `npm run verify` ist grün.
+
 ### Hintergrundvideos für Spenden und Ehrenamt
 
 `MitmachenHero` kann über dem Foto ein stummes, selbst gehostetes Video in Dauerschleife zeigen (Eigenschaft `video`, Typ `MitmachenVideo` in `src/lib/mitmachen-ui.ts`). Spenden und Ehrenamt nutzen das.
