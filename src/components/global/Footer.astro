@@ -36,8 +36,19 @@ const contactEmail = 'info@stoppramstein.de';
     <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-4">
       <!-- About Column -->
       <div class="lg:col-span-1">
-        <h2 class="mb-4 text-lg font-semibold text-slate-900">
-          Stopp Air Base Ramstein
+        <!-- Schwarz-Weiß-Logo mit Spiegelung (Kampagnenlogo, geliefert 2026-12-23).
+             Nur auf hellem Grund: Schild und Taube sind in der Datei nicht deckend. -->
+        <h2 class="mb-5">
+          <img
+            src="/images/logo-schwarz-weiss-160.png"
+            srcset="/images/logo-schwarz-weiss-160.png 1x, /images/logo-schwarz-weiss-320.png 2x"
+            width="160"
+            height="180"
+            alt="Stopp Air Base Ramstein"
+            loading="lazy"
+            decoding="async"
+            class="h-auto w-40"
+          />
         </h2>
         <p class="mb-4 text-sm text-slate-600">
           Kampagne für die Schließung der US Air Base Ramstein — für Frieden,
