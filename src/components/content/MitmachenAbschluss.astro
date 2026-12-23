@@ -1,0 +1,76 @@
+---
+/**
+ * @component MitmachenAbschluss
+ * @description Dunkler Abschluss der Mitmachen-Seiten (mitglied-werden, spenden, ehrenamt).
+ *
+ * Mit Foto: Bild oben (16:9), läuft nach unten ins Dunkle aus, Text darunter. Das Motiv
+ * gehört deshalb ins obere Bilddrittel. Ohne Foto: dunkle Fläche mit rotem Balken.
+ * Das Foto trägt nur Stimmung (alt="").
+ *
+ * Slot (Standard): Knöpfe. Darunter optional die Vertrauensleiste.
+ */
+
+import { icons, trustIndicators, type MitmachenBild } from '@/lib/mitmachen-ui';
+
+interface Props {
+  kicker: string;
+  heading: string;
+  text: string;
+  image?: MitmachenBild;
+  /** Vertrauensleiste (gemeinnützig, unabhängig, seit 2015) anzeigen */
+  trust?: boolean;
+}
+
+const { kicker, heading, text, image, trust = true } = Astro.props;
+---
+
+<!-- Das Motiv bleibt oben sichtbar, der Text steht darunter auf Dunkel. -->
+<section class="relative isolate overflow-hidden bg-slate-950 text-white" aria-labelledby="abschluss-title">
+  {image && (
+    <div class="absolute inset-x-0 top-0 -z-10 aspect-video">
+      <picture>
+        {image.webp && <source type="image/webp" srcset={image.webp} sizes="100vw" />}
+        <img
+          src={image.src}
+          srcset={image.jpg}
+          sizes="100vw"
+          width="1920"
+          height="1080"
+          alt=""
+          class="h-full w-full object-cover object-top"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+      <div class="absolute inset-0 bg-gradient-to-b from-slate-950/10 via-slate-950/70 via-50% to-slate-950 to-85%" aria-hidden="true"></div>
+    </div>
+  )}
+
+  <div class:list={[
+    'container mx-auto px-4 pb-20 md:pb-28',
+    image ? 'pt-[42vw] sm:pt-[38vw] lg:pb-32 lg:pt-[30vw] 2xl:pt-[28vw]' : 'pt-20 md:pt-28',
+  ]}>
+    <div class="mx-auto max-w-3xl text-center">
+      <p class="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-white/85">{kicker}</p>
+      <h2 id="abschluss-title" class="mb-6 text-balance text-3xl font-bold leading-tight text-white md:text-5xl">
+        {heading}
+      </h2>
+      {!image && <div class="mx-auto mb-8 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>}
+      <p class="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-slate-100">{text}</p>
+      <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
+        <slot />
+      </div>
+
+      {trust && (
+        <ul class="mt-14 flex list-none flex-wrap justify-center gap-x-8 gap-y-3 p-0 text-sm text-slate-200" aria-label="Über den Verein">
+          {trustIndicators.map((item) => (
+            <li class="m-0 flex items-center gap-2">
+              <svg class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[item.icon]} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</section>

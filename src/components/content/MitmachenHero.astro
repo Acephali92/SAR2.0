@@ -1,0 +1,133 @@
+---
+/**
+ * @component MitmachenHero
+ * @description Hero der Mitmachen-Seiten (mitglied-werden, spenden, ehrenamt), mit H1.
+ *
+ * Mit Foto: bis lg Foto oben (16:10, ab sm 16:9), Text darunter auf Dunkel; ab lg Foto
+ * vollflächig, Text rechts über einem Verlauf. Das Hauptmotiv gehört deshalb in die linke
+ * Bildhälfte. Ohne Foto: Plakatstil der Startseite (schwarze Versalien, roter Balken).
+ *
+ * Optional mit Video (nur zusammen mit Foto): stummes Hintergrundvideo über dem Foto, gesteuert von
+ * public/scripts/hero-video.js. Es spielt nur ab lg, ohne „Bewegung reduzieren“ und ohne
+ * Datensparmodus, sonst bleibt das Foto stehen. Ein Knopf hält es an (WCAG 2.2.2).
+ *
+ * Slot (Standard): Handlungen unter dem Lead, z. B. Hauptknopf und Randnotiz.
+ */
+
+import HeroBrotkrumen from './HeroBrotkrumen.astro';
+import { icons, type MitmachenBild, type MitmachenVideo } from '@/lib/mitmachen-ui';
+
+interface Props {
+  /** Seitentitel für die Brotkrumen */
+  title: string;
+  /** Teile der Dachzeile, durch Mittelpunkte getrennt */
+  kicker: string[];
+  heading: string;
+  lead: string;
+  image?: MitmachenBild;
+  /** Objektposition des Fotos, z. B. 'object-[30%_45%] lg:object-[20%_40%]' */
+  imageClass?: string;
+  /** Hintergrundvideo über dem Foto (wirkt nur, wenn auch image gesetzt ist) */
+  video?: MitmachenVideo;
+}
+
+const { title, kicker, heading, lead, image, imageClass = 'object-center', video } = Astro.props;
+---
+
+{image ? (
+  <section
+    class="relative isolate overflow-hidden bg-slate-950 text-white lg:flex lg:min-h-[78vh] lg:flex-col"
+    aria-labelledby="hero-title"
+  >
+    <div class="relative aspect-[16/10] sm:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
+      <picture>
+        {image.webp && <source type="image/webp" srcset={image.webp} sizes="100vw" />}
+        <img
+          src={image.src}
+          srcset={image.jpg}
+          sizes="100vw"
+          width="1920"
+          height="1080"
+          alt={image.alt}
+          class={`h-full w-full object-cover ${imageClass}`}
+          loading="eager"
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+      {video && (
+        <video
+          class={`absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 motion-reduce:transition-none ${imageClass}`}
+          data-hero-video
+          muted
+          loop
+          playsinline
+          preload="none"
+          disablepictureinpicture
+          aria-hidden="true"
+          tabindex="-1"
+        >
+          {video.webm && <source src={video.webm} type="video/webm" />}
+          <source src={video.mp4} type="video/mp4" />
+        </video>
+      )}
+      <!-- Verläufe: oben für die Brotkrumen, unten Übergang in den Textbereich, ab lg von rechts -->
+      <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-950/75 to-transparent" aria-hidden="true"></div>
+      <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950 to-transparent lg:hidden" aria-hidden="true"></div>
+      <div class="absolute inset-0 hidden bg-gradient-to-l from-slate-950/95 from-25% via-slate-950/60 via-50% to-transparent to-70% lg:block" aria-hidden="true"></div>
+    </div>
+
+    <HeroBrotkrumen title={title} />
+
+    <div class="container relative mx-auto -mt-12 px-4 pb-14 sm:-mt-16 md:pb-20 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:justify-end lg:py-28">
+      <div class="max-w-2xl lg:max-w-md xl:max-w-xl">
+        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/90 sm:mb-4 sm:text-sm sm:tracking-[0.16em]">
+          {kicker.map((part, i) => <>{i > 0 && <>{' '}<span aria-hidden="true">·</span>{' '}</>}{part}</>)}
+        </p>
+        <h1 id="hero-title" class="mb-4 text-balance text-4xl font-bold leading-[1.1] text-white sm:mb-6 md:text-5xl lg:text-4xl xl:text-6xl">
+          {heading}
+        </h1>
+        <p class="mb-6 text-base leading-relaxed text-slate-100 sm:mb-8 sm:text-lg">{lead}</p>
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <slot />
+        </div>
+      </div>
+    </div>
+
+    {video && (
+      <>
+        <!-- Erscheint erst, wenn das Video läuft (hero-video.js tauscht `hidden` gegen `inline-flex`). -->
+        <button
+          type="button"
+          class="absolute bottom-5 right-5 z-10 hidden items-center gap-2 rounded-full bg-slate-950/70 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-slate-950/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
+          data-hero-video-toggle
+        >
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-pause set:html={icons.pause} />
+          <svg class="hidden h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-play set:html={icons.play} />
+          <span data-hero-video-label>Video anhalten</span>
+        </button>
+        <script type="module" src="/scripts/hero-video.js"></script>
+      </>
+    )}
+  </section>
+) : (
+  <section class="relative isolate overflow-hidden bg-slate-950 text-white" aria-labelledby="hero-title">
+    <HeroBrotkrumen title={title} />
+
+    <div class="container mx-auto px-4 pb-16 pt-24 md:pb-24 md:pt-32 lg:pb-28 lg:pt-36">
+      <div class="max-w-3xl">
+        <p class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/90 sm:text-sm sm:tracking-[0.16em]">
+          {kicker.map((part, i) => <>{i > 0 && <>{' '}<span aria-hidden="true">·</span>{' '}</>}{part}</>)}
+        </p>
+        <h1 id="hero-title" class="mb-6 text-balance text-5xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-6xl xl:text-7xl">
+          {heading}
+        </h1>
+        <div class="mb-8 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>
+        <p class="mb-8 max-w-2xl text-lg leading-relaxed text-slate-100 md:text-xl">{lead}</p>
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
+          <slot />
+        </div>
+      </div>
+    </div>
+  </section>
+)}

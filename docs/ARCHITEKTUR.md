@@ -81,20 +81,18 @@ flowchart TD
     PAGE[PageLayout.astro<br/>Header, main, Footer]
     ART[ArticleLayout.astro<br/>Beiträge, Inhaltsverzeichnis]
     EVT[EventLayout.astro<br/>Termine]
-    MIT[MitmachenLayout.astro<br/>Spenden, Ehrenamt]
     ARG[ArgumentLayout.astro<br/>Warum Ramstein]
     EINFACH[Startseite, Übersichten, Fakten,<br/>Impressum, Kontakt, 404 …]
-    EIGEN[mitmachen/index, aufruf,<br/>mitglied-werden]
+    EIGEN[mitmachen/index, aufruf,<br/>mitglied-werden, spenden, ehrenamt]
 
     BASE --> PAGE --> EINFACH
     BASE --> ART
     BASE --> EVT
-    BASE --> MIT
     BASE --> ARG
     BASE --> EIGEN
 ```
 
-Alle Layouts bauen direkt auf `BaseLayout.astro` auf. Header und Footer (`src/components/global/`) binden `PageLayout.astro`, die vier Fachlayouts und die drei Mitmachen-Seiten mit eigener Gestaltung jeweils selbst ein; `npm run check-dist` prüft, dass jede Seite beide genau einmal hat (`guidelines.md` §5.3).
+Alle Layouts bauen direkt auf `BaseLayout.astro` auf. Header und Footer (`src/components/global/`) binden `PageLayout.astro`, die drei Fachlayouts und die fünf Mitmachen-Seiten jeweils selbst ein; `npm run check-dist` prüft, dass jede Seite beide genau einmal hat (`guidelines.md` §5.3).
 
 Komponenten unter `src/components/`:
 
@@ -102,7 +100,7 @@ Komponenten unter `src/components/`:
 |---|---|---|
 | `global/` | Header, Footer | – |
 | `ui/` | Button | Card, Badge |
-| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte | Callout, PersonCard, SourceLink |
+| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`) | Callout, PersonCard, SourceLink |
 
 ## Request-Flow (statische Seite)
 

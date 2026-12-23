@@ -4,7 +4,7 @@
  * @description Landingpage /mitmachen/aufruf/: weist ausdrücklich auf den neuen Aufruf
  *              „Ramstein schließen“ (Oktober 2026, ramsteinschliessen.de) hin und zeigt den
  *              ersten Aufruf „Kein Drohnenkrieg!“ als erfolgreich abgeschlossene Aktion.
- *              Eigene Seite statt MitmachenLayout; [...slug].astro lässt den Eintrag aus.
+ *              Brotkrumen, Knöpfe und Kontaktkarte teilt sie mit den übrigen Mitmachen-Seiten.
  *
  * Aufbau: Hero (Foto, neuer Aufruf, Streifen zur Bilanz) → neuer Aufruf im Wortlaut → Bilanz
  *         2015–2026 → Wortlaut des ersten Aufrufs (Archiv) → Abschluss → Kontakt.
@@ -28,6 +28,9 @@ import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/global/Header.astro';
 import Footer from '@components/global/Footer.astro';
 import AufrufBilanz from '@components/content/AufrufBilanz.astro';
+import HeroBrotkrumen from '@components/content/HeroBrotkrumen.astro';
+import KontaktKarte from '@components/content/KontaktKarte.astro';
+import { icons, primaryButton, secondaryButtonDark, textLink } from '@/lib/mitmachen-ui';
 import { aufruf2015, aufrufNeu, zahl, datum, jahr } from '@/data/aufrufe';
 
 const entry = await getEntry('mitmachen', 'aufruf');
@@ -57,24 +60,6 @@ const heroImage = {
   lizenzUrl: 'https://creativecommons.org/licenses/by-nc/2.0/deed.de',
 };
 
-// ---------------------------------------------------------------------------
-// Icons (eigene SVG-Konstanten, §14.7)
-// ---------------------------------------------------------------------------
-
-const icons = {
-  chevronRight: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />`,
-  arrowDown: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />`,
-  arrowRight: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />`,
-  external: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />`,
-  check: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7" />`,
-  mail: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />`,
-} as const;
-
-// Einheitlicher Hauptbutton wie auf mitglied-werden.astro: Markenrot, weißer Text (ca. 4,8:1).
-const primaryButton =
-  'inline-flex items-center justify-center gap-2 rounded-md bg-brand-red px-7 py-4 text-lg font-bold text-white no-underline shadow-lg transition-colors hover:bg-brand-red-active focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 motion-reduce:transition-none';
-const textLink =
-  'font-semibold text-brand-cyan underline decoration-1 underline-offset-2 hover:text-brand-cyan-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan';
 ---
 
 <BaseLayout title={title} description={description}>
@@ -124,27 +109,7 @@ const textLink =
           </p>
         </div>
 
-        <div class="absolute inset-x-0 top-0">
-          <div class="container mx-auto px-4 pt-5">
-            <nav aria-label="Brotkrumen">
-              <ol class="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
-                <li class="m-0">
-                  <a href="/" class="rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Startseite</a>
-                </li>
-                <li class="m-0" aria-hidden="true">
-                  <svg aria-hidden="true" class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
-                </li>
-                <li class="m-0">
-                  <a href="/mitmachen/" class="rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Mitmachen</a>
-                </li>
-                <li class="m-0" aria-hidden="true">
-                  <svg aria-hidden="true" class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
-                </li>
-                <li class="m-0"><span class="font-semibold text-white" aria-current="page">{title}</span></li>
-              </ol>
-            </nav>
-          </div>
-        </div>
+        <HeroBrotkrumen title={title} />
 
         <div class="container relative mx-auto px-4 pb-12 pt-4 xl:flex xl:flex-1 xl:items-center xl:pb-16 xl:pt-28">
           <div class="max-w-2xl xl:max-w-xl 2xl:max-w-2xl">
@@ -340,7 +305,7 @@ const textLink =
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.external} />
                 <span class="sr-only">(auf {aufrufNeu.domain}, öffnet in neuem Tab)</span>
               </a>
-              <a href="/mitmachen/" class="inline-flex items-center gap-2 rounded-md border-2 border-white/30 px-7 py-[14px] text-lg font-bold text-white no-underline transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none">
+              <a href="/mitmachen/" class={secondaryButtonDark}>
                 Weitere Möglichkeiten
                 <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowRight} />
               </a>
@@ -349,25 +314,7 @@ const textLink =
         </div>
       </section>
 
-      <!-- ================================================================
-           Kontakt
-           ================================================================ -->
-      <section class="bg-white py-14 md:py-16" aria-labelledby="kontakt-title">
-        <div class="container mx-auto px-4">
-          <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-lg border border-slate-200 bg-slate-50 p-8 text-center sm:flex-row sm:text-left">
-            <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 text-white" aria-hidden="true">
-              <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.mail} />
-            </div>
-            <div>
-              <h2 id="kontakt-title" class="mb-1 text-xl font-bold text-slate-900">Fragen zu den Aufrufen?</h2>
-              <p class="mb-2 text-slate-700">Schreiben Sie uns, wir antworten gerne.</p>
-              <a href={`mailto:${email}`} target="_blank" rel="noopener noreferrer" class={`break-words text-lg ${textLink}`}>
-                {email}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <KontaktKarte title="Fragen zu den Aufrufen?" text="Schreiben Sie uns, wir antworten gerne." email={email} />
     </main>
 
     <Footer />

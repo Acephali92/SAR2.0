@@ -2,6 +2,46 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-23
+
+### Hero-Fotos für Spenden und Ehrenamt
+
+Die Heroes von `/mitmachen/spenden/` und `/mitmachen/ehrenamt/` zeigten bis zur Lieferung der Fotos die fotofreie Fassung.
+
+- *Fix:* Zwei Fotos der Kampagne eingebaut: Transparent „Friedenscamp“ (Spenden) und gemeinsames Essen im Zelt (Ehrenamt, von 4:3 auf 16:9 zugeschnitten). Mit sharp zu 960 und 1920 px als JPG und WebP erzeugt, Metadaten entfernt (`public/images/spenden-hero-*`, `ehrenamt-hero-*`). Das Hero-Foto dient auch als Vorschaubild beim Teilen (`ogImage`). Die Abschlussfotos fehlen noch.
+- *Rechte:* Beide Fotos hat der Betreiber selbst aufgenommen. Die erkennbaren Personen haben zugestimmt (Auskunft 2026-12-23, `docs/REDAKTION-TODO.md`).
+- *Nachweis:* Sichtprüfung bei 390, 1280 und 1920 px; `npm run verify` ist grün.
+
+### Hero mit Hintergrundvideo vorbereitet
+
+`MitmachenHero` kann über dem Foto ein stummes, selbst gehostetes Video in Dauerschleife zeigen (Eigenschaft `video`, Typ `MitmachenVideo` in `src/lib/mitmachen-ui.ts`). Für den Spenden-Hero ist es vorgesehen, die Datei fehlt noch (`docs/REDAKTION-TODO.md`).
+
+- *Fix:* `public/scripts/hero-video.js` startet das Video nur ab 1024 px Breite, ohne „Bewegung reduzieren“ und ohne Datensparmodus. Sonst wird es nicht geladen (`preload="none"`) und das Foto bleibt stehen. Ein Knopf „Video anhalten“ erscheint, sobald das Video läuft (WCAG 2.2.2). Außerhalb des sichtbaren Bereichs pausiert das Video. Keine fremden Server, die CSP bleibt unverändert.
+- *Nachweis:* Mit einem lokalen Probeclip in Firefox über WebDriver BiDi geprüft: Das Video läuft bei 1280 px an, der Knopf hält es an und startet es wieder, beim Wegscrollen pausiert es. Bei 390 px und mit „Bewegung reduzieren“ bleibt es aus und der Knopf verborgen. Der Probeclip ist nicht im Repository.
+
+## 2026-12-22
+
+### Spenden und Ehrenamt als eigene Landingpages, gemeinsame Bausteine für alle Mitmachen-Seiten
+
+`/mitmachen/spenden/` und `/mitmachen/ehrenamt/` liefen noch über das generische `MitmachenLayout`. Das Layout brachte unscharfe Farbkreise, ein Kreuzmuster und Rose/Emerald-Akzente mit, also Dekoration statt der Gestaltung von „Aufruf“ und „Mitglied werden“. Die Inhalte waren ein Prosa-Block mit mehreren unbelegten Aussagen: „ausschließlich durch Spenden … ohne staatliche Förderung oder Konzerngelder“, „Rechtliche Unterstützung“, „Internationale Vernetzung“, „hunderte Menschen“. Dazu kam ein Zitat mit Gender-Kurzform („Jede*r“), das `check-source` nicht erkannte.
+
+- *Fix:*
+  - Eigene Routen `src/pages/mitmachen/spenden.astro` und `ehrenamt.astro`, Aufbau wie die Mitgliedsseite. Die URLs bleiben gleich.
+  - Spenden: Hero → Was Ihre Spende bewirkt → So spenden Sie (Schritte, dunkler Kasten mit Kontodaten, Kopierknöpfen und GiroCode) → Gut zu wissen → Abschluss → Kontakt.
+  - Ehrenamt: Hero → Wo Sie mithelfen können (drei Bereiche) → So steigen Sie ein (Schritte, vorbereitete E-Mail mit drei Fragen) → Wer wir sind → Abschluss → Kontakt.
+  - Gemeinsame Bausteine für alle vier Mitmachen-Seiten: `MitmachenHero`, `MitmachenAbschluss`, `HeroBrotkrumen` und `KontaktKarte` in `src/components/content/`, dazu Knöpfe, Links, Icons und Vertrauensleiste in `src/lib/mitmachen-ui.ts`. `aufruf.astro` und `mitglied-werden.astro` nutzen sie; ihre Ausgabe ist bis auf Kommentare und einen umschließenden Container unverändert (HTML-Vergleich vor/nach).
+  - Hero und Abschluss haben eine fotofreie Fassung im Plakatstil. Sie gilt, bis die Fotos geliefert sind (`docs/REDAKTION-TODO.md`).
+  - Kontodaten in `src/data/spendenkonto.ts` als einziger Quelle. Der GiroCode `public/images/girocode-spenden.svg` (EPC-QR) wurde einmalig außerhalb des Projekts erzeugt, es gibt keine neue Abhängigkeit.
+  - Kopierknöpfe über `public/scripts/copy-text.js`. Ohne JavaScript bleiben sie ausgeblendet, die Rückmeldung kommt auch über `aria-live`.
+  - Entfernt: `src/layouts/MitmachenLayout.astro`, `src/pages/mitmachen/[...slug].astro` (hätte keine Einträge mehr) und die nur dort genutzte Klasse `.pattern-plus`.
+- *Inhalt:*
+  - Belegte Texte der alten Seiten übernommen: Spendenkonto, Spendenquittung, 300-Euro-Regel, „Jeder Euro zählt“, Verwendung der Spenden, „wir melden uns“, Orga-Team und Grundprinzipien.
+  - Die Ehrenamt-Aufgaben hat der Betreiber am 2026-12-22 als zutreffend bestätigt, „hunderte Teilnehmer“ steht ohne Zahl.
+  - Spenden nur per Überweisung, kein PayPal (Entscheidung 2026-12-22).
+- *Nachweis:*
+  - GiroCode gerendert und mit jsqr ausgelesen: Die Nutzlast ist byteweise identisch mit den Kontodaten. IBAN-Prüfziffer mod 97 = 1.
+  - `npm run verify` ist grün.
+
 ## 2026-12-17
 
 ### Doku auf den Ist-Stand, Redaktionsanleitung neu (Audit, Paket P0b)

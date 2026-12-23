@@ -1,0 +1,316 @@
+---
+/**
+ * @page Spenden
+ * @description Landingpage /mitmachen/spenden/. Gleicher Aufbau und gleiche Bausteine wie
+ *              /mitmachen/mitglied-werden/ (MitmachenHero, MitmachenAbschluss, KontaktKarte,
+ *              src/lib/mitmachen-ui.ts).
+ *
+ * Aufbau: Hero → Was Ihre Spende bewirkt → Spendenkonto (Schritte, Kontodaten mit GiroCode
+ *         und Kopierknöpfen, „Gut zu wissen“ aus dem Markdown) → Abschluss → Kontakt.
+ *
+ * Inhalte:
+ * - Titel, Description, E-Mail und „Gut zu wissen“: src/content/mitmachen/spenden.md
+ * - Kontodaten: src/data/spendenkonto.ts (einzige Quelle)
+ * - Die Texte unten sind seitenspezifisch. Fakten nur mit Quelle ändern (CLAUDE.md).
+ *
+ * Quellen:
+ * - „Auf Ihre Unterstützung angewiesen“, „Jede kleine und große Spende hilft“, Spendenquittung,
+ *   300-Euro-Regel, gemeinnützig: stoppramstein_content/spenden.md
+ * - „Jeder Euro zählt“, Spenden für Protestaktionen, Materialien und das Verbreiten der
+ *   Forderung, Friedenscamp und Demonstration: stoppramstein_content/was-hat-der-us-…md
+ * - Aufklärungsarbeit, Vorträge, Publikationen, Aktivitäten in und um die Air Base:
+ *   Vereinszweck, stoppramstein_content/werde-mitglied-foerderverein.md
+ * - Unabhängigkeit: Bestätigung der Kampagne (2026-11-20)
+ * - Nur Überweisung, kein PayPal: Entscheidung 2026-12-22
+ *
+ * GiroCode (public/images/girocode-spenden.svg): EPC-QR-Code, Version 002, UTF-8, Fehlerkorrektur M.
+ * Nutzlast (Zeilen): BCD, 002, 1, SCT, BIC, „Aktiv für den Frieden - Stopp Ramstein e.V.“
+ * (Bindestrich statt Halbgeviertstrich, den nicht jede Bank-App annimmt), IBAN, leer (Betrag),
+ * leer, leer, Verwendungszweck. Erzeugt am 2026-12-22 mit dem npm-Paket qrcode 1.5 außerhalb
+ * des Projekts (keine Abhängigkeit), danach mit jsqr wieder ausgelesen und mit
+ * spendenkonto.ts verglichen: identisch. Ändern sich die Kontodaten, Code neu erzeugen und
+ * ebenso prüfen.
+ */
+
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import Header from '@components/global/Header.astro';
+import Footer from '@components/global/Footer.astro';
+import MitmachenHero from '@components/content/MitmachenHero.astro';
+import MitmachenAbschluss from '@components/content/MitmachenAbschluss.astro';
+import KontaktKarte from '@components/content/KontaktKarte.astro';
+import { icons, primaryButton, secondaryButtonDark, textLink, type MitmachenBild, type MitmachenVideo } from '@/lib/mitmachen-ui';
+import { spendenkonto, ibanGruppiert } from '@/data/spendenkonto';
+
+const entry = await getEntry('mitmachen', 'spenden');
+if (!entry) {
+  throw new Error('Inhalt src/content/mitmachen/spenden.md fehlt.');
+}
+const { Content } = await render(entry);
+const { title, description } = entry.data;
+const email = entry.data.contactEmail ?? 'info@stoppramstein.de';
+
+const iban = ibanGruppiert(spendenkonto.iban);
+// Auf schmalen Kästen bricht die IBAN nur in der Mitte um, nicht vor der letzten Gruppe.
+const gruppen = iban.split(' ');
+const ibanHaelften = [gruppen.slice(0, 3).join(' '), gruppen.slice(3).join(' ')];
+
+// ---------------------------------------------------------------------------
+// Seitentexte
+// ---------------------------------------------------------------------------
+
+const pillars = [
+  {
+    title: 'Protestaktionen organisieren',
+    text: 'Ihre Spende hilft, Aktionen in und um die Air Base Ramstein auf die Beine zu stellen, etwa die Friedenswoche mit Friedenscamp und Demonstration.',
+  },
+  {
+    title: 'Materialien erstellen',
+    text: 'Aufklärung braucht Material. Spenden machen es möglich, Informationsmaterial zu erstellen, das über die Rolle der Air Base aufklärt.',
+  },
+  {
+    title: 'Die Forderung verbreiten',
+    text: 'Mit Vorträgen, Veranstaltungen und Publikationen trägt die Kampagne die Forderung nach Frieden und nach der Schließung der Air Base weiter.',
+  },
+];
+
+const steps = [
+  {
+    title: 'Überweisen',
+    text: 'Überweisen Sie Ihre Spende auf das Konto des Vereins, per Online-Banking oder mit dem GiroCode aus Ihrer Banking-App.',
+  },
+  {
+    title: 'Verwendungszweck angeben',
+    text: `Schreiben Sie „${spendenkonto.verwendungszweck}“ in den Verwendungszweck. Mit Ihrer Adresse dazu erhalten Sie von uns eine Spendenquittung.`,
+  },
+  {
+    title: 'Steuerlich absetzen',
+    text: 'Der Verein ist als gemeinnützig anerkannt, Spenden sind steuerlich abzugsfähig. Bis 300 Euro je Zahlung genügt dem Finanzamt der Kontoauszug.',
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Bilder: Hero-Foto von der Kampagne (2026-12-23), mit sharp zu 960/1920 px (JPG + WebP,
+// ohne Metadaten) wie bei mitglied-werden.astro. Abschlussfoto folgt (Briefing in
+// docs/REDAKTION-TODO.md), bis dahin die fotofreie Fassung.
+// ---------------------------------------------------------------------------
+
+const heroImage: MitmachenBild = {
+  webp: '/images/spenden-hero-960.webp 960w, /images/spenden-hero-1920.webp 1920w',
+  jpg: '/images/spenden-hero-960.jpg 960w, /images/spenden-hero-1920.jpg 1920w',
+  src: '/images/spenden-hero-1920.jpg',
+  alt: 'Buntes Transparent mit der Aufschrift „Friedenscamp“ unter einem Sonnendach, dahinter Bäume und Polizeifahrzeuge',
+};
+// Hintergrundvideo für den Hero (vorbereitet, Datei fehlt noch): Ausschnitt 01:02:18–01:02:50 aus
+// dem Livestream „Stopp Airbase Ramstein – Vom Soldaten zum Friedensaktivisten“. Erst einbauen,
+// wenn die Nutzungsrechte geklärt sind (docs/REDAKTION-TODO.md), am besten aus der Originaldatei:
+//   ffmpeg -ss 01:02:18 -to 01:02:50 -i original.mp4 -an -vf "scale=1280:-2,fps=25" -c:v libx264 \
+//     -crf 26 -preset slow -pix_fmt yuv420p -movflags +faststart public/videos/spenden-hero-720.mp4
+//   ffmpeg -ss 01:02:18 -to 01:02:50 -i original.mp4 -an -vf "scale=1280:-2,fps=25" -c:v libvpx-vp9 \
+//     -crf 36 -b:v 0 -row-mt 1 public/videos/spenden-hero-720.webm
+// Dann: heroVideo = { mp4: '/videos/spenden-hero-720.mp4', webm: '/videos/spenden-hero-720.webm' }.
+const heroVideo: MitmachenVideo | undefined = undefined;
+
+const closingImage: MitmachenBild | undefined = undefined;
+
+// Ohne JavaScript ausgeblendet (`hidden`); copy-text.js tauscht `hidden` gegen `inline-flex`.
+const copyButton =
+  'hidden items-center gap-1.5 rounded border border-white/30 px-2.5 py-1 text-sm font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none';
+const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber}, IBAN ${iban}, Verwendungszweck „${spendenkonto.verwendungszweck}“`;
+---
+
+<BaseLayout title={title} description={description} ogImage={heroImage.src}>
+  <div class="flex min-h-screen flex-col bg-white">
+    <Header />
+
+    <main id="main-content" class="flex-1">
+      <MitmachenHero
+        title={title}
+        kicker={['Spenden', 'Aktiv für den Frieden']}
+        heading="Jeder Euro zählt."
+        lead="Die Kampagne Stopp Air Base Ramstein ist auf Ihre Unterstützung angewiesen. Mit Ihrer Spende tragen Sie unabhängige Friedensarbeit: Aktionen, Aufklärung und die Forderung, die Air Base zu schließen."
+        image={heroImage}
+        video={heroVideo}
+      >
+        <a href="#spendenkonto" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
+          Zum Spendenkonto
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+        </a>
+        <p class="m-0 border-l-2 border-white/40 pl-4 leading-snug">
+          <span class="block text-xl font-bold text-white">Steuerlich absetzbar</span>
+          <span class="block text-sm text-slate-200">gemeinnütziger Verein</span>
+        </p>
+      </MitmachenHero>
+
+      <!-- ================================================================
+           Was Ihre Spende bewirkt
+           ================================================================ -->
+      <section class="py-16 md:py-24" aria-labelledby="wofuer-title">
+        <div class="container mx-auto max-w-content px-4">
+          <div class="grid gap-6 lg:grid-cols-12 lg:gap-12">
+            <div class="lg:col-span-5">
+              <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">Wofür wir Spenden einsetzen</p>
+              <h2 id="wofuer-title" class="text-balance text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+                Was Ihre Spende bewirkt
+              </h2>
+            </div>
+            <p class="text-lg leading-relaxed text-slate-700 lg:col-span-7 lg:pt-9">
+              Jede kleine und große Spende hilft, die Aktionen der Kampagne erfolgreich zu gestalten. Die Kampagne ist
+              unabhängig. Damit das so bleibt, braucht sie Menschen, die ihre Arbeit aus eigener Überzeugung mittragen.
+            </p>
+          </div>
+
+          <ol class="mt-12 grid list-none gap-10 p-0 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">
+            {pillars.map((pillar, i) => (
+              <li class="m-0 border-t-2 border-slate-900 pt-6">
+                <span class="mb-3 block font-mono text-sm font-semibold text-brand-red" aria-hidden="true">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <h3 class="mb-3 text-xl font-bold text-slate-900">{pillar.title}</h3>
+                <p class="leading-relaxed text-slate-700">{pillar.text}</p>
+              </li>
+            ))}
+          </ol>
+
+          <p class="mt-12 max-w-3xl border-l-2 border-slate-300 pl-5 text-slate-700 md:mt-16">
+            <strong class="font-semibold text-slate-900">Regelmäßig unterstützen?</strong>
+            Wer die Kampagne dauerhaft fördern möchte, kann Fördermitglied im Verein werden:
+            <a href="/mitmachen/mitglied-werden/" class={textLink}>Mitglied werden</a>.
+            Lieber mit Zeit als mit Geld helfen? Dann finden Sie Möglichkeiten unter
+            <a href="/mitmachen/ehrenamt/" class={textLink}>Ehrenamtlich helfen</a>.
+          </p>
+        </div>
+      </section>
+
+      <!-- ================================================================
+           Spendenkonto
+           ================================================================ -->
+      <section
+        id="spendenkonto"
+        class="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-16 md:py-24"
+        aria-labelledby="so-title"
+      >
+        <div class="container mx-auto max-w-content px-4">
+          <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
+            <div class="min-w-0 lg:col-span-6">
+              <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">Per Überweisung</p>
+              <h2 id="so-title" class="mb-10 text-3xl font-bold leading-tight text-slate-900 md:text-4xl">So spenden Sie</h2>
+
+              <ol class="list-none space-y-10 p-0">
+                {steps.map((step, i) => (
+                  <li class="m-0 grid grid-cols-[auto_1fr] gap-x-5">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-semibold text-white" aria-hidden="true">{i + 1}</span>
+                    <div>
+                      <h3 class="mb-2 text-xl font-bold text-slate-900">{step.title}</h3>
+                      <p class="leading-relaxed text-slate-700">{step.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+
+            <!-- Kontodaten -->
+            <aside class="min-w-0 lg:col-span-6" aria-labelledby="konto-title">
+              <div class="rounded-lg bg-slate-900 p-6 text-white shadow-xl sm:p-8 lg:sticky lg:top-28">
+                <h3 id="konto-title" class="mb-6 text-sm font-semibold uppercase tracking-[0.18em] text-slate-300">Spendenkonto</h3>
+                <dl class="divide-y divide-white/15">
+                  <div class="pb-5">
+                    <dt class="mb-1 text-sm text-slate-300">Kontoinhaber</dt>
+                    <dd class="m-0 text-lg font-semibold leading-snug">{spendenkonto.inhaber}</dd>
+                  </div>
+                  <div class="py-5">
+                    <dt class="mb-1 text-sm text-slate-300">IBAN</dt>
+                    <dd class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                      <span class="font-mono text-lg font-bold tabular-nums sm:text-xl">{ibanHaelften.map((teil, i) => <>{i > 0 && ' '}<span class="inline-block whitespace-nowrap">{teil}</span></>)}</span>
+                      <button type="button" class={copyButton} data-copy-text={spendenkonto.iban} data-copy-done="IBAN kopiert">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.copy} />
+                        <span data-copy-label>IBAN kopieren</span>
+                      </button>
+                    </dd>
+                  </div>
+                  <div class="py-5">
+                    <dt class="mb-1 text-sm text-slate-300">BIC</dt>
+                    <dd class="m-0 font-mono text-lg font-semibold tracking-wide">{spendenkonto.bic}</dd>
+                  </div>
+                  <div class="pt-5">
+                    <dt class="mb-1 text-sm text-slate-300">Verwendungszweck</dt>
+                    <dd class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                      <span class="text-lg font-semibold">{spendenkonto.verwendungszweck}</span>
+                      <button type="button" class={copyButton} data-copy-text={spendenkonto.verwendungszweck} data-copy-done="Verwendungszweck kopiert">
+                        <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.copy} />
+                        <span data-copy-label>Kopieren</span>
+                        <span class="sr-only">(Verwendungszweck)</span>
+                      </button>
+                    </dd>
+                  </div>
+                </dl>
+                <p class="sr-only" aria-live="polite" data-copy-status></p>
+
+                <!-- GiroCode: ab md direkt sichtbar, auf dem Handy aufklappbar (dort scannt man ihn selten vom selben Gerät) -->
+                <figure class="m-0 mt-6 hidden items-center gap-5 border-t border-white/15 pt-6 md:flex">
+                  <img src={spendenkonto.girocode} width="144" height="144" alt={giroCodeAlt} class="h-36 w-36 flex-shrink-0 rounded bg-white p-1" loading="lazy" decoding="async" />
+                  <figcaption class="text-sm leading-relaxed text-slate-300">
+                    <span class="mb-1 block font-semibold text-white">GiroCode</span>
+                    Mit der Banking-App scannen: Empfänger, IBAN und Verwendungszweck sind dann ausgefüllt. Den Betrag tragen Sie selbst ein.
+                  </figcaption>
+                </figure>
+                <details class="group mt-6 border-t border-white/15 pt-4 md:hidden">
+                  <summary class="flex cursor-pointer list-none items-center justify-between gap-4 rounded py-1 font-semibold text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white [&::-webkit-details-marker]:hidden">
+                    GiroCode anzeigen
+                    <svg class="h-5 w-5 flex-shrink-0 transition-transform group-open:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+                  </summary>
+                  <div class="pt-4">
+                    <img src={spendenkonto.girocode} width="192" height="192" alt={giroCodeAlt} class="h-48 w-48 rounded bg-white p-1" loading="lazy" decoding="async" />
+                    <p class="mt-3 text-sm leading-relaxed text-slate-300">
+                      Mit der Banking-App eines anderen Geräts scannen. Den Betrag tragen Sie selbst ein.
+                    </p>
+                  </div>
+                </details>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Gut zu wissen (aus Markdown) -->
+          <div class="mt-16 border-t border-slate-200 pt-12 md:mt-20">
+            <h2 class="mb-2 text-2xl font-bold text-slate-900 md:text-3xl">Gut zu wissen</h2>
+            <article class="prose prose-slate prose-lg max-w-3xl
+              prose-headings:font-sans prose-headings:font-semibold prose-headings:text-slate-900
+              prose-h3:mt-8 prose-h3:mb-3 prose-h3:text-xl
+              prose-p:leading-relaxed prose-p:text-slate-700
+              prose-strong:font-semibold prose-strong:text-slate-900
+              prose-li:my-1 prose-li:text-slate-700 prose-li:marker:text-slate-400
+              prose-a:font-medium prose-a:text-brand-cyan">
+              <Content />
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <MitmachenAbschluss
+        kicker="Gemeinsam für den Frieden"
+        heading="Jede Spende trägt den Protest weiter."
+        text="Seit 2015 setzt sich die Kampagne Stopp Air Base Ramstein für eine friedlichere Welt und die Schließung der Air Base ein. Ob einmalig oder regelmäßig: Ihre Unterstützung macht diese Arbeit möglich."
+        image={closingImage}
+      >
+        <a href="#spendenkonto" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
+          Zum Spendenkonto
+          <svg class="h-5 w-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+        </a>
+        <a href="/mitmachen/mitglied-werden/" class={secondaryButtonDark}>
+          Fördermitglied werden
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowRight} />
+        </a>
+      </MitmachenAbschluss>
+
+      <KontaktKarte
+        title="Fragen zu Ihrer Spende?"
+        text="Zur Spendenquittung, zum Verein oder zu anderen Wegen der Unterstützung: Schreiben Sie uns."
+        email={email}
+        subject="Spende"
+      />
+    </main>
+
+    <Footer />
+  </div>
+  <script type="module" src="/scripts/copy-text.js"></script>
+</BaseLayout>

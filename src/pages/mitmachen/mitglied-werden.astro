@@ -2,8 +2,9 @@
 /**
  * @page MitgliedWerden
  * @description Landingpage für die Fördermitgliedschaft (/mitmachen/mitglied-werden/).
- *              Eigene Seite statt MitmachenLayout, weil die Mitgliedschaft hier das
- *              zentrale Ziel ist. [...slug].astro lässt diesen Eintrag deshalb aus.
+ *              Hero, Abschluss und Kontaktkarte sind gemeinsame Bausteine der
+ *              Mitmachen-Seiten (src/components/content/Mitmachen*.astro, KontaktKarte.astro,
+ *              src/lib/mitmachen-ui.ts).
  *
  * Aufbau: Hero → Warum Mitgliedschaft zählt → So werden Sie Mitglied (mit Beitrag
  *         und „Gut zu wissen“ aus dem Markdown) → Abschluss mit Foto → Kontakt.
@@ -28,6 +29,10 @@ import { getEntry, render } from 'astro:content';
 import BaseLayout from '@layouts/BaseLayout.astro';
 import Header from '@components/global/Header.astro';
 import Footer from '@components/global/Footer.astro';
+import MitmachenHero from '@components/content/MitmachenHero.astro';
+import MitmachenAbschluss from '@components/content/MitmachenAbschluss.astro';
+import KontaktKarte from '@components/content/KontaktKarte.astro';
+import { icons, primaryButton, textLink, type MitmachenBild } from '@/lib/mitmachen-ui';
 
 const entry = await getEntry('mitmachen', 'mitglied-werden');
 if (!entry) {
@@ -59,45 +64,23 @@ const pillars = [
 
 const postalAddress = ['Aktiv für den Frieden – Stopp Ramstein e.V.', 'Saarstr. 2', '67366 Weingarten'];
 
-const trustIndicators = [
-  { label: 'Gemeinnützig anerkannt', icon: 'shield' },
-  { label: 'Unabhängige Friedensarbeit', icon: 'lock' },
-  { label: 'Seit 2015 aktiv', icon: 'calendar' },
-] as const;
-
 // ---------------------------------------------------------------------------
 // Bilder (erzeugt mit sharp aus Originalfotos der Kampagne, 16:9)
 // ---------------------------------------------------------------------------
 
-const heroImage = {
+const heroImage: MitmachenBild = {
   webp: '/images/mitglied-werden-hero-960.webp 960w, /images/mitglied-werden-hero-1920.webp 1920w',
   jpg: '/images/mitglied-werden-hero-960.jpg 960w, /images/mitglied-werden-hero-1920.jpg 1920w',
   src: '/images/mitglied-werden-hero-1920.jpg',
   alt: 'Demonstrationszug mit Friedensfahnen an einem rot durchgestrichenen Wegweiser zur Air Base',
 };
 
-const closingImage = {
+const closingImage: MitmachenBild = {
   jpg: '/images/mitglied-werden-gemeinschaft-960.jpg 960w, /images/mitglied-werden-gemeinschaft-1920.jpg 1920w',
   src: '/images/mitglied-werden-gemeinschaft-1920.jpg',
+  alt: '',
 };
 
-// ---------------------------------------------------------------------------
-// Icons (eigene SVG-Konstanten, §14.7)
-// ---------------------------------------------------------------------------
-
-const icons = {
-  chevronRight: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />`,
-  arrowDown: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />`,
-  arrowRight: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />`,
-  mail: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />`,
-  shield: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />`,
-  lock: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />`,
-  calendar: `<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />`,
-} as const;
-
-// Einheitlicher Hauptbutton: Markenrot, weißer Text (Kontrast ca. 4,8:1).
-const primaryButton =
-  'inline-flex items-center justify-center gap-2 rounded-md bg-brand-red px-7 py-4 text-lg font-bold text-white no-underline shadow-lg transition-colors hover:bg-brand-red-active focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 motion-reduce:transition-none';
 ---
 
 <BaseLayout title={title} description={description} ogImage={heroImage.src}>
@@ -105,86 +88,24 @@ const primaryButton =
     <Header />
 
     <main id="main-content" class="flex-1">
-      <!-- ================================================================
-           Hero
-           ================================================================ -->
-      <!--
-        Bis lg: Foto oben (Schild mit rotem Kreuz sichtbar), Text darunter auf Dunkel.
-        Ab lg: Foto vollflächig, Text rechts, damit das Schild links frei bleibt.
-      -->
-      <section
-        class="relative isolate overflow-hidden bg-slate-950 text-white lg:flex lg:min-h-[78vh] lg:flex-col"
-        aria-labelledby="hero-title"
+      <!-- Hero: Schild mit rotem Kreuz links im Bild, Text ab lg rechts -->
+      <MitmachenHero
+        title={title}
+        kicker={['Fördermitgliedschaft', 'Aktiv für den Frieden']}
+        heading="Frieden braucht Menschen, die sich engagieren."
+        lead="Unterstützen Sie Stopp Air Base Ramstein und werden Sie Teil einer Gemeinschaft, die sich für Frieden, Völkerverständigung und eine Zukunft ohne Krieg einsetzt."
+        image={heroImage}
+        imageClass="object-[30%_45%] lg:object-[20%_40%]"
       >
-        <div class="relative aspect-[16/10] sm:aspect-[16/9] lg:absolute lg:inset-0 lg:-z-10 lg:aspect-auto">
-          <picture>
-            <source type="image/webp" srcset={heroImage.webp} sizes="100vw" />
-            <img
-              src={heroImage.src}
-              srcset={heroImage.jpg}
-              sizes="100vw"
-              width="1920"
-              height="1080"
-              alt={heroImage.alt}
-              class="h-full w-full object-cover object-[30%_45%] lg:object-[20%_40%]"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-            />
-          </picture>
-          <!-- Verläufe: oben für die Brotkrumen, unten Übergang in den Textbereich, ab lg von rechts -->
-          <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-950/75 to-transparent" aria-hidden="true"></div>
-          <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950 to-transparent lg:hidden" aria-hidden="true"></div>
-          <div class="absolute inset-0 hidden bg-gradient-to-l from-slate-950/95 from-25% via-slate-950/60 via-50% to-transparent to-70% lg:block" aria-hidden="true"></div>
-        </div>
-
-        <div class="absolute inset-x-0 top-0">
-          <div class="container mx-auto px-4 pt-5">
-            <nav aria-label="Brotkrumen">
-              <ol class="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
-                <li class="m-0">
-                  <a href="/" class="rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Startseite</a>
-                </li>
-                <li class="m-0" aria-hidden="true">
-                  <svg aria-hidden="true" class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
-                </li>
-                <li class="m-0">
-                  <a href="/mitmachen/" class="rounded text-slate-100 no-underline transition-colors hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">Mitmachen</a>
-                </li>
-                <li class="m-0" aria-hidden="true">
-                  <svg aria-hidden="true" class="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.chevronRight} />
-                </li>
-                <li class="m-0"><span class="font-semibold text-white" aria-current="page">{title}</span></li>
-              </ol>
-            </nav>
-          </div>
-        </div>
-
-        <div class="container relative mx-auto -mt-12 px-4 pb-14 sm:-mt-16 md:pb-20 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:justify-end lg:py-28">
-          <div class="max-w-2xl lg:max-w-md xl:max-w-xl">
-            <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/90 sm:mb-4 sm:text-sm sm:tracking-[0.16em]">
-              Fördermitgliedschaft <span aria-hidden="true">·</span> Aktiv für den Frieden
-            </p>
-            <h1 id="hero-title" class="mb-4 text-balance sm:mb-6 text-4xl font-bold leading-[1.1] text-white md:text-5xl lg:text-4xl xl:text-6xl">
-              Frieden braucht Menschen, die sich engagieren.
-            </h1>
-            <p class="mb-6 text-base leading-relaxed text-slate-100 sm:mb-8 sm:text-lg">
-              Unterstützen Sie Stopp Air Base Ramstein und werden Sie Teil einer Gemeinschaft, die sich für Frieden, Völkerverständigung und eine Zukunft ohne Krieg einsetzt.
-            </p>
-
-            <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
-              <a href="#so-werden-sie-mitglied" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
-                Mitglied werden
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
-              </a>
-              <p class="m-0 border-l-2 border-white/40 pl-4 leading-snug">
-                <span class="block text-xl font-bold text-white">Ab 5 € im Monat</span>
-                <span class="block text-sm text-slate-200">ermäßigter Jahresbeitrag 60 €</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
+        <a href="#so-werden-sie-mitglied" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
+          Mitglied werden
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
+        </a>
+        <p class="m-0 border-l-2 border-white/40 pl-4 leading-snug">
+          <span class="block text-xl font-bold text-white">Ab 5 € im Monat</span>
+          <span class="block text-sm text-slate-200">ermäßigter Jahresbeitrag 60 €</span>
+        </p>
+      </MitmachenHero>
 
       <!-- ================================================================
            Warum Ihre Mitgliedschaft zählt
@@ -249,7 +170,7 @@ const primaryButton =
                       <div>
                         <dt class="text-sm font-semibold uppercase tracking-wider text-slate-500">E-Mail</dt>
                         <dd>
-                          <a href={mailtoHref} target="_blank" rel="noopener noreferrer" class="break-words font-semibold text-brand-cyan underline decoration-1 underline-offset-2 hover:text-brand-cyan-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan">{email}</a>
+                          <a href={mailtoHref} target="_blank" rel="noopener noreferrer" class={`break-words ${textLink}`}>{email}</a>
                         </dd>
                       </div>
                       <div>
@@ -336,71 +257,25 @@ const primaryButton =
         </div>
       </section>
 
-      <!-- ================================================================
-           Abschluss
-           ================================================================ -->
-      <!-- Das Feuer bleibt oben sichtbar, der Text steht darunter über dem dunklen Rasen. -->
-      <section class="relative isolate overflow-hidden bg-slate-950 text-white" aria-labelledby="abschluss-title">
-        <div class="absolute inset-x-0 top-0 -z-10 aspect-video">
-          <img
-            src={closingImage.src}
-            srcset={closingImage.jpg}
-            sizes="100vw"
-            width="1920"
-            height="1080"
-            alt=""
-            class="h-full w-full object-cover object-top"
-            loading="lazy"
-            decoding="async"
-          />
-          <div class="absolute inset-0 bg-gradient-to-b from-slate-950/10 via-slate-950/70 via-50% to-slate-950 to-85%" aria-hidden="true"></div>
-        </div>
+      <!-- Abschluss: das Feuer bleibt oben sichtbar -->
+      <MitmachenAbschluss
+        kicker="Gemeinsam für den Frieden"
+        heading="Eine Bewegung lebt von den Menschen, die sie tragen."
+        text="Seit 2015 setzen sich Menschen in der Kampagne Stopp Air Base Ramstein für eine friedlichere Welt und die Schließung der Air Base ein. Damit diese Arbeit weitergehen kann, braucht sie Menschen, die langfristig hinter ihr stehen."
+        image={closingImage}
+      >
+        <a href={mailtoHref} target="_blank" rel="noopener noreferrer" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
+          Jetzt Fördermitglied werden
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mail} />
+        </a>
+      </MitmachenAbschluss>
 
-        <div class="container mx-auto px-4 pb-20 pt-[42vw] sm:pt-[38vw] md:pb-28 lg:pb-32 lg:pt-[30vw] 2xl:pt-[28vw]">
-          <div class="mx-auto max-w-3xl text-center">
-            <p class="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-white/85">Gemeinsam für den Frieden</p>
-            <h2 id="abschluss-title" class="mb-6 text-balance text-3xl font-bold leading-tight text-white md:text-5xl">
-              Eine Bewegung lebt von den Menschen, die sie tragen.
-            </h2>
-            <p class="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-slate-100">
-              Seit 2015 setzen sich Menschen in der Kampagne Stopp Air Base Ramstein für eine friedlichere Welt und die Schließung der Air Base ein. Damit diese Arbeit weitergehen kann, braucht sie Menschen, die langfristig hinter ihr stehen.
-            </p>
-            <a href={mailtoHref} target="_blank" rel="noopener noreferrer" class={`${primaryButton} focus-visible:ring-white focus-visible:ring-offset-slate-950`}>
-              Jetzt Fördermitglied werden
-              <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mail} />
-            </a>
-
-            <ul class="mt-14 list-none p-0 flex flex-wrap justify-center gap-x-8 gap-y-3 text-sm text-slate-200" aria-label="Über den Verein">
-              {trustIndicators.map((item) => (
-                <li class="m-0 flex items-center gap-2">
-                  <svg class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[item.icon]} />
-                  {item.label}
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           Kontakt
-           ================================================================ -->
-      <section class="bg-white py-14 md:py-16" aria-labelledby="kontakt-title">
-        <div class="container mx-auto px-4">
-          <div class="mx-auto flex max-w-3xl flex-col items-center gap-6 rounded-lg border border-slate-200 bg-slate-50 p-8 text-center sm:flex-row sm:text-left">
-            <div class="flex h-14 w-14 flex-shrink-0 items-center justify-center rounded-full bg-slate-900 text-white" aria-hidden="true">
-              <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.mail} />
-            </div>
-            <div>
-              <h2 id="kontakt-title" class="mb-1 text-xl font-bold text-slate-900">Noch Fragen zur Mitgliedschaft?</h2>
-              <p class="mb-2 text-slate-700">Wir beantworten gerne Ihre Fragen und helfen Ihnen bei den nächsten Schritten.</p>
-              <a href={mailtoHref} target="_blank" rel="noopener noreferrer" class="break-words text-lg font-semibold text-brand-cyan underline decoration-1 underline-offset-2 hover:text-brand-cyan-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan">
-                {email}
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
+      <KontaktKarte
+        title="Noch Fragen zur Mitgliedschaft?"
+        text="Wir beantworten gerne Ihre Fragen und helfen Ihnen bei den nächsten Schritten."
+        email={email}
+        subject="Fördermitgliedschaft"
+      />
     </main>
 
     <Footer />
