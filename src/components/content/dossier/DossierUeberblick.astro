@@ -1,0 +1,130 @@
+---
+/**
+ * @component DossierUeberblick
+ * @description Schneller Zugang eines Dossiers: Abschnitt „Auf einen Blick“ (h2) mit nummerierten Tafeln
+ *              und einem Link zum Abschluss. Steht zwischen Kopf und Kapiteln des ArgumentLayout.
+ *              Daten aus dem Frontmatter-Block `dossier`, geprüft durch pruefeDossier (src/lib/dossier.ts).
+ */
+
+import DossierTafel from './DossierTafel.astro';
+import type { DossierAnsicht } from '@/lib/dossier';
+
+interface Props {
+  dossier: DossierAnsicht;
+}
+
+const { dossier } = Astro.props;
+---
+
+<section class="ueberblick" aria-labelledby="auf-einen-blick">
+  <p class="ueberblick-kicker">Schneller Zugang</p>
+  <h2 id="auf-einen-blick" class="ueberblick-titel">Auf einen Blick</h2>
+  <p class="ueberblick-intro">
+    Das Wichtigste in Kürze. Jede Aussage ist belegt, die Nummern in Klammern führen zur Quelle.
+    Den vollständigen Text mit allen Einzelheiten finden Sie in den Kapiteln darunter.
+  </p>
+
+  <ol class="tafeln">
+    {dossier.tafeln.map((tafel) => (
+      <li class="tafel">
+        <DossierTafel tafel={tafel} />
+      </li>
+    ))}
+  </ol>
+
+  {dossier.abschluss && (
+    <p class="ueberblick-abschluss">
+      <a href={`#${dossier.abschluss.ziel.slug}`}>{dossier.abschluss.text}</a>
+    </p>
+  )}
+</section>
+
+<style>
+  .ueberblick {
+    margin-bottom: 3rem;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .ueberblick-kicker {
+    margin-bottom: 0.5rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .ueberblick-titel {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.2;
+    color: #0f172a;
+    scroll-margin-top: 5rem;
+  }
+
+  .ueberblick-intro {
+    max-width: 40rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: #475569;
+  }
+
+  .tafeln {
+    margin: 2rem 0 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: tafel;
+  }
+
+  .tafel {
+    counter-increment: tafel;
+    padding: 2rem 0;
+    border-top: 1px solid #e2e8f0;
+  }
+
+  .tafel:last-child {
+    padding-bottom: 0;
+  }
+
+  /* Laufende Nummer nur als Gestaltung; die Liste nummeriert bereits für Screenreader */
+  .tafel::before {
+    content: counter(tafel, decimal-leading-zero);
+    content: counter(tafel, decimal-leading-zero) / '';
+    display: block;
+    margin-bottom: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    color: #64748b;
+  }
+
+  .ueberblick-abschluss {
+    margin-top: 2.5rem;
+    font-family: var(--font-sans);
+  }
+
+  .ueberblick-abschluss a {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.75rem 1.25rem;
+    border: 1px solid #0369a1;
+    border-radius: 0.375rem;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #0369a1;
+    text-decoration: none;
+  }
+
+  .ueberblick-abschluss a:hover {
+    background: #f0f9ff;
+  }
+
+  .ueberblick-abschluss a:focus-visible {
+    outline: 2px solid #0369a1;
+    outline-offset: 2px;
+  }
+</style>

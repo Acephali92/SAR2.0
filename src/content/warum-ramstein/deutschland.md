@@ -74,6 +74,181 @@ sources:
     url: "https://www.energieagentur.rlp.de/info/die-energieagentur-informiert/presse/presseinformationen/detailansicht/konversionsflaechen-als-chance-fuer-klimagerechte-stadtentwicklung-das-pfaff-gelaende-in-kaiserslautern/"
   - label: "Landesregierung Rheinland-Pfalz: Erfolgsgeschichte Konversion (16. Juni 2010)"
     url: "https://www.rlp.de/service/pressemitteilungen/detail/erfolgsgeschichte-konversion"
+dossier:
+  tafeln:
+    - titel: "Ramstein ist Infrastruktur für Kriege"
+      kapitel: "Eine Basis für Kriege in mehreren Weltregionen"
+      aussagen:
+        - text: "Rund um die Air Base besteht nach den Worten des Aufrufs „Ramstein schließen“ „eine gewaltige Infrastruktur für die globale Kriegsführung“."
+          belege: [9]
+        - text: "Das Hauptquartier der US-Luftstreitkräfte auf der Air Base führt den Luftkrieg der US-Regionalkommandos für Europa und für Afrika."
+          belege: [11]
+        - text: "Die Satelliten-Relaisstation dient nach den Worten des Bundesverfassungsgerichts „speziell der Durchführung von Einsätzen bewaffneter Drohnen“."
+          belege: [10]
+      grafik:
+        typ: "orte"
+        titel: "Militärische Einrichtungen, die dieses Dossier belegt. Schematische Übersicht, keine Karte."
+        gruppen:
+          - name: "Rund um die Air Base Ramstein"
+            orte:
+              - ort: "Air Base Ramstein"
+                funktionen:
+                  - text: "Hauptquartier der US-Luftstreitkräfte für Europa und Afrika"
+                    belege: [11]
+                  - text: "Luftkommando der NATO"
+                    belege: [12]
+                  - text: "Satelliten-Relaisstation für Einsätze bewaffneter Drohnen"
+                    belege: [10]
+              - ort: "Kaiserslautern"
+                funktionen:
+                  - text: "Logistikzentrale der US Army für Europa und Afrika (21st Theater Sustainment Command)"
+                    belege: [13]
+              - ort: "Miesau"
+                funktionen:
+                  - text: "Munitionsdepot, nach Angaben der US Army eines ihrer größten Munitionslager außerhalb der USA"
+                    belege: [14]
+              - ort: "Landstuhl und Weilerbach"
+                funktionen:
+                  - text: "US-Militärkrankenhaus; der Neubau in Weilerbach ersetzt es und übernimmt seine Aufgaben"
+                    belege: [{ nr: 19, stelle: "S. 2" }]
+                  - text: "Der Bund zahlt den Neubau mit"
+                    belege: [18]
+          - name: "Nukleare Teilhabe"
+            orte:
+              - ort: "Fliegerhorst Büchel in der Eifel"
+                funktionen:
+                  - text: "US-Atombomben vom Typ B61, nach Schätzung der Federation of American Scientists"
+                    belege: [29]
+                  - text: "Neue Trägerflugzeuge F-35A, planmäßig ab Ende 2027"
+                    belege: [30]
+    - titel: "Deutschland zahlt mit, ohne Mitsprache"
+      kapitel: "Weilerbach: Deutsches Geld für ein Krankenhaus der US-Streitkräfte"
+      aussagen:
+        - text: "In Weilerbach entsteht nach Angaben des Amts für Bundesbau „das größte US-Militärhospital außerhalb der USA“. Bauherr ist die Bundesrepublik Deutschland."
+          belege: [17]
+        - text: "Gebaut wird es für die medizinische Versorgung der US-Streitkräfte und ihrer Angehörigen in Europa. Von einer Versorgung der deutschen Bevölkerung ist in keiner dieser Angaben die Rede."
+          belege: [17, 18]
+        - text: "Der deutsche Anteil an den Kosten hat sich mehr als verdoppelt: von 127 Millionen Euro im Jahr 2011 auf ca. 266 Millionen Euro."
+          belege: [{ nr: 19, stelle: "S. 3" }, 18]
+      grafik:
+        typ: "balken"
+        titel: "Deutscher Finanzierungsbeitrag zum Neubau in Weilerbach, in Millionen Euro"
+        werte:
+          - label: "2011, Bundesregierung"
+            wert: 127
+            anzeige: "127"
+            belege: [{ nr: 19, stelle: "S. 3" }]
+          - label: "2014, Bundesregierung"
+            wert: 127
+            anzeige: "127"
+            belege: [{ nr: 16, stelle: "S. 17" }]
+          - label: "2025, Landesregierung"
+            wert: 266
+            anzeige: "ca. 266"
+            belege: [18]
+      zitat:
+        frage: "War die Bundesregierung in den Entscheidungsprozess der US-Streitkräfte für den Neubau eingebunden?"
+        text: "Nein."
+        wer: "Bundesregierung, 2011"
+        belege: [{ nr: 19, stelle: "S. 2" }]
+      fazit: "Deutschland zahlt ohne Mitsprache rund 266 Millionen Euro für ein Krankenhaus, das US-Soldaten auch bei kriegsbedingten Verletzungen versorgen soll."
+    - titel: "Gespräche statt Kontrolle"
+      kapitel: "Gespräche statt Kontrolle"
+      aussagen:
+        - text: "Statt zu kontrollieren, führt die Bundesregierung Gespräche mit den Verbündeten und betont dabei die Pflicht zur Einhaltung deutschen Rechts."
+          belege: [{ nr: 16, stelle: "S. 3" }]
+        - text: "Zur Drohnensteuerung über Ramstein hat sie eine Zusicherung der USA eingeholt: Die Aktivitäten in US-Liegenschaften stünden im Einklang mit geltendem Recht."
+          belege: [20]
+        - text: "Nach einem Urteil des Verwaltungsgerichts Köln erlaubt das Stationierungsrecht ohnehin „keine vollständige Rechtmäßigkeitskontrolle“."
+          belege: [{ nr: 15, stelle: "S. 6" }]
+      fazit: "Wer nicht kontrollieren kann, muss beenden können."
+    - titel: "Iran 2026: Spanien sagt Nein, Deutschland nicht"
+      kapitel: "Iran 2026: Die Bundesregierung schränkt nichts ein"
+      aussagen:
+        - text: "Am 28. Februar 2026 griffen die USA und Israel Iran an. Nach herrschender Ansicht verstoßen die Angriffe gegen das Gewaltverbot der UN-Charta."
+          belege: [{ nr: 21, stelle: "S. 4 und 7" }]
+        - text: "Nach Medienberichten und Aussagen von US-Präsident Trump wurden Ramstein und Spangdahlem für die Angriffe genutzt. Ganz geklärt ist das laut dem Gutachten nicht."
+          belege: [{ nr: 21, stelle: "S. 5 und 20" }]
+        - text: "Der Fachbereich des Bundestages hält es für nicht ausgeschlossen, dass Deutschland mit der Gestattung der Nutzung den Beihilfetatbestand des Art. 16 der ILC-Artikelentwürfe erfüllen könnte."
+          belege: [{ nr: 21, stelle: "S. 18" }]
+      grafik:
+        typ: "vergleich"
+        titel: "Zwei NATO-Staaten, zwei Antworten"
+        seiten:
+          - name: "Spanien"
+            text: "Spanien untersagte den USA, gemeinsam betriebene Basen in Spanien für Angriffe auf Iran zu nutzen."
+            belege: [{ nr: 21, stelle: "S. 5 und 20" }]
+          - name: "Deutschland"
+            text: "Die Bundesregierung erklärte am 9. März 2026, die Nutzung der US-Militärbasen werde nicht eingeschränkt."
+            belege: [{ nr: 21, stelle: "S. 5 und 20" }]
+      fazit: "Spanien zeigt: Ein NATO-Staat kann Nein sagen. Die Bundesregierung hat es nicht getan."
+    - titel: "Die Gerichte beenden die Beteiligung nicht"
+      kapitel: "Was die Gerichte entschieden haben"
+      aussagen:
+        - text: "Das Bundesverfassungsgericht lässt der Bundesregierung einen weiten Einschätzungsspielraum."
+          belege: [{ nr: 26, stelle: "Leitsatz 2d, Rn. 148" }]
+        - text: "Über Angriffe auf einen Staat wie Iran hat es nicht entschieden."
+          belege: [26]
+      grafik:
+        typ: "zeitleiste"
+        titel: "Drei Urteile zu den Drohneneinsätzen im Jemen"
+        schritte:
+          - jahr: "2019"
+            wer: "Oberverwaltungsgericht Münster"
+            text: "sieht gewichtige Anhaltspunkte für Drohneneinsätze über Ramstein, die zumindest teilweise gegen Völkerrecht verstoßen. Die Bundesrepublik müsse den Zweifeln nachgehen."
+            belege: [24]
+          - jahr: "2020"
+            wer: "Bundesverwaltungsgericht"
+            text: "hebt das Urteil auf: Der Datenstrom über Ramstein reiche für den Bezug zum deutschen Staatsgebiet nicht aus."
+            belege: [20]
+          - jahr: "2025"
+            wer: "Bundesverfassungsgericht"
+            text: "weist die Verfassungsbeschwerde zurück, erkennt aber Schutzpflichten auch gegenüber Menschen im Ausland an."
+            belege: [26]
+      fazit: "Wer die Beteiligung beenden will, muss sie politisch beenden."
+    - titel: "Deutschland kann kündigen"
+      kapitel: "Die zentrale Forderung: Kündigen"
+      aussagen:
+        - text: "Eine dauerhafte Stationierung ausländischer Truppen erfolgt nach Angaben der Bundesregierung nur auf Grundlage des Aufenthaltsvertrags von 1954."
+          belege: [{ nr: 16, stelle: "S. 3" }]
+        - text: "Deutschland kann ihn mit einer Frist von zwei Jahren beenden, auch nur gegenüber den USA."
+          belege: [27]
+        - text: "„Die Bundesrepublik wäre völkerrechtlich befugt, den Aufenthaltsvertrag einseitig zu kündigen.“"
+          belege: [{ nr: 28, stelle: "S. 2" }]
+      grafik:
+        typ: "fristen"
+        titel: "Fristen bis zum Ende der Verträge"
+        fristen:
+          - name: "Aufenthaltsvertrag"
+            dauer: 2
+            anzeige: "2 Jahre"
+            text: "Ab der Anzeige an die Vertragsparteien, auch nur gegenüber den USA"
+            belege: [27]
+          - name: "NATO-Truppenstatut"
+            dauer: 1
+            anzeige: "1 Jahr"
+            text: "Ab Eingang der Kündigung bei der US-Regierung"
+            belege: [{ nr: 15, stelle: "S. 6" }]
+      fazit: "Die Hürde liegt also im politischen Willen, nicht im Recht."
+  vertiefungen:
+    - abschnitt: "Das Versprechen von 1990 und der Streit darum"
+      ab: "Rechtlich eine Bekräftigung."
+      bis: "Unsere Forderung hängt an diesem Streit nicht."
+      titel: "Die vier Streitpunkte im Einzelnen"
+    - abschnitt: "Iran 2026: Die Bundesregierung schränkt nichts ein"
+      ab: "Das Gutachten hält fest"
+      bis: "Spanien zeigt"
+      titel: "Beihilfe nach Völkerrecht und der Präzedenzfall von 1958"
+    - abschnitt: "Was die Gerichte entschieden haben"
+      ab: "2019 sah das Oberverwaltungsgericht"
+      bis: "Unsere Schlussfolgerung:"
+      titel: "Die drei Urteile im Einzelnen"
+    - abschnitt: "Das Kündigungsrecht im Wortlaut"
+      ab: "Nach der deutschen Einheit"
+      titel: "Der Vertragstext von 1990"
+  abschluss:
+    kapitel: "Unsere Forderungen"
+    text: "Zu unseren fünf Forderungen"
 ---
 
 Im Zwei-plus-Vier-Vertrag bekräftigten die Regierungen der Bundesrepublik und der DDR 1990 ihre Erklärungen, „daß von deutschem Boden nur Frieden ausgehen wird“ ([[1]](#quelle-1)). Das Grundgesetz erklärt schon die Vorbereitung eines Angriffskrieges für verfassungswidrig ([[2]](#quelle-2)). In Ramstein sieht die Wirklichkeit anders aus: Dort steht Infrastruktur für Kriege in mehreren Weltregionen, auf deutschem Boden, mit deutscher Zustimmung und mit deutschem Geld.

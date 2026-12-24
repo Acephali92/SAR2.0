@@ -1,0 +1,124 @@
+---
+/**
+ * @component DossierZeitleiste
+ * @description Wenige Schritte in zeitlicher Folge als geordnete Liste: mobil senkrecht, ab 768 px waagerecht.
+ *              Jahr, Akteur und Aussage mit Beleg stehen als Text; Linie und Punkte sind nur Gestaltung.
+ */
+
+import Belege from './Belege.astro';
+import { vorSchlusszeichen, type Grafik } from '@/lib/dossier';
+
+interface Props {
+  grafik: Extract<Grafik, { typ: 'zeitleiste' }>;
+}
+
+const { grafik } = Astro.props;
+---
+
+<figure class="zeitleiste">
+  <figcaption class="zeitleiste-titel">{grafik.titel}</figcaption>
+  <ol class="schritte">
+    {grafik.schritte.map((s) => (
+      <li class="schritt">
+        <p class="schritt-jahr">{s.jahr}</p>
+        <p class="schritt-text"><strong>{s.wer}</strong> {vorSchlusszeichen(s.text)[0]} <Belege belege={s.belege} />{vorSchlusszeichen(s.text)[1]}</p>
+      </li>
+    ))}
+  </ol>
+</figure>
+
+<style>
+  .zeitleiste {
+    margin: 0;
+  }
+
+  .zeitleiste-titel {
+    margin-bottom: 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .schritte {
+    display: grid;
+    gap: 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Senkrecht: Linie links, Punkt je Schritt */
+  .schritt {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+
+  .schritt::before {
+    content: '';
+    position: absolute;
+    top: 0.4rem;
+    left: 0;
+    width: 0.625rem;
+    height: 0.625rem;
+    border: 2px solid #ffffff;
+    border-radius: 9999px;
+    background: #0284c7;
+    box-shadow: 0 0 0 1px #0284c7;
+  }
+
+  .schritt:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 1.25rem;
+    bottom: -1.25rem;
+    left: calc(0.3125rem - 0.5px);
+    width: 1px;
+    background: #cbd5e1;
+  }
+
+  /* Waagerecht ab md: Linie oben, Schritte in Spalten */
+  @media (min-width: 768px) {
+    .schritte {
+      grid-auto-flow: column;
+      grid-auto-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+
+    .schritt {
+      padding-left: 0;
+      padding-top: 1.5rem;
+    }
+
+    .schritt::before {
+      top: 0;
+    }
+
+    .schritt:not(:last-child)::after {
+      top: calc(0.3125rem - 0.5px);
+      bottom: auto;
+      left: 1rem;
+      right: -1.5rem;
+      width: auto;
+      height: 1px;
+    }
+  }
+
+  .schritt-jahr {
+    font-family: var(--font-mono);
+    font-size: 1rem;
+    color: #0369a1;
+  }
+
+  .schritt-text {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+
+  .schritt-text strong {
+    font-weight: 600;
+    color: #0f172a;
+  }
+</style>

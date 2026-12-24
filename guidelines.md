@@ -102,8 +102,9 @@ Alle Inhalte haben ein Zod-Schema in `src/content.config.ts`. Ein Inhalt, der da
 - Analysen aus dem CMS nennen mindestens eine Quelle; Quellenadressen beginnen mit `https://` oder `http://`.
 - Belege stehen an der Aussage und gesammelt im Quellenblock am Ende.
 - In Kernargumenten verweist ein nummerierter Beleg der Form `[[n]](#quelle-n)` auf Eintrag n im Quellenblock. `sources` steht dann in der Reihenfolge der ersten Nennung.
+- Ein Kernargument kann im Frontmatter den Block `dossier` tragen: Übersicht „Auf einen Blick“ und aufklappbare Vertiefungen (`src/lib/dossier.ts`). Die Tafeln fassen nur zusammen, was der Text der Seite belegt, mit denselben Belegnummern. Der Build bricht ab, wenn eine Belegnummer fehlt, ein Fazit nicht wörtlich im Text steht, eine Zahl im Text nicht vorkommt oder eine Überschrift bzw. Textstelle fehlt.
 
-**Prüfung:** automatisch – `scripts/check-source.mjs`; geplant – Validierung im CMS (P1)
+**Prüfung:** automatisch – `scripts/check-source.mjs`, `src/content.config.ts`, `src/lib/dossier.ts`; geplant – Validierung im CMS (P1)
 
 ### 4.3 Keine Gender-Kurzformen
 

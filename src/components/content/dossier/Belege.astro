@@ -1,0 +1,37 @@
+---
+/**
+ * @component Belege
+ * @description Belegnummern als Verweise ins Quellenverzeichnis der Seite, z. B. „([17]; [19], S. 3)“.
+ *              Gleiches Muster wie im Markdown-Text ([[n]](#quelle-n), guidelines.md §4.2).
+ *              public/scripts/beleg-vorschau.js zeigt die Quelle beim Anklicken als Vorschau.
+ */
+
+import type { Beleg } from '@/lib/dossier';
+
+interface Props {
+  belege: Beleg[];
+}
+
+const { belege } = Astro.props;
+const liste = belege.map((b) => (typeof b === 'number' ? { nr: b, stelle: undefined } : b));
+---
+
+<span class="belege">({liste.map((b, i) => <>{i > 0 && '; '}<a href={`#quelle-${b.nr}`}>[{b.nr}]</a>{b.stelle && `, ${b.stelle}`}</>)})</span>
+
+<style>
+  .belege {
+    white-space: nowrap;
+    font-size: 0.875em;
+    color: #64748b;
+  }
+
+  .belege a {
+    color: #0369a1;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .belege a:hover {
+    color: #0f172a;
+  }
+</style>
