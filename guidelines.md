@@ -101,6 +101,7 @@ Alle Inhalte haben ein Zod-Schema in `src/content.config.ts`. Ein Inhalt, der da
 - Jedes Kernargument unter `src/content/warum-ramstein/` nennt im Frontmatter mindestens eine Quelle (`sources`).
 - Analysen aus dem CMS nennen mindestens eine Quelle; Quellenadressen beginnen mit `https://` oder `http://`.
 - Belege stehen an der Aussage und gesammelt im Quellenblock am Ende.
+- In Kernargumenten verweist ein nummerierter Beleg der Form `[[n]](#quelle-n)` auf Eintrag n im Quellenblock. `sources` steht dann in der Reihenfolge der ersten Nennung.
 
 **Prüfung:** automatisch – `scripts/check-source.mjs`; geplant – Validierung im CMS (P1)
 
