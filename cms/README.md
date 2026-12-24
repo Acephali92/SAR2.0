@@ -10,7 +10,7 @@ Für den großen Zusammenhang (Architektur, Datenfluss, warum diese Trennung) si
 
 ## Schnellstart (lokale Entwicklung)
 
-Voraussetzungen: Node.js ≥ 22, Docker (für Postgres). Postgres läuft im Container, Payload nativ auf dem Rechner.
+Voraussetzungen: Node.js ≥ 22.23.5, Docker (für Postgres). Postgres läuft im Container, Payload nativ auf dem Rechner.
 
 ```bash
 cd cms
