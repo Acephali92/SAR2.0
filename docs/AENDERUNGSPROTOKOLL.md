@@ -2,6 +2,24 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-24
+
+### /warum-ramstein/deutschland/ mit Primärquellen neu geschrieben
+
+Die Seite enthielt unbelegte Aussagen: „etwa 50.000 US-Amerikaner“, Raketenabwehr, wirtschaftliche Abhängigkeit, Atomwaffen in Büchel als Tatsache. Als Quellen nannte sie nur zwei Startseiten (bundestag.de, deutschlandfunk.de).
+
+- *Fix:* Neu geschrieben nach einem Entwurf des Betreibers, jede Aussage gegen Primärquellen geprüft: Drucksachen, Gutachten der Wissenschaftlichen Dienste, Gerichtsentscheidungen, BGBl.-Scan, amtliche Seiten. Es gibt 34 Quellen, neuer Titel „Deutschlands Mitverantwortung für Ramstein“, die URL bleibt. Neu sind die Abschnitte zum Zwei-plus-Vier-Vertrag und seinen Kontroversen, zum US-Klinikum Weilerbach (Bundesanteil 2011 127 Mio. €, heute ca. 266 Mio. €, Patienten laut Bund und Land die US-Streitkräfte und ihre Angehörigen, die Bundesregierung war an der Entscheidung nicht beteiligt) und zum Iran-Krieg 2026. Forderung 5 ist verschärft (Nutzungsverbot für völkerrechtswidrige Angriffe nach dem Vorbild Spaniens).
+- *Korrekturen am Entwurf:*
+  - „Von deutschem Boden nur Frieden“ steht im Zwei-plus-Vier-Vertrag, nicht im Grundgesetz.
+  - Das Zitat aus Nr. 3 der Vereinbarung von 1990 ist am Scan berichtigt (es fehlte „durch Anzeige an die Vertragsparteien“).
+  - Das BVerfG hat die Schutzpflicht gegenüber Menschen im Ausland anerkannt, nicht verneint.
+  - Die Aufhebung des OVG-Urteils durch das BVerwG (2020) ist ergänzt.
+  - Miesau ist „eines der größten“ Depots außerhalb der USA, nicht das größte weltweit.
+  - Aussagen ohne prüfbare Quelle sind gestrichen.
+- *Belege:* Die Seite verweist mit nummerierten Belegen `[n]` auf den Quellenblock. `ArgumentLayout.astro` gibt dafür jedem Eintrag das Sprungziel `#quelle-n` (mit Abstand zum Kopf und Hervorhebung beim Sprung). Das gilt für alle Kernargumente, sichtbar ändert sich dort nichts. Die Form steht in `guidelines.md` §4.2.
+- *Offen:* Behandlung Deutscher in Weilerbach, Angaben aus dem Aufruf ohne Beleg, die veraltete Völkerrecht-Seite. Alles steht in `docs/REDAKTION-TODO.md`.
+- *Nachweis:* Verweisprüfung (34 Quellen, 71 Verweise, jede Quelle zitiert, Reihenfolge der ersten Nennung); `npm run verify` ist grün; Sichtprüfung bei 390 und 1280 px.
+
 ## 2026-12-23
 
 ### Bilder aus dem Friedenscamp-Video, Luftbild auf /warum-ramstein/
