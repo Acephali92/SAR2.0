@@ -215,7 +215,7 @@ const accent = accentClasses[config.accentColor];
               <h2 class="sources-title">Quellen</h2>
               <ol class="sources-list">
                 {sources.map((source, index) => (
-                  <li class="source-item">
+                  <li class="source-item" id={`quelle-${index + 1}`}>
                     <span class="source-number">{index + 1}.</span>
                     <a href={source.url} target="_blank" rel="noopener noreferrer" class="source-link">
                       {source.label}
@@ -672,6 +672,12 @@ const accent = accentClasses[config.accentColor];
     gap: 0.5rem;
     padding: 0.375rem 0;
     font-size: 0.875rem;
+    scroll-margin-top: 5rem;
+  }
+
+  /* Ziel eines nummerierten Belegs [n] im Text */
+  .source-item:target {
+    background: #f1f5f9;
   }
 
   .source-number {
