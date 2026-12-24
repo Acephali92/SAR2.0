@@ -1,0 +1,103 @@
+---
+/**
+ * @component DossierBalken
+ * @description Waagerechte Balken für wenige Beträge einer Einheit (eine Serie, gemeinsame Nulllinie).
+ *              Die Breite ist berechnet (style={…}, wie in AufrufBilanz.astro), jeder Wert steht als Text
+ *              am Balkenende. Die Beschreibungsliste ist zugleich die Tabellenansicht: Ohne CSS bleiben
+ *              Bezeichnung, Beleg und Wert lesbar.
+ *
+ * Balken Sky-600 (#0284c7), mit dem dataviz-Validator gegen Weiß geprüft (Helligkeitsband,
+ * Kontrast ≥ 3:1). 20 px hoch, Ende 4 px gerundet, an der Nulllinie eckig.
+ */
+
+import Belege from './Belege.astro';
+import type { Grafik } from '@/lib/dossier';
+
+interface Props {
+  grafik: Extract<Grafik, { typ: 'balken' }>;
+}
+
+const { grafik } = Astro.props;
+const max = Math.max(...grafik.werte.map((w) => w.wert));
+// Rechts bleibt Platz für die Zahl am Balkenende
+const breite = (wert: number) => `width: calc((100% - 5rem) * ${(wert / max).toFixed(4)})`;
+---
+
+<figure class="balken-grafik">
+  <figcaption class="balken-titel">{grafik.titel}</figcaption>
+  <dl class="balken-liste">
+    {grafik.werte.map((w) => (
+      <div class="balken-zeile">
+        <dt class="balken-label">{w.label} <Belege belege={w.belege} /></dt>
+        <dd class="balken-spur">
+          <span class="balken" style={breite(w.wert)} aria-hidden="true"></span>
+          <span class="balken-zahl">{w.anzeige}</span>
+        </dd>
+      </div>
+    ))}
+  </dl>
+</figure>
+
+<style>
+  .balken-grafik {
+    margin: 0;
+  }
+
+  .balken-titel {
+    margin-bottom: 0.875rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .balken-liste {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+  }
+
+  .balken-zeile {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  @media (min-width: 640px) {
+    .balken-zeile {
+      grid-template-columns: 15rem minmax(0, 1fr);
+      align-items: center;
+      gap: 1rem;
+    }
+  }
+
+  .balken-label {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: #334155;
+  }
+
+  /* Nulllinie als Haarlinie links, Balken wachsen von dort */
+  .balken-spur {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    margin: 0;
+    border-left: 1px solid #94a3b8;
+  }
+
+  .balken {
+    display: block;
+    flex-shrink: 0;
+    height: 1.25rem;
+    border-radius: 0 4px 4px 0;
+    background: #0284c7;
+  }
+
+  .balken-zahl {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+</style>

@@ -94,13 +94,15 @@ flowchart TD
 
 Alle Layouts bauen direkt auf `BaseLayout.astro` auf. Header und Footer (`src/components/global/`) binden `PageLayout.astro`, die drei Fachlayouts und die fünf Mitmachen-Seiten jeweils selbst ein; `npm run check-dist` prüft, dass jede Seite beide genau einmal hat (`guidelines.md` §5.3).
 
+`ArgumentLayout.astro` erzeugt das Inhaltsverzeichnis beim Build aus den Überschriften; `public/scripts/argument-toc.js` hebt nur das aktuelle Kapitel hervor. Trägt ein Kernargument den Frontmatter-Block `dossier`, prüft die Route `src/pages/warum-ramstein/[...slug].astro` ihn gegen den Text (`pruefeDossier`). Das Layout zeigt dann die Übersicht „Auf einen Blick“, nummeriert die Kapitel und lädt `public/scripts/argument-vertiefung.js`: Es klappt die im Block genannten Passagen zu `<details>` zusammen, ohne JavaScript bleibt der Text offen. `public/scripts/beleg-vorschau.js` zeigt auf allen Kernargumenten beim Klick auf einen Beleg `[n]` die Quelle als Popover, ohne Popover-API bleibt der Sprung ins Quellenverzeichnis.
+
 Komponenten unter `src/components/`:
 
 | Ordner | In Gebrauch | Ungenutzt (Audit-Paket P6) |
 |---|---|---|
 | `global/` | Header, Footer | – |
 | `ui/` | Button | Card, Badge |
-| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo aus `public/videos/`, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`) | Callout, PersonCard, SourceLink |
+| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo aus `public/videos/`, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`); unter `dossier/` die Übersicht „Auf einen Blick“ der Kernargumente: DossierUeberblick, DossierTafel, Belege und die Grafiken DossierOrte, DossierBalken, DossierFristen, DossierVergleich, DossierZeitleiste (Schema und Build-Prüfung in `src/lib/dossier.ts`) | Callout, PersonCard, SourceLink |
 
 ## Request-Flow (statische Seite)
 

@@ -3,11 +3,17 @@
  * @component ArgumentLayout
  * @description Editorial layout for argument pages (/warum-ramstein/).
  *              Features category-based accent colors, sticky ToC, and modern typography.
+ *              Das Inhaltsverzeichnis entsteht beim Build aus den Überschriften; argument-toc.js hebt nur
+ *              das aktuelle Kapitel hervor. Mit `dossier` (src/lib/dossier.ts) wird die Seite zum Dossier:
+ *              Übersicht „Auf einen Blick“, Kapitelnummern I, II, …, aufklappbare Vertiefungen.
  */
 
+import type { MarkdownHeading } from 'astro';
 import BaseLayout from './BaseLayout.astro';
 import Header from '@components/global/Header.astro';
 import Footer from '@components/global/Footer.astro';
+import DossierUeberblick from '@components/content/dossier/DossierUeberblick.astro';
+import { kapitelNummern, type DossierAnsicht } from '@/lib/dossier';
 
 interface Props {
   title: string;
@@ -18,6 +24,10 @@ interface Props {
   sources?: Array<{ label: string; url: string }>;
   canonicalUrl?: string;
   ogImage?: string;
+  /** Überschriften des Textes (aus render()), für das Inhaltsverzeichnis */
+  headings?: MarkdownHeading[];
+  /** Geprüfter Dossier-Block, schaltet den Dossier-Modus ein */
+  dossier?: DossierAnsicht;
 }
 
 const {
@@ -29,7 +39,26 @@ const {
   sources = [],
   canonicalUrl,
   ogImage,
+  headings = [],
+  dossier,
 } = Astro.props;
+
+// Inhaltsverzeichnis: normal h2 und h3; im Dossier nur die Kapitel (h2) mit Nummer, dazu Übersicht und Quellen
+interface TocItem {
+  slug: string;
+  text: string;
+  nummer?: string;
+  sub: boolean;
+}
+const nummern = kapitelNummern(headings);
+const tocItems: TocItem[] = dossier
+  ? [
+      { slug: 'auf-einen-blick', text: 'Auf einen Blick', sub: false },
+      ...headings.filter((h) => h.depth === 2).map((h) => ({ slug: h.slug, text: h.text, nummer: nummern.get(h.slug), sub: false })),
+      ...(sources.length > 0 ? [{ slug: 'quellen', text: 'Quellen', sub: false }] : []),
+    ]
+  : headings.filter((h) => h.depth === 2 || h.depth === 3).map((h) => ({ slug: h.slug, text: h.text, sub: h.depth === 3 }));
+const vertiefungen = dossier?.vertiefungen ?? [];
 
 // Category configuration
 const categoryConfig = {
@@ -131,7 +160,20 @@ const accent = accentClasses[config.accentColor];
           <nav class="toc-nav">
             <p class="toc-label">Inhalt</p>
             <div id="toc" class="toc-content" data-accent={config.accentColor}>
-              <p class="toc-loading">Wird geladen...</p>
+              {tocItems.length > 0 ? (
+                <ul class="toc-list">
+                  {tocItems.map((item) => (
+                    <li>
+                      <a href={`#${item.slug}`} class:list={['toc-link', { 'toc-link-sub': item.sub }]} data-toc-link={item.slug}>
+                        {item.nummer && <span class="toc-nummer">{item.nummer}</span>}
+                        {item.text}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="toc-empty">Keine Abschnitte</p>
+              )}
             </div>
           </nav>
 
@@ -145,7 +187,7 @@ const accent = accentClasses[config.accentColor];
         </aside>
 
         <!-- Main Content -->
-        <article class="argument-content">
+        <article class:list={['argument-content', { 'is-dossier': dossier }]}>
           <!-- Article Header -->
           <header class:list={['article-header', { 'article-header-illustrated': illustration }]}>
             {illustration && (
@@ -163,11 +205,14 @@ const accent = accentClasses[config.accentColor];
               </picture>
             )}
             <div class="article-header-text">
-              <!-- Category Badge -->
-              <div class={`category-badge ${accent.badge}`}>
-                <svg class={`category-icon ${accent.icon}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={config.icon} />
-                <span>{config.label}</span>
-              </div>
+              {dossier ? (
+                <p class="dossier-kicker"><span class="dossier-kicker-art">Dossier</span> · {config.label}</p>
+              ) : (
+                <div class={`category-badge ${accent.badge}`}>
+                  <svg class={`category-icon ${accent.icon}`} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true" set:html={config.icon} />
+                  <span>{config.label}</span>
+                </div>
+              )}
 
               <!-- Title -->
               <h1 class="article-title">{title}</h1>
@@ -185,6 +230,11 @@ const accent = accentClasses[config.accentColor];
                     (aktualisiert: {formatDate(updatedAt)})
                   </span>
                 )}
+                {dossier && sources.length > 0 && (
+                  <span class="meta-quellen">
+                    · <a href="#quellen">{sources.length} Quellen</a>
+                  </span>
+                )}
               </div>
             </div>
           </header>
@@ -199,20 +249,46 @@ const accent = accentClasses[config.accentColor];
                 </svg>
               </summary>
               <div id="toc-mobile" class="toc-mobile-content">
-                <p class="toc-loading">Wird geladen...</p>
+                {tocItems.length > 0 ? (
+                  <ul class="toc-mobile-list">
+                    {tocItems.map((item) => (
+                      <li>
+                        <a href={`#${item.slug}`} class:list={['toc-mobile-link', { 'toc-mobile-link-sub': item.sub }]}>
+                          {item.nummer && <span class="toc-nummer">{item.nummer}</span>}
+                          {item.text}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p class="toc-empty">Keine Abschnitte</p>
+                )}
               </div>
             </details>
           </nav>
 
+          {dossier && (
+            <>
+              <DossierUeberblick dossier={dossier} />
+              <div class="volltext-kopf" data-vertiefung-steuerung>
+                <p class="volltext-kicker">Vertiefung: der vollständige Text mit allen Belegen</p>
+              </div>
+            </>
+          )}
+
           <!-- Article Body -->
-          <div class="prose-argument" data-accent={config.accentColor}>
+          <div
+            class="prose-argument"
+            data-accent={config.accentColor}
+            data-vertiefung={vertiefungen.length > 0 ? JSON.stringify(vertiefungen) : undefined}
+          >
             <slot />
           </div>
 
           <!-- Sources -->
           {sources.length > 0 && (
             <footer class="sources-section">
-              <h2 class="sources-title">Quellen</h2>
+              <h2 id="quellen" class="sources-title">Quellen</h2>
               <ol class="sources-list">
                 {sources.map((source, index) => (
                   <li class="source-item" id={`quelle-${index + 1}`}>
@@ -247,6 +323,8 @@ const accent = accentClasses[config.accentColor];
 </BaseLayout>
 
 <script type="module" src="/scripts/argument-toc.js"></script>
+<script type="module" src="/scripts/beleg-vorschau.js"></script>
+{vertiefungen.length > 0 && <script type="module" src="/scripts/argument-vertiefung.js"></script>}
 
 <style>
   /* ========================================
@@ -354,7 +432,22 @@ const accent = accentClasses[config.accentColor];
     color: #0369a1;
   }
 
-  .toc-loading,
+  /* Kapitelnummer im Inhaltsverzeichnis des Dossiers */
+  .toc-link,
+  .toc-mobile-link {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .toc-nummer {
+    flex-shrink: 0;
+    min-width: 1.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: #64748b;
+  }
+
   .toc-empty {
     font-size: 0.8125rem;
     color: #94a3b8;
@@ -550,6 +643,71 @@ const accent = accentClasses[config.accentColor];
     margin-left: 0.5rem;
   }
 
+  .meta-quellen a {
+    color: #475569;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .meta-quellen a:hover {
+    color: #0f172a;
+  }
+
+  /* Dossier-Kopf: Kicker statt Abzeichen, ruhiger Stil wie /fakten/ */
+  .dossier-kicker {
+    margin-bottom: 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .dossier-kicker-art {
+    color: #0369a1;
+  }
+
+  .volltext-kopf {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .volltext-kicker {
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  .volltext-kopf :global(.vertiefung-schalter) {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: #334155;
+    cursor: pointer;
+  }
+
+  .volltext-kopf :global(.vertiefung-schalter:hover) {
+    border-color: #64748b;
+    color: #0f172a;
+  }
+
+  .volltext-kopf :global(.vertiefung-schalter:focus-visible) {
+    outline: 2px solid #0369a1;
+    outline-offset: 2px;
+  }
+
   /* ========================================
      Prose Styling
      ======================================== */
@@ -589,6 +747,19 @@ const accent = accentClasses[config.accentColor];
   .prose-argument :global(ol) {
     margin-bottom: 1.25rem;
     padding-left: 1.5rem;
+  }
+
+  /* Aufzählungszeichen (der Tailwind-Preflight setzt list-style: none) */
+  .prose-argument :global(ul) {
+    list-style: disc;
+  }
+
+  .prose-argument :global(ol) {
+    list-style: decimal;
+  }
+
+  .prose-argument :global(li::marker) {
+    color: #64748b;
   }
 
   .prose-argument :global(li) {
@@ -641,6 +812,225 @@ const accent = accentClasses[config.accentColor];
 
   .prose-argument :global(blockquote p:last-child) {
     margin-bottom: 0;
+  }
+
+  /* ========================================
+     Dossier: Kapitel, Dokument-Zitate, Vertiefungen
+     ======================================== */
+
+  .is-dossier .prose-argument {
+    counter-reset: kapitel;
+  }
+
+  .is-dossier .prose-argument > :global(p:first-child) {
+    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    color: #1e293b;
+  }
+
+  .is-dossier .prose-argument :global(h2) {
+    counter-increment: kapitel;
+    margin-top: 4rem;
+    margin-bottom: 1.25rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid #e2e8f0;
+    font-family: var(--font-serif);
+    font-size: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
+    font-weight: 400;
+    line-height: 1.2;
+  }
+
+  /* Wie .chapter-number auf /fakten/, aber Slate-500 statt Slate-400 (Kontrast AA) */
+  .is-dossier .prose-argument :global(h2::before) {
+    content: 'Kapitel ' counter(kapitel, upper-roman);
+    display: block;
+    margin-bottom: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  /* Zitate aus Verträgen und Aufrufen als Dokument: gerade Schrift, Herkunft klein darunter */
+  .is-dossier .prose-argument :global(blockquote) {
+    padding: 1.25rem 1.5rem;
+    border-left: 3px solid #0284c7;
+    background: #f8fafc;
+    font-style: normal;
+    color: #1e293b;
+  }
+
+  .is-dossier .prose-argument :global(blockquote p + p:last-child) {
+    margin-top: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #64748b;
+  }
+
+  /* Aufklappbare Vertiefung (erzeugt von argument-vertiefung.js; ohne JavaScript bleibt der Text offen) */
+  .prose-argument :global(details.vertiefung) {
+    margin-bottom: 1.25rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+  }
+
+  .prose-argument :global(details.vertiefung > summary) {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 1rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: #0f172a;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .prose-argument :global(details.vertiefung > summary::-webkit-details-marker) {
+    display: none;
+  }
+
+  /* Pfeil als Gestaltung, der Zustand steckt in <details> selbst */
+  .prose-argument :global(details.vertiefung > summary::before) {
+    content: '';
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: 0 0.125rem;
+    border-right: 2px solid #0369a1;
+    border-bottom: 2px solid #0369a1;
+    transform: rotate(-45deg);
+    transition: transform 0.15s ease;
+  }
+
+  .prose-argument :global(details.vertiefung[open] > summary::before) {
+    transform: rotate(45deg);
+  }
+
+  .prose-argument :global(details.vertiefung > summary:hover) {
+    background: #f8fafc;
+  }
+
+  .prose-argument :global(details.vertiefung > summary:focus-visible) {
+    outline: 2px solid #0369a1;
+    outline-offset: 2px;
+  }
+
+  .prose-argument :global(details.vertiefung[open] > summary) {
+    border-bottom: 1px solid #e2e8f0;
+  }
+
+  .prose-argument :global(details.vertiefung > :not(summary)) {
+    margin-right: 1rem;
+    margin-left: 1rem;
+  }
+
+  .prose-argument :global(details.vertiefung > summary + *) {
+    margin-top: 1.25rem;
+  }
+
+  /* ========================================
+     Beleg-Vorschau (Popover aus beleg-vorschau.js)
+     ======================================== */
+
+  :global(.beleg-vorschau) {
+    position: fixed;
+    inset: auto;
+    width: min(22rem, calc(100vw - 2rem));
+    margin: 0;
+    padding: 0.875rem 1rem 1rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    box-shadow: 0 10px 25px -8px rgb(15 23 42 / 0.25);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-style: normal;
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: normal;
+    text-align: left;
+    text-transform: none;
+    white-space: normal;
+    color: #334155;
+  }
+
+  :global(.beleg-vorschau-kopf) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+
+  :global(.beleg-vorschau-zu) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: -0.375rem -0.5rem -0.375rem 0;
+    border-radius: 0.25rem;
+    font-size: 1.125rem;
+    line-height: 1;
+    color: #475569;
+    cursor: pointer;
+  }
+
+  :global(.beleg-vorschau-zu:hover) {
+    background: #f1f5f9;
+    color: #0f172a;
+  }
+
+  :global(.beleg-vorschau a) {
+    color: #0369a1;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :global(.beleg-vorschau a:hover) {
+    color: #0f172a;
+  }
+
+  :global(.beleg-vorschau :focus-visible) {
+    outline: 2px solid #0369a1;
+    outline-offset: 2px;
+  }
+
+  :global(.beleg-vorschau-titel) {
+    display: block;
+    font-weight: 500;
+  }
+
+  :global(.beleg-vorschau-host) {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    color: #64748b;
+  }
+
+  :global(.beleg-vorschau-liste) {
+    display: inline-block;
+    margin-top: 0.75rem;
+    font-size: 0.8125rem;
+  }
+
+  @media print {
+    .toc-sidebar,
+    .toc-mobile,
+    .volltext-kopf :global(.vertiefung-schalter),
+    :global(.beleg-vorschau) {
+      display: none;
+    }
   }
 
   /* ========================================

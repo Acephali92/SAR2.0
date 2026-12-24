@@ -4,6 +4,15 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-24
 
+### /warum-ramstein/deutschland/ als Dossier mit zwei Ebenen umgebaut
+
+Seit der Neufassung hat die Seite zwölf Kapitel und 34 Quellen, aber nur eine lange Textwand. Ohne JavaScript stand im Inhaltsverzeichnis aller Kernargumente nur „Wird geladen...“. Listen in den Kernargumenten hatten keine Aufzählungszeichen und keine Nummern, weil der Tailwind-Preflight `list-style` entfernt.
+
+- *Umbau:* Text und Quellen sind unverändert. Neu ist der Frontmatter-Block `dossier`. Daraus entsteht die Übersicht „Auf einen Blick“ mit sechs Tafeln. Jede Tafel hat belegte Aussagen, eine schematische Grafik (Orte ohne Karte, Balken, Vergleich, Zeitleiste, Fristen) und einen Link ins Kapitel. Die Kapitel tragen die Nummern I–XII, ruhig gestaltet wie auf `/fakten/`. Vier Passagen mit Einzelheiten lassen sich aufklappen (Streitpunkte 1990, Beihilfe und Präzedenzfall 1958, die drei Urteile, Vertragswortlaut). Ein Klick auf einen Beleg `[n]` zeigt die Quelle als Vorschau.
+- *Prüfung beim Build:* `src/lib/dossier.ts` bricht den Build ab, wenn eine Belegnummer fehlt, eine Überschrift oder Textstelle fehlt, ein Fazit nicht wörtlich im Text steht oder eine Zahl der Tafeln im Text nicht vorkommt (`guidelines.md` §4.2).
+- *Für alle Kernargumente:* Das Inhaltsverzeichnis entsteht beim Build, die Listen haben wieder Aufzählungszeichen, die Beleg-Vorschau gilt überall.
+- *Nachweis:* Ein Skript vergleicht mit master: Markdown-Text und `sources` sind byte-gleich. Absichtlich falsche Textstelle, falsches Fazit, erfundene Zahl und Belegnummer 35 brechen den Build ab. 30 Interaktionsprüfungen in Headless-Firefox bestehen: Tastatur, Escape, Fokus, Hash in zugeklappte Passage, Drucken, ohne JavaScript. Bei 390, 768 und 1280 px gibt es kein horizontales Scrollen. Die anderen drei Kernargumente unterscheiden sich vom Stand vorher nur in den Aufzählungszeichen (Pixelvergleich). Eigenes JavaScript zusammen 10 KB. Lighthouse ist offen.
+
 ### Sicherheitslücken in Abhängigkeiten behoben statt ausgenommen
 
 Der CI-Job „Audit“ war seit dem 23.12. auf master rot. Zwei neue hohe Advisories zu `domutils` (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr) kamen über `astro` → `svgo` → `css-select` 6. Die Ausnahme für `ws` (GHSA-37g9-w4hg-h9qr) unterdrückte nichts mehr, seit Dependabot `ws` angehoben hatte. Die übrigen sieben hohen Advisories im CMS standen nur als Ausnahme in `scripts/regel-ausnahmen.json`. Payload empfiehlt zudem dringend Updates: 3.93 und 3.94.2 enthalten laut Release-Notes „vital security updates“, 3.97 „critical security fixes“.

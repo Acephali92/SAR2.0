@@ -1,11 +1,14 @@
 ---
 /**
  * Dynamic route for warum-ramstein argument pages
- * Uses the editorial ArgumentLayout with category-based styling
+ * Uses the editorial ArgumentLayout with category-based styling.
+ * Mit `dossier` im Frontmatter prüft pruefeDossier() den Block beim Build gegen den Text
+ * und löst die Überschriften zu Sprungzielen auf (src/lib/dossier.ts).
  */
 
 import { getCollection, render, type CollectionEntry } from 'astro:content';
 import ArgumentLayout from '@layouts/ArgumentLayout.astro';
+import { pruefeDossier } from '@/lib/dossier';
 
 export async function getStaticPaths() {
   const entries = await getCollection('warum-ramstein');
@@ -22,7 +25,10 @@ interface Props {
 }
 
 const { entry } = Astro.props as Props;
-const { Content } = await render(entry);
+const { Content, headings } = await render(entry);
+const dossier = entry.data.dossier
+  ? pruefeDossier(entry.data.dossier, entry.body ?? '', headings, `warum-ramstein/${entry.id}.md`)
+  : undefined;
 ---
 
 <ArgumentLayout
@@ -32,6 +38,8 @@ const { Content } = await render(entry);
   updatedAt={entry.data.updatedAt}
   category={entry.data.category}
   sources={entry.data.sources}
+  headings={headings}
+  dossier={dossier}
 >
   <Content />
 </ArgumentLayout>

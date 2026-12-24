@@ -1,0 +1,75 @@
+---
+/**
+ * @component DossierVergleich
+ * @description Zwei Positionen nebeneinander (mobil untereinander), z. B. zwei Regierungen zur selben Frage.
+ *              Beide Seiten sind gleich gestaltet; der Unterschied steht im Text, nicht in der Farbe.
+ */
+
+import Belege from './Belege.astro';
+import { vorSchlusszeichen, type Grafik } from '@/lib/dossier';
+
+interface Props {
+  grafik: Extract<Grafik, { typ: 'vergleich' }>;
+}
+
+const { grafik } = Astro.props;
+---
+
+<figure class="vergleich">
+  <figcaption class="vergleich-titel">{grafik.titel}</figcaption>
+  <div class="vergleich-seiten">
+    {grafik.seiten.map((seite) => (
+      <div class="seite">
+        <p class="seite-name">{seite.name}</p>
+        <p class="seite-text">{vorSchlusszeichen(seite.text)[0]} <Belege belege={seite.belege} />{vorSchlusszeichen(seite.text)[1]}</p>
+      </div>
+    ))}
+  </div>
+</figure>
+
+<style>
+  .vergleich {
+    margin: 0;
+  }
+
+  .vergleich-titel {
+    margin-bottom: 0.875rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .vergleich-seiten {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  @media (min-width: 640px) {
+    .vergleich-seiten {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .seite {
+    padding: 1rem 1.125rem;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid #0284c7;
+    border-radius: 0.375rem;
+    background: #f8fafc;
+  }
+
+  .seite-name {
+    margin-bottom: 0.375rem;
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    color: #0f172a;
+  }
+
+  .seite-text {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: #334155;
+  }
+</style>

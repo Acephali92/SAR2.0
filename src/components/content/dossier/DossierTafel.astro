@@ -1,0 +1,150 @@
+---
+/**
+ * @component DossierTafel
+ * @description Eine Tafel der Übersicht „Auf einen Blick“: Titel (h3), belegte Aussagen, optional Grafik,
+ *              Zitat und Fazit, dazu ein Link in das Kapitel mit dem vollständigen Text.
+ *              Das Fazit steht wörtlich im Text der Seite (pruefeDossier in src/lib/dossier.ts).
+ */
+
+import Belege from './Belege.astro';
+import DossierOrte from './DossierOrte.astro';
+import DossierBalken from './DossierBalken.astro';
+import DossierVergleich from './DossierVergleich.astro';
+import DossierZeitleiste from './DossierZeitleiste.astro';
+import DossierFristen from './DossierFristen.astro';
+import { vorSchlusszeichen, type DossierAnsicht } from '@/lib/dossier';
+
+interface Props {
+  tafel: DossierAnsicht['tafeln'][number];
+}
+
+const { tafel } = Astro.props;
+const { grafik, zitat, ziel } = tafel;
+const aussagen = tafel.aussagen.map((a) => ({ teile: vorSchlusszeichen(a.text), belege: a.belege }));
+---
+
+<h3 class="tafel-titel">{tafel.titel}</h3>
+<p class="tafel-text">
+  {aussagen.map((a) => <>{a.teile[0]} <Belege belege={a.belege} />{a.teile[1]}{' '}</>)}
+</p>
+
+{grafik && (
+  <div class="tafel-grafik">
+    {grafik.typ === 'orte' && <DossierOrte grafik={grafik} />}
+    {grafik.typ === 'balken' && <DossierBalken grafik={grafik} />}
+    {grafik.typ === 'vergleich' && <DossierVergleich grafik={grafik} />}
+    {grafik.typ === 'zeitleiste' && <DossierZeitleiste grafik={grafik} />}
+    {grafik.typ === 'fristen' && <DossierFristen grafik={grafik} />}
+  </div>
+)}
+
+{zitat && (
+  <figure class="tafel-zitat">
+    {zitat.frage && <p class="zitat-frage">{zitat.frage}</p>}
+    <blockquote class="zitat-text"><p>„{zitat.text}“</p></blockquote>
+    <figcaption class="zitat-wer">{zitat.wer} <Belege belege={zitat.belege} /></figcaption>
+  </figure>
+)}
+
+{tafel.fazit && <p class="tafel-fazit">{tafel.fazit}</p>}
+
+<p class="tafel-weiter">
+  <a href={`#${ziel.slug}`}>
+    Weiterlesen in Kapitel {ziel.kapitel}: „{ziel.text}“
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true">
+      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+    </svg>
+  </a>
+</p>
+
+<style>
+  .tafel-titel {
+    margin-bottom: 0.75rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.25rem, 1.15rem + 0.5vw, 1.5rem);
+    font-weight: 400;
+    line-height: 1.3;
+    color: #0f172a;
+  }
+
+  .tafel-text {
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: #334155;
+  }
+
+  .tafel-grafik {
+    margin-top: 1.5rem;
+  }
+
+  .tafel-zitat {
+    margin: 1.5rem 0 0;
+    padding: 1rem 1.25rem;
+    border-left: 3px solid #0284c7;
+    background: #f8fafc;
+  }
+
+  .zitat-frage {
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #475569;
+  }
+
+  /* Globale blockquote-Gestaltung (Rand, kursiv) hier aufheben: die Tafel rahmt das Zitat selbst */
+  .zitat-text {
+    margin: 0.25rem 0;
+    padding: 0;
+    border: 0;
+    font-style: normal;
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    line-height: 1.2;
+    color: #0f172a;
+  }
+
+  .zitat-wer {
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    color: #64748b;
+  }
+
+  .zitat-wer::before {
+    content: '— ';
+  }
+
+  .tafel-fazit {
+    margin-top: 1.5rem;
+    font-family: var(--font-serif);
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.6;
+    color: #0f172a;
+  }
+
+  .tafel-weiter {
+    margin-top: 1.25rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+  }
+
+  .tafel-weiter a {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    font-weight: 500;
+    color: #0369a1;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .tafel-weiter a:hover {
+    color: #0f172a;
+  }
+
+  .tafel-weiter svg {
+    flex-shrink: 0;
+    align-self: center;
+  }
+</style>

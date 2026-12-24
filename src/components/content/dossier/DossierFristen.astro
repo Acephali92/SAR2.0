@@ -1,0 +1,96 @@
+---
+/**
+ * @component DossierFristen
+ * @description Kündigungsfristen als Balken mit gemeinsamem Nullpunkt (Beginn der Frist).
+ *              Die Länge ist proportional zur Dauer, die Dauer steht als Text am Balkenende,
+ *              der Beginn der Frist mit Beleg darunter.
+ *              Gleiche Balkenmaße wie DossierBalken.astro.
+ */
+
+import Belege from './Belege.astro';
+import type { Grafik } from '@/lib/dossier';
+
+interface Props {
+  grafik: Extract<Grafik, { typ: 'fristen' }>;
+}
+
+const { grafik } = Astro.props;
+const max = Math.max(...grafik.fristen.map((f) => f.dauer));
+const breite = (dauer: number) => `width: calc((100% - 5rem) * ${(dauer / max).toFixed(4)})`;
+---
+
+<figure class="fristen">
+  <figcaption class="fristen-titel">{grafik.titel}</figcaption>
+  <dl class="fristen-liste">
+    {grafik.fristen.map((f) => (
+      <div class="frist">
+        <dt class="frist-name">{f.name}</dt>
+        <dd class="frist-spur">
+          <span class="frist-balken" style={breite(f.dauer)} aria-hidden="true"></span>
+          <span class="frist-dauer">{f.anzeige}</span>
+        </dd>
+        <dd class="frist-text">{f.text} <Belege belege={f.belege} /></dd>
+      </div>
+    ))}
+  </dl>
+</figure>
+
+<style>
+  .fristen {
+    margin: 0;
+  }
+
+  .fristen-titel {
+    margin-bottom: 0.875rem;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #334155;
+  }
+
+  .fristen-liste {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+  }
+
+  .frist-name {
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #0f172a;
+  }
+
+  /* Nullpunkt als Haarlinie links */
+  .frist-spur {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+    margin: 0.25rem 0;
+    border-left: 1px solid #94a3b8;
+  }
+
+  .frist-balken {
+    display: block;
+    flex-shrink: 0;
+    height: 1.25rem;
+    border-radius: 0 4px 4px 0;
+    background: #0284c7;
+  }
+
+  .frist-dauer {
+    font-family: var(--font-mono);
+    font-size: 0.875rem;
+    color: #0f172a;
+    white-space: nowrap;
+  }
+
+  .frist-text {
+    margin: 0;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: #475569;
+  }
+</style>

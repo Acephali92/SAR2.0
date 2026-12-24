@@ -18,6 +18,7 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 import { payloadLoader } from './lib/payload-loader';
+import { dossierSchema, belegNummern } from './lib/dossier';
 
 // Regel §4.1 (guidelines.md): Pflichtfelder title und description, description höchstens 160 Zeichen.
 // Gilt für alle Collections, auch für Beiträge und Termine aus dem CMS.
@@ -34,18 +35,31 @@ const baseSchema = z.object({
 // "Warum Ramstein" - Core arguments collection
 const warumRamstein = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/warum-ramstein' }),
-  schema: baseSchema.extend({
-    category: z.enum(['drohnenkrieg', 'umwelt', 'voelkerrecht', 'deutschland']),
-    order: z.number().default(0), // For manual sorting
-    sources: z
-      .array(
-        z.object({
-          label: z.string(),
-          url: z.url(),
-        })
-      )
-      .optional(),
-  }),
+  schema: baseSchema
+    .extend({
+      category: z.enum(['drohnenkrieg', 'umwelt', 'voelkerrecht', 'deutschland']),
+      order: z.number().default(0), // For manual sorting
+      sources: z
+        .array(
+          z.object({
+            label: z.string(),
+            url: z.url(),
+          })
+        )
+        .optional(),
+      // Optionale Übersicht „Auf einen Blick“ und Vertiefungen, siehe src/lib/dossier.ts
+      dossier: dossierSchema.optional(),
+    })
+    // Regel §4.2: Jede Belegnummer im Dossier-Block zeigt auf einen Eintrag in sources
+    .superRefine((data, ctx) => {
+      if (!data.dossier) return;
+      const anzahl = data.sources?.length ?? 0;
+      for (const nr of new Set(belegNummern(data.dossier))) {
+        if (nr > anzahl) {
+          ctx.addIssue({ code: 'custom', path: ['dossier'], message: `Beleg [${nr}] fehlt im Quellenverzeichnis (${anzahl} Quellen).` });
+        }
+      }
+    }),
 });
 
 // "Mitmachen" - Engagement pages
