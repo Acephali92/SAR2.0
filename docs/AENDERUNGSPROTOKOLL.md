@@ -4,6 +4,17 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-24
 
+### Sicherheitslücken in Abhängigkeiten behoben statt ausgenommen
+
+Der CI-Job „Audit“ war seit dem 23.12. auf master rot. Zwei neue hohe Advisories zu `domutils` (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr) kamen über `astro` → `svgo` → `css-select` 6. Die Ausnahme für `ws` (GHSA-37g9-w4hg-h9qr) unterdrückte nichts mehr, seit Dependabot `ws` angehoben hatte. Die übrigen sieben hohen Advisories im CMS standen nur als Ausnahme in `scripts/regel-ausnahmen.json`. Payload empfiehlt zudem dringend Updates: 3.93 und 3.94.2 enthalten laut Release-Notes „vital security updates“, 3.97 „critical security fixes“.
+
+- *Website:* `overrides` in `package.json` setzen unter `svgo` `css-select` 7.0.0 (bringt `domutils` 4.1.2) und `css-what` 8.1.0. `svgo` 4.1.0, die neueste Version, verlangt noch `css-select` 6. Die Brüche in `css-select` 7 und `css-what` 8 (nur ESM, entfernte veraltete Exporte, Node.js ≥ 20.19) betreffen die von `svgo` genutzten Funktionen `is`, `selectAll`, `selectOne` und `parse` nicht. Astro lädt `svgo` ohnehin nur mit `svgoOptimizer` in der Konfiguration, die Seite nutzt das nicht. `postcss-selector-parser` steht auf 6.1.6 statt 6.0.10, das `@tailwindcss/typography` fest vorgibt (drei mittlere bzw. niedrige Advisories).
+- *CMS:* `payload` und alle `@payloadcms/*` von 3.91.0 auf 3.97.0 (behebt `undici`). `react`/`react-dom` 19.3.1, weil Payload 3.97 sie voraussetzt. `engines.node` ist `>=22.23.5`, die Untergrenze von Payload 3.97 (auch in `cms/README.md`). `overrides` für `dompurify` 3.5.2 (auch das neueste `monaco-editor` pinnt 3.4.17) und `happy-dom` 21.0.4 (`@lexical/headless` 0.50 verlangt `^20`). Der Bruch in `happy-dom` 21 ist der Sicherheitsfix selbst: CSS- und iFrame-Laden ist standardmäßig aus, Lexical braucht beides nicht, und `@lexical/headless` 0.54 verlangt selbst `^21.0.4`.
+- *Migration:* `cms/src/migrations/20261224_130645_users_reset_password_requested_at.ts` ergänzt die Spalte `users.reset_password_requested_at`. Payload nutzt sie seit 3.90/3.91 für die Begrenzung von „Passwort vergessen“. Die Erstmigration entstand mit 3.89, die Dependabot-Updates im Oktober zogen keine Migration nach. Eine frisch migrierte Datenbank hätte die Spalte nicht gehabt.
+- *Ausnahmen:* Alle acht §14.5-Einträge aus `scripts/regel-ausnahmen.json` entfernt.
+- *Offen:* `esbuild` ≤ 0.24.2 (mittel) über `drizzle-kit`, ohne Fix upstream. Die Overrides müssen bei Updates der Elternpakete überprüft werden. Beides steht in `docs/OFFENE-PUNKTE.md` unter „Abhängigkeiten“. Die neue Migration ist nicht gegen eine echte Datenbank gelaufen.
+- *Nachweis:* `node scripts/check-audit.mjs` ohne Verstoß, `npm audit` Website 0, CMS nur die eine mittlere. Website: `npm run verify` grün; das gebaute CSS ist byte-gleich, und `svgo` liefert mit `css-select` 7 für Test-SVGs mit Selektoren dieselbe Ausgabe wie vorher. CMS: `npm ci`, `npx tsc --noEmit` und `npm run build` grün; `npx payload migrate:create --skip-empty` findet nach der neuen Migration keine Schemaänderung mehr.
+
 ### /warum-ramstein/deutschland/ mit Primärquellen neu geschrieben
 
 Die Seite enthielt unbelegte Aussagen: „etwa 50.000 US-Amerikaner“, Raketenabwehr, wirtschaftliche Abhängigkeit, Atomwaffen in Büchel als Tatsache. Als Quellen nannte sie nur zwei Startseiten (bundestag.de, deutschlandfunk.de).

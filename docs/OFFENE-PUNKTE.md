@@ -71,7 +71,6 @@ Hängt an der [Hosting-Entscheidung](#hosting-und-webserver). Festzulegen sind d
 - **Audit-Paket P6: Bildmaße und Bildformate.** Neun Bilder ohne `width`/`height` (§9.1), ein JPG über 200 KB ohne WebP/AVIF (§9.2). Abhilfe mit dem vorhandenen `sharp`.
 - **Audit-Paket P6: Kernargument-Übersicht ohne Quelle.** `src/content/warum-ramstein/index.md` hat keine Quellen (§4.2), wird aber nirgends gerendert. Inhalt mit `src/pages/warum-ramstein/index.astro` abgleichen, dann entfernen oder rendern.
 - **Betreiberentscheidung: Platzhalter in der Datenschutzerklärung.** `/datenschutz/` zeigt zweimal „[Bitte ergänzen]“ (§4.4), bis Hosting-Anbieter und Speicherdauer der Logs feststehen (siehe [Speicherdauer und Anonymisierung der Server-Logs](#speicherdauer-und-anonymisierung-der-server-logs)).
-- **Sicherheitslücken in CMS-Abhängigkeiten (Stand 2026-12-17).** `npm audit` in `cms/` meldet acht Advisories der Stufe „hoch“ (§14.5), alle indirekt über Payload 3: `undici` (GHSA-2m5v-pch6-74hx, GHSA-4w7w-5xrc-9h26, GHSA-qrxm-fqhp-jwvm, GHSA-xjj6-f33q-929c) und `ws` (GHSA-37g9-w4hg-h9qr) über `payload`, `happy-dom` (GHSA-834v-8h66-3h79, GHSA-c8p4-j97h-3vg8) über `@lexical/headless`, `dompurify` (GHSA-hrxw-jjj6-2g2j) über den Monaco-Editor von `@payloadcms/ui`. Die Ausnutzbarkeit ist nicht bewertet. Das CMS läuft noch nicht produktiv. Vor dem Produktivstart: Lock-Datei bzw. Payload aktualisieren (alle `@payloadcms/*` gleich), `cd cms && npm audit` erneut prüfen, erledigte Ausnahmen entfernen. Der CI-Job „Audit“ meldet jede neue hohe oder kritische Lücke.
 
 ### Freigabe-Lücken im CMS
 
@@ -178,9 +177,12 @@ Die Alerts #5–#7 zu `scripts/check-links.mjs` sind mit dessen Ersatz durch `sc
 
 ### Abhängigkeiten
 
-- **Dependabot-Alerts:** 25 offen (Stand 2026-12-17), keiner kritisch.
-  - Root-Projekt: 5 (3 mittel `css-what`; 1 mittel und 1 niedrig `postcss-selector-parser`).
-  - `cms/`: 20, davon 8 hoch (4× `undici`, 2× `happy-dom`, `ws`, `dompurify`; dieselben wie bei den Regel-Ausnahmen oben), 7 mittel (`undici`, `dompurify`, `semver`, `esbuild`), 5 niedrig (`dompurify`).
+- **Bekannte Sicherheitslücken (`npm audit`, Stand 2026-12-24):**
+  - Root-Projekt: keine.
+  - `cms/`: eine mittlere, `esbuild` ≤ 0.24.2 (GHSA-67mh-4wv8-2f99) über `drizzle-kit` → `@esbuild-kit/esm-loader`. Auch das neueste `drizzle-kit` hängt noch an diesem veralteten Paket. Die Lücke betrifft nur den Entwicklungsserver `esbuild serve`, den `drizzle-kit` nicht startet. Erledigt sich mit einem `drizzle-kit` ohne `@esbuild-kit`.
+- **Overrides:** Wo das Elternpaket die reparierte Version einer indirekten Abhängigkeit nicht zulässt, erzwingt `overrides` sie (Begründung im Änderungsprotokoll, 2026-12-24). Bei jedem Update des Elternpakets prüfen, ob der Override noch nötig ist, und ihn dann entfernen:
+  - `package.json`: `css-select` und `css-what` unter `svgo` (bis `svgo` selbst `css-select` 7 nutzt), `postcss-selector-parser` (bis `@tailwindcss/typography` ≥ 6.1.6 verlangt).
+  - `cms/package.json`: `dompurify` (bis `monaco-editor` ≥ 3.5.2 verlangt), `happy-dom` (bis `@payloadcms/richtext-lexical` ein `@lexical/headless` mit `happy-dom` 21 nutzt).
 - **Offene Dependabot-PRs:**
   - #17 Tailwind 4: Major-Update mit Migrationsaufwand. Tailwind 4 setzt Safari 16.4+, Chrome 111+ und Firefox 128+ voraus. Für `tailwindcss` selbst gibt es keinen Alert.
   - #19 TypeScript 7: Major-Update.
