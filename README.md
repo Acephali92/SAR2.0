@@ -1,66 +1,91 @@
 # Stopp Air Base Ramstein
 
-Statische Website der Friedensinitiative „Stopp Air Base Ramstein“ ([stoppramstein.de](https://stoppramstein.de)) — Dokumentationsarchiv und Kampagnenplattform für die Schließung der US Air Base Ramstein.
+[![CI](https://github.com/Acephali92/SAR2.0/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/Acephali92/SAR2.0/actions/workflows/ci.yml)
+[![Security](https://github.com/Acephali92/SAR2.0/actions/workflows/security.yml/badge.svg?branch=master)](https://github.com/Acephali92/SAR2.0/actions/workflows/security.yml)
 
-![Screenshot der Startseite](docs/screenshot.png)
+Neue Website der Friedensinitiative „Stopp Air Base Ramstein“. Sie sammelt belegte Argumente für die Schließung der US Air Base Ramstein, kündigt Aktionen an und zeigt Wege zum Mitmachen. Die Seite ist statisch, setzt keine Cookies und kommt ohne Tracking aus.
 
-![CI](https://github.com/Acephali92/SAR2.0/actions/workflows/ci.yml/badge.svg)
-![Astro](https://img.shields.io/badge/Astro-BC52EE?style=flat-square&logo=astro&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+**Ansehen:** [stoppramstein.statichost.page](https://stoppramstein.statichost.page/)
+
+![Startseite der Website](docs/screenshot.png)
 
 ## Status
 
-Online als Team-Vorschau auf statichost.eu; `stoppramstein.de` leitet vorübergehend dorthin um. Die Vorschau ist für Suchmaschinen gesperrt (`noindex`). Enthalten sind die Argumente unter „Warum Ramstein“, Analysen, Aktionen, die Mitmach-Seiten (Spenden, Mitgliedschaft, Ehrenamt, Aufruf) sowie Fakten, Presse, Über uns, Kontakt, Impressum und Datenschutz. Beiträge und Termine kommen noch aus Fixture-Dateien im Repository, weil das CMS nicht gehostet ist. Details: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#betriebsstand). Offene Punkte für die Redaktion: [`docs/REDAKTION-TODO.md`](docs/REDAKTION-TODO.md). Offene Punkte zu Technik und Betrieb: [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md).
+Stand: Dezember 2026
+
+| Bereich | Stand |
+|---|---|
+| Website | Online als Team-Vorschau, gebaut aus `master`. `stoppramstein.de` leitet vorübergehend dorthin um. |
+| Suchmaschinen | Gesperrt (`noindex`), bis das endgültige Hosting feststeht. |
+| Beiträge und Termine | Kommen aus Dateien im Repository (`src/content/_fixtures/`). |
+| Redaktionsoberfläche (CMS) | Entwickelt in `cms/`, noch nicht in Betrieb. |
+| Suche | Der Index wird gebaut, ein Suchfeld gibt es noch nicht. |
+
+Einzelheiten: [Betriebsstand](docs/DEPLOYMENT.md#betriebsstand). Was noch fehlt: [offene Punkte zu Technik und Betrieb](docs/OFFENE-PUNKTE.md) und [offene Punkte der Redaktion](docs/REDAKTION-TODO.md).
+
+## Was möchtest du tun?
+
+| Ich möchte … | Hier geht es weiter |
+|---|---|
+| einen Beitrag oder Termin schreiben | [Beiträge und Termine pflegen](docs/INHALTE-PFLEGEN.md). Bis das CMS läuft, trägt das Technikteam die Texte ein: [so geht es](CONTRIBUTING.md#beiträge-und-termine-ohne-cms). |
+| den Text einer festen Seite ändern | [Feste Seiten ändern](CONTRIBUTING.md#feste-seiten-ändern) |
+| am Code arbeiten | [Schnellstart](#schnellstart), dann [Code ändern](CONTRIBUTING.md#code-ändern) und das [Regelwerk](guidelines.md) |
+| verstehen, wie alles zusammenhängt | [Architektur](docs/ARCHITEKTUR.md) |
+| die Seite veröffentlichen oder betreiben | [Deployment](docs/DEPLOYMENT.md) |
+| am CMS arbeiten | [CMS-Anleitung](cms/README.md) |
+| nachlesen, was sich geändert hat | [Änderungsprotokoll](docs/AENDERUNGSPROTOKOLL.md) |
+
+KI-Assistenten lesen zuerst [`CLAUDE.md`](CLAUDE.md), die Kurzfassung des Regelwerks.
 
 ## Schnellstart
+
+Voraussetzungen: Git und Node.js ≥ 22.23.4. Mit nvm wählt `nvm use` die passende Version aus `.nvmrc`.
 
 ```bash
 git clone https://github.com/Acephali92/SAR2.0.git
 cd SAR2.0
-npm install
+npm ci
 npm run dev
 ```
 
-Dev-Server: `http://localhost:4321`. Voraussetzung: Node.js ≥ 22.23.4 (empfohlen: die Version aus `.nvmrc`, mit nvm per `nvm use`).
+Die Seite läuft dann unter `http://localhost:4321`. Ein CMS brauchst du dafür nicht: Die Meldung `PAYLOAD_URL nicht gesetzt` ist normal, Beiträge und Termine kommen aus den Dateien im Repository.
 
 ## Befehle
 
 | Befehl | Zweck |
 |--------|-------|
-| `npm run dev` | Entwicklungsserver |
-| `npm run build` | Produktions-Build nach `dist/` (inkl. Pagefind-Suchindex) |
-| `npm run preview` | Produktions-Build lokal ansehen |
-| `npm run typecheck` | TypeScript-/Schema-Prüfung |
-| `npm run check-docs` | Doku und Regelwerk prüfen: Versionen, Pfade, Befehle, Umgebungsvariablen, Regel ↔ Prüfung, Ausnahmen |
-| `npm run check-source` | Quelltext, Inhalte und Konfiguration gegen `guidelines.md` prüfen |
-| `npm run check-dist` | Build-Ausgabe prüfen: Links, CSP, SEO, statische Barrierefreiheit, Bilder, Skripte (nach `npm run build`) |
-| `npm run check-audit` | Bekannte Sicherheitslücken in Website und CMS (braucht Netz, läuft in der CI) |
-| `npm run verify` | check-docs + check-source + typecheck + build + check-dist — **vor jedem Commit ausführen** |
+| `npm run dev` | Entwicklungsserver starten |
+| `npm run build` | Seite nach `dist/` bauen, inklusive Suchindex |
+| `npm run preview` | Gebaute Seite lokal ansehen |
+| `npm run verify` | **Vor jedem Commit:** führt die nächsten vier Prüfungen und den Build aus |
+| `npm run check-docs` | Doku gegen den Code prüfen: Versionen, Pfade, Befehle, Links, Regeln |
+| `npm run check-source` | Quelltext, Inhalte und Konfiguration gegen das Regelwerk prüfen |
+| `npm run typecheck` | TypeScript und Content-Schemas prüfen |
+| `npm run check-dist` | Gebaute Seite prüfen: Links, CSP, SEO, Barrierefreiheit, Bilder (nach `npm run build`) |
+| `npm run check-audit` | Bekannte Sicherheitslücken in Website und CMS suchen (braucht Netz, läuft in der CI) |
 
-Jede Meldung der Prüfskripte nennt die Regel (z. B. `§7.4`) und den Ort. Die Regel steht unter derselben Nummer in [`guidelines.md`](guidelines.md); bewusste Ausnahmen nur in `scripts/regel-ausnahmen.json`.
+Befehle für das CMS laufen in `cms/`, siehe [CMS-Skripte](cms/README.md#scripts).
 
-## Stack
+Eine Meldung wie `§7.4` nennt die verletzte Regel. Sie steht unter derselben Nummer in [`guidelines.md`](guidelines.md).
 
-Astro 7.x (statische Ausgabe) · Tailwind CSS 3.x · Astro Content Collections mit Zod-Validierung · Pagefind-Suche · TypeScript (strict). Details: [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md). Exakte Versionen stehen nur in `package.json`, siehe [`guidelines.md`](guidelines.md) §2.2.
+`master` lässt sich nur über Pull Requests ändern. Wie das geht, steht unter [Pull Requests](CONTRIBUTING.md#pull-requests).
 
-Beiträge (Nachrichten/Analysen) und Termine sollen über eine selbst gehostete Redaktionsoberfläche gepflegt werden (Payload CMS 3 + PostgreSQL, eigenständiges Projekt in `cms/`, noch nicht in Betrieb). Sie fließen nur zur Build-Zeit in die statische Seite ein; die Website bleibt vollständig statisch und funktioniert auch bei einem CMS-Ausfall weiter. CMS-Befehle laufen in `cms/` bzw. mit `npm --prefix cms run <script>`, siehe [`cms/README.md`](cms/README.md#scripts).
+## Aufbau
 
-## Dokumentation
+| Ordner | Inhalt |
+|---|---|
+| `src/`, `public/` | Website: Astro 7.x, Tailwind CSS 3.x, TypeScript |
+| `src/content/` | Texte der festen Seiten als Markdown |
+| `cms/` | Redaktionsoberfläche: Payload CMS 3 mit PostgreSQL, eigenes npm-Projekt |
+| `scripts/` | Prüfskripte |
+| `deploy/` | Vorlagen für den Webserver |
+| `docs/` | Dokumentation |
+| `stoppramstein_content/` | Texte der alten Website, nur lesen |
 
-| Dokument | Inhalt |
-|----------|--------|
-| [`CLAUDE.md`](CLAUDE.md) | Verbindliche Kurzregeln für Code-Änderungen (Stack, Verbote, CSP) |
-| [`guidelines.md`](guidelines.md) | Alle Projektregeln, jede mit ihrer Prüfung |
-| [`docs/ARCHITEKTUR.md`](docs/ARCHITEKTUR.md) | Datenfluss, Komponenten, Content-Schema, Verzeichnisstruktur (mit Diagrammen) |
-| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | Betriebsstand, Build und Deploy, Team-Vorschau, CMS-Betrieb, Rebuild, Server-Vorlagen |
-| [`docs/INHALTE-PFLEGEN.md`](docs/INHALTE-PFLEGEN.md) | Anleitung für alle, die Beiträge und Termine schreiben, prüfen und veröffentlichen |
-| [`docs/REDAKTION-TODO.md`](docs/REDAKTION-TODO.md) | Für die Redaktion: unbelegte Aussagen, inhaltliche Lücken, offene redaktionelle Entscheidungen |
-| [`docs/OFFENE-PUNKTE.md`](docs/OFFENE-PUNKTE.md) | Technik und Betrieb: Anforderungsstatus, Betreiber-Entscheidungen, offene technische Punkte, bewusste Einschränkungen |
-| [`docs/AENDERUNGSPROTOKOLL.md`](docs/AENDERUNGSPROTOKOLL.md) | Erledigte Fehlerbehebungen, Sicherheitsfixes und Umbauten |
-| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Setup und Ablauf für Ehrenamtliche: feste Seiten ändern, Code ändern, Pull Requests |
-| [`cms/README.md`](cms/README.md) | Redaktionsoberfläche (Payload CMS 3): lokales Setup, Datenmodell, Scripts, Troubleshooting |
+Website und CMS sind getrennt. Die Website holt veröffentlichte Beiträge und Termine nur beim Bauen ab und läuft deshalb auch weiter, wenn das CMS ausfällt.
 
-## Lizenz / Kontakt
+## Kontakt und Lizenz
 
-Kontakt: `info@stoppramstein.de`. Rechtliche Angaben: [`/impressum/`](https://stoppramstein.de/impressum/).
+Kontakt: `info@stoppramstein.de` · [Impressum](https://stoppramstein.de/impressum/)
+
+Für Code und Inhalte ist noch keine Lizenz festgelegt. Bitte frag nach, bevor du etwas daraus weiterverwendest.
