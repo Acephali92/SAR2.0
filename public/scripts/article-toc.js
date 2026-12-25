@@ -1,6 +1,6 @@
 // Generate Table of Contents from headings
 document.addEventListener('DOMContentLoaded', () => {
-  const article = document.querySelector('.prose-custom');
+  const article = document.querySelector('[data-toc-quelle]');
   const toc = document.getElementById('toc');
 
   if (!article || !toc) return;
@@ -27,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     a.href = `#${heading.id}`;
     a.textContent = heading.textContent;
     a.className = `block text-content-secondary no-underline hover:text-content-primary transition-colors ${
-      heading.tagName === 'H3' ? 'pl-3 text-xs' : ''
+      heading.tagName === 'H3' ? 'pl-3 text-meta' : ''
     }`;
 
     li.appendChild(a);

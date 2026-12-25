@@ -82,13 +82,13 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
 
     <div class="container relative mx-auto -mt-12 px-4 pb-14 sm:-mt-16 md:pb-20 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:justify-end lg:py-28">
       <div class="max-w-2xl lg:max-w-md xl:max-w-xl">
-        <p class="mb-3 text-xs font-semibold uppercase tracking-[0.14em] text-white/90 sm:mb-4 sm:text-sm sm:tracking-[0.16em]">
+        <p class="mb-3 text-label text-white/90 sm:mb-4">
           {kicker.map((part, i) => <>{i > 0 && <>{' '}<span aria-hidden="true">·</span>{' '}</>}{part}</>)}
         </p>
-        <h1 id="hero-title" class="mb-4 text-balance text-4xl font-bold leading-[1.1] text-white sm:mb-6 md:text-5xl lg:text-4xl xl:text-6xl">
+        <h1 id="hero-title" class="mb-4 text-balance text-white sm:mb-6">
           {heading}
         </h1>
-        <p class="mb-6 text-base leading-relaxed text-slate-100 sm:mb-8 sm:text-lg">{lead}</p>
+        <p class="mb-6 text-lead text-slate-100 sm:mb-8">{lead}</p>
         <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
           <slot />
         </div>
@@ -100,7 +100,7 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
         <!-- Erscheint erst, wenn das Video läuft (hero-video.js tauscht `hidden` gegen `flex`). -->
         <div class="absolute bottom-5 right-5 z-10 hidden items-center gap-3" data-hero-video-controls>
           {video.nachweis && (
-            <p class="m-0 rounded bg-slate-950/70 px-2 py-0.5 text-[11px] leading-tight text-slate-200">
+            <p class="m-0 rounded bg-slate-950/70 px-2 py-0.5 text-meta text-slate-200">
               Video:{' '}
               {video.nachweisUrl ? (
                 <a href={video.nachweisUrl} target="_blank" rel="noopener noreferrer" class="text-slate-100 underline decoration-1 underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{video.nachweis}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
@@ -109,7 +109,7 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
           )}
           <button
             type="button"
-            class="inline-flex items-center gap-2 rounded-full bg-slate-950/70 px-4 py-2 text-sm font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-slate-950/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
+            class="inline-flex items-center gap-2 rounded-full bg-slate-950/70 px-4 py-2 text-ui font-semibold text-white ring-1 ring-white/30 transition-colors hover:bg-slate-950/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-white motion-reduce:transition-none"
             data-hero-video-toggle
           >
             <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" data-icon-pause set:html={icons.pause} />
@@ -127,14 +127,14 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
 
     <div class="container mx-auto px-4 pb-16 pt-24 md:pb-24 md:pt-32 lg:pb-28 lg:pt-36">
       <div class="max-w-3xl">
-        <p class="mb-5 text-xs font-semibold uppercase tracking-[0.14em] text-white/90 sm:text-sm sm:tracking-[0.16em]">
+        <p class="mb-5 text-label text-white/90">
           {kicker.map((part, i) => <>{i > 0 && <>{' '}<span aria-hidden="true">·</span>{' '}</>}{part}</>)}
         </p>
-        <h1 id="hero-title" class="mb-6 text-balance text-5xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-6xl xl:text-7xl">
+        <h1 id="hero-title" class="mb-6 text-balance text-display text-white">
           {heading}
         </h1>
         <div class="mb-8 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>
-        <p class="mb-8 max-w-2xl text-lg leading-relaxed text-slate-100 md:text-xl">{lead}</p>
+        <p class="mb-8 max-w-2xl text-lead text-slate-100">{lead}</p>
         <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
           <slot />
         </div>

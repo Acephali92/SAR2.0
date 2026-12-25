@@ -181,7 +181,7 @@ Die Alerts #5–#7 zu `scripts/check-links.mjs` sind mit dessen Ersatz durch `sc
   - Root-Projekt: keine.
   - `cms/`: eine mittlere, `esbuild` ≤ 0.24.2 (GHSA-67mh-4wv8-2f99) über `drizzle-kit` → `@esbuild-kit/esm-loader`. Auch das neueste `drizzle-kit` hängt noch an diesem veralteten Paket. Die Lücke betrifft nur den Entwicklungsserver `esbuild serve`, den `drizzle-kit` nicht startet. Erledigt sich mit einem `drizzle-kit` ohne `@esbuild-kit`.
 - **Overrides:** Wo das Elternpaket die reparierte Version einer indirekten Abhängigkeit nicht zulässt, erzwingt `overrides` sie (Begründung im Änderungsprotokoll, 2026-12-24). Bei jedem Update des Elternpakets prüfen, ob der Override noch nötig ist, und ihn dann entfernen:
-  - `package.json`: `css-select` und `css-what` unter `svgo` (bis `svgo` selbst `css-select` 7 nutzt), `postcss-selector-parser` (bis `@tailwindcss/typography` ≥ 6.1.6 verlangt).
+  - `package.json`: `css-select` und `css-what` unter `svgo` (bis `svgo` selbst `css-select` 7 nutzt).
   - `cms/package.json`: `dompurify` (bis `monaco-editor` ≥ 3.5.2 verlangt), `happy-dom` (bis `@payloadcms/richtext-lexical` ein `@lexical/headless` mit `happy-dom` 21 nutzt).
 - **Offene Dependabot-PRs:**
   - #17 Tailwind 4: Major-Update mit Migrationsaufwand. Tailwind 4 setzt Safari 16.4+, Chrome 111+ und Firefox 128+ voraus. Für `tailwindcss` selbst gibt es keinen Alert.
@@ -189,6 +189,10 @@ Die Alerts #5–#7 zu `scripts/check-links.mjs` sind mit dessen Ersatz durch `sc
   - Bei beiden schlägt `npm run check-docs` fehl, bis die Hauptversion in der Doku nachgezogen ist (`guidelines.md` §2.2).
 - **Payload-Pakete:** `payload` und alle `@payloadcms/*` brauchen dieselbe Version. Dependabot-Security-Updates heben nur Pakete mit Advisory. Wird der CI-Job „CMS“ bei so einem PR rot, die übrigen `@payloadcms/*` von Hand nachziehen.
 - **Semgrep-Image:** `semgrep/semgrep:<version>@sha256:…` in `.github/workflows/security.yml` deckt Dependabot nicht ab. Es muss von Hand aktualisiert werden.
+
+### Abstandssystem (Stufe 2 der Typografie)
+
+Schriften, Textrollen und Zeilenlänge sind verbindlich (`guidelines.md` §7.5 bis §7.7). Die Abstände folgen noch keinem Raster: In Vorlagen kommen fast alle Tailwind-Stufen vor, in Style-Blöcken auch 2, 6, 10, 14 und 18 px. Geplant als eigener Pull Request: ein 8-px-Raster (4 px nur für feine Abstände), benannte Abstände für Seitenrand, Abschnitte, Blöcke, Karten und Titel sowie eine neue Regel für Abstände in `guidelines.md` mit Prüfung in `scripts/check-source.mjs`.
 
 ### Titelbild im Artikel anzeigen
 
@@ -215,6 +219,6 @@ Diese Punkte sind so gewollt oder vorerst hingenommen:
 - **Migrationen nur im Docker-Image:** Die automatische Migration (`PAYLOAD_AUTO_MIGRATE=true`, `prodMigrations` in `cms/src/payload.config.ts`) läuft nur im Image. Trifft sie auf eine per Dev-„Push“ veränderte Datenbank (Markierung `dev`, `batch -1`), stellt Payload eine interaktive Rückfrage, und ohne Terminal hängt der Server. Produktiv daher nur eine frische oder ausschließlich per Migration gepflegte Datenbank verwenden (siehe [`cms/README.md`](../cms/README.md)).
 - **Build-Nutzer liest mehr als nötig:** Der API-Key des Astro-Builds kann die komplette Medienliste (auch Metadaten reiner Entwurfsbilder) und die Nutzerliste lesen. Der Loader braucht davon nur Bilder veröffentlichter Dokumente und die Autorennamen. Eine feinere Regel wäre deutlich aufwendiger, der Key ist ein Server-Geheimnis.
 - **Keine öffentliche Vorschau-URL:** Die Vorschau gibt es nur in der angemeldeten Redaktionsoberfläche. Ein teilbarer Link bräuchte SSR auf der öffentlichen Seite oder ein Token-Cookie, beides widerspricht der statischen, cookiefreien Architektur.
-- **Vorschau nicht pixelgenau:** Header und Footer der öffentlichen Seite fehlen, und IBM Plex ist in `cms/` nicht selbst gehostet (es greift der Fallback). Für Text, Bilder, Quellen und Verknüpfungen reicht das.
+- **Vorschau nicht pixelgenau:** Header und Footer der öffentlichen Seite fehlen, und Fira Sans und Vollkorn sind in `cms/` nicht selbst gehostet (es greift die Ersatzschrift des Systems). Für Text, Bilder, Quellen und Verknüpfungen reicht das.
 - **Medien ohne Versionen:** `Media` hat keine `versions`. Werden sie eingeschaltet, muss `canReadVersions` (oder eine Admin-Variante) auch dort an `access.readVersions` hängen.
 - **Übersetzungsfehler in Payload:** Die deutsche Oberfläche zeigt in der Versionsliste „Sortieren nach {{label}}“, ein nicht aufgelöster Platzhalter in Payload selbst.

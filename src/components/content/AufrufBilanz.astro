@@ -44,25 +44,19 @@ const icons = {
 <div class:list={['text-white', variant === 'section' && 'mx-auto max-w-content lg:grid lg:grid-cols-12 lg:items-start lg:gap-16']}>
   <div class:list={[variant === 'section' && 'lg:col-span-6']}>
   <!-- Stempel -->
-  <p class="mb-6 inline-flex -rotate-2 items-center gap-2 rounded border-2 border-amber-400/80 px-3 py-1.5 text-xs font-bold uppercase tracking-[0.2em] text-amber-300 sm:text-sm">
+  <p class="mb-6 inline-flex -rotate-2 items-center gap-2 rounded border-2 border-amber-400/80 px-3 py-1.5 text-label text-amber-300">
     <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />
     Erfolgreich abgeschlossen
   </p>
 
   <h2 id={headingId} class="m-0">
-    <span class:list={[
-      'block font-black leading-none tracking-tight tabular-nums text-white',
-      variant === 'band' ? 'text-6xl sm:text-7xl xl:text-8xl' : 'text-7xl sm:text-8xl lg:text-9xl',
-    ]}>{anzahl}</span>
-    <span class:list={[
-      'mt-3 block text-balance font-bold leading-tight text-white',
-      variant === 'band' ? 'text-2xl md:text-3xl' : 'text-3xl md:text-4xl',
-    ]}>
+    <span class="block text-display tabular-nums text-white">{anzahl}</span>
+    <span class="mt-3 block text-balance text-white">
       Unterschriften gegen den Drohnenkrieg
     </span>
   </h2>
 
-  <p class:list={['mt-4 max-w-2xl leading-relaxed text-slate-200', variant === 'band' ? 'text-base md:text-lg' : 'text-lg md:text-xl']}>
+  <p class="mt-4 max-w-zeile text-lead text-slate-200">
     So oft wurde unser Aufruf „{aufruf2015.titel}“ vom {datum(aufruf2015.beginn)} bis zum
     {datum(aufruf2015.ende)} unterzeichnet.
     <strong class="font-semibold text-amber-300">Danke!</strong>
@@ -83,16 +77,16 @@ const icons = {
       <!-- Kennzahlen -->
       <dl class="mt-10 grid max-w-3xl grid-cols-2 gap-6 border-t border-white/15 pt-8 sm:grid-cols-3">
         <div>
-          <dt class="text-sm text-slate-300">Laufzeit</dt>
-          <dd class="m-0 whitespace-nowrap text-3xl font-bold tabular-nums text-white">{laufzeitJahre} Jahre</dd>
+          <dt class="text-ui text-slate-300">Laufzeit</dt>
+          <dd class="m-0 whitespace-nowrap text-kennzahl text-white">{laufzeitJahre} Jahre</dd>
         </div>
         <div>
-          <dt class="text-sm text-slate-300">Erstunterzeichnende</dt>
-          <dd class="m-0 text-3xl font-bold tabular-nums text-white">{aufruf2015.erstunterzeichnende}</dd>
+          <dt class="text-ui text-slate-300">Erstunterzeichnende</dt>
+          <dd class="m-0 text-kennzahl text-white">{aufruf2015.erstunterzeichnende}</dd>
         </div>
         <div class="col-span-2 sm:col-span-1">
-          <dt class="text-sm text-slate-300">Zeitraum</dt>
-          <dd class="m-0 text-lg font-semibold tabular-nums text-white">{zeitraum}</dd>
+          <dt class="text-ui text-slate-300">Zeitraum</dt>
+          <dd class="m-0 text-h3 tabular-nums text-white">{zeitraum}</dd>
         </div>
       </dl>
     </>
@@ -104,19 +98,19 @@ const icons = {
       <!-- Jahresverlauf -->
       <figure class="max-w-3xl" aria-labelledby="bilanz-verlauf-title">
         <figcaption id="bilanz-verlauf-title" class="mb-6">
-          <span class="block text-lg font-semibold text-white">Unterschriften je Jahr</span>
-          <span class="block text-sm text-slate-300">2015 ab 30. Juli, 2026 bis 21. September</span>
+          <span class="block text-h3 text-white">Unterschriften je Jahr</span>
+          <span class="block text-ui text-slate-300">2015 ab 30. Juli, 2026 bis 21. September</span>
         </figcaption>
 
         <!-- Bildliche Darstellung; dieselben Werte stehen in der Tabelle darunter -->
         <ol class="m-0 grid h-56 list-none grid-cols-12 items-end gap-0.5 border-b border-slate-600 px-0 pb-0 pt-8 sm:h-64" aria-hidden="true">
           {aufruf2015.jahre.map((j) => (
             <li class="group relative m-0 flex h-full flex-col items-center justify-end">
-              <span class="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-white px-2 py-1 text-xs font-semibold text-slate-900 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 motion-reduce:transition-none">
+              <span class="pointer-events-none absolute -top-8 left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded bg-white px-2 py-1 text-meta font-semibold text-slate-900 opacity-0 shadow-lg transition-opacity group-hover:opacity-100 motion-reduce:transition-none">
                 {j.jahr}: {zahl(j.anzahl)}
               </span>
               {beschriftet.has(j.jahr) && (
-                <span class="mb-1 text-xs font-semibold tabular-nums text-slate-200 transition-opacity group-hover:opacity-0">{zahl(j.anzahl)}</span>
+                <span class="mb-1 text-meta font-semibold tabular-nums text-slate-200 transition-opacity group-hover:opacity-0">{zahl(j.anzahl)}</span>
               )}
               <span
                 class="block w-3 rounded-t-[4px] bg-amber-600 transition-colors group-hover:bg-amber-500 sm:w-5 md:w-6"
@@ -125,7 +119,7 @@ const icons = {
             </li>
           ))}
         </ol>
-        <ol class="m-0 mt-2 grid list-none grid-cols-12 gap-0.5 p-0 text-center text-xs tabular-nums text-slate-300" aria-hidden="true">
+        <ol class="m-0 mt-2 grid list-none grid-cols-12 gap-0.5 p-0 text-center text-meta tabular-nums text-slate-300" aria-hidden="true">
           {aufruf2015.jahre.map((j) => (
             <li class="m-0">
               <span class="sm:hidden">’{String(j.jahr).slice(2)}</span>
@@ -134,7 +128,7 @@ const icons = {
           ))}
         </ol>
 
-        <details class="group/tabelle mt-6 text-sm text-slate-200">
+        <details class="group/tabelle mt-6 text-ui text-slate-200">
           <summary class="cursor-pointer rounded font-semibold text-amber-300 hover:text-amber-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950">
             Zahlen als Tabelle
           </summary>
@@ -164,7 +158,7 @@ const icons = {
         </details>
       </figure>
 
-      <p class="mt-8 max-w-3xl text-sm leading-relaxed text-slate-400">
+      <p class="mt-8 max-w-zeile text-meta text-slate-400">
         Quelle: {aufruf2015.quelle}, Stand {datum(aufruf2015.ende)}. Veröffentlicht wird nur das
         Ergebnis, keine Namen.
       </p>

@@ -59,7 +59,7 @@ const initials = name
         loading="lazy"
       />
     ) : (
-      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-surface-700 text-lg font-semibold text-content-secondary">
+      <div class="flex h-16 w-16 items-center justify-center rounded-full bg-surface-700 text-h3 text-content-secondary">
         {initials}
       </div>
     )}
@@ -67,24 +67,24 @@ const initials = name
 
   <!-- Info -->
   <div class="flex-1 min-w-0">
-    <h3 class="font-semibold text-content-primary truncate">
+    <h3 class="text-content-primary truncate">
       {name}
     </h3>
 
     {role && (
-      <p class="text-sm text-accent-sky">
+      <p class="text-ui text-accent-sky">
         {role}
       </p>
     )}
 
     {organization && (
-      <p class="text-sm text-content-muted truncate">
+      <p class="text-meta text-content-muted truncate">
         {organization}
       </p>
     )}
 
     {bio && (
-      <p class="mt-2 text-sm text-content-secondary line-clamp-2">
+      <p class="mt-2 text-ui text-content-secondary line-clamp-2">
         {bio}
       </p>
     )}
@@ -92,7 +92,7 @@ const initials = name
     {email && (
       <a
         href={`mailto:${email}`}
-        class="mt-2 inline-flex items-center gap-1 text-sm text-content-muted hover:text-content-primary"
+        class="mt-2 inline-flex items-center gap-1 text-meta text-content-muted hover:text-content-primary"
       >
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />

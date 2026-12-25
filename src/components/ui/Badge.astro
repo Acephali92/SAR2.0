@@ -39,9 +39,9 @@ const variantStyles = {
 
 // Size styles
 const sizeStyles = {
-  sm: 'px-2 py-0.5 text-xs',
-  md: 'px-2.5 py-1 text-xs',
-  lg: 'px-3 py-1.5 text-sm',
+  sm: 'px-2 py-0.5 text-meta',
+  md: 'px-2.5 py-1 text-meta',
+  lg: 'px-3 py-1.5 text-ui',
 };
 
 // Rounded styles
@@ -51,7 +51,7 @@ const roundedStyles = {
 };
 
 const combinedStyles = [
-  'inline-flex items-center font-medium',
+  'inline-flex items-center font-semibold',
   variantStyles[variant],
   sizeStyles[size],
   roundedStyles[rounded],

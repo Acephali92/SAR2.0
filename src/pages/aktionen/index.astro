@@ -29,10 +29,10 @@ const pastEvents = events.filter(
   description="Friedenswochen, Demonstrationen, Workshops und mehr. Werde aktiv gegen die Air Base Ramstein."
 >
   <section class="mb-12">
-    <h1 class="mb-6 text-4xl font-bold text-balance md:text-5xl">
+    <h1 class="mb-6 text-balance">
       Aktionen & Veranstaltungen
     </h1>
-    <p class="max-w-2xl text-xl text-content-secondary">
+    <p class="max-w-2xl text-lead text-content-secondary">
       Sei dabei bei unseren Aktionen für den Frieden. Friedenswochen, Demonstrationen,
       Workshops und mehr – es gibt viele Möglichkeiten, aktiv zu werden.
     </p>
@@ -41,7 +41,7 @@ const pastEvents = events.filter(
   {
     upcomingEvents.length > 0 && (
       <section class="mb-16">
-        <h2 class="mb-6 text-2xl font-semibold">Kommende Veranstaltungen</h2>
+        <h2 class="mb-6">Kommende Veranstaltungen</h2>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {upcomingEvents.map((event: TerminEntry) => (
             <EventCard
@@ -63,7 +63,7 @@ const pastEvents = events.filter(
   {
     pastEvents.length > 0 && (
       <section>
-        <h2 class="mb-6 text-2xl font-semibold">Vergangene Veranstaltungen</h2>
+        <h2 class="mb-6">Vergangene Veranstaltungen</h2>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {pastEvents.map((event: TerminEntry) => (
             <EventCard
@@ -95,7 +95,7 @@ const pastEvents = events.filter(
       decoding="async"
       class="mx-auto mb-6 block h-auto w-24"
     />
-    <h2 class="mb-4 text-2xl font-semibold">Eigene Aktion organisieren?</h2>
+    <h2 class="mb-4">Eigene Aktion organisieren?</h2>
     <p class="mx-auto mb-6 max-w-xl text-content-secondary">
       Du möchtest eine eigene Aktion für den Frieden organisieren?
       Wir unterstützen dich mit Material und Vernetzung.

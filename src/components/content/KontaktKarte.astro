@@ -26,9 +26,9 @@ const href = subject ? `mailto:${email}?subject=${encodeURIComponent(subject)}` 
         <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" set:html={icons.mail} />
       </div>
       <div>
-        <h2 id="kontakt-title" class="mb-1 text-xl font-bold text-slate-900">{title}</h2>
+        <h2 id="kontakt-title" class="mb-1 text-h3 text-slate-900">{title}</h2>
         <p class="mb-2 text-slate-700">{text}</p>
-        <a href={href} target="_blank" rel="noopener noreferrer" class={`break-words text-lg ${textLink}`}>
+        <a href={href} target="_blank" rel="noopener noreferrer" class={`break-words text-lead ${textLink}`}>
           {email}
         </a>
       </div>

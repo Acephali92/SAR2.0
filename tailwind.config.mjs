@@ -3,6 +3,30 @@ export default {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
 
   theme: {
+    // Textrollen (guidelines.md §7.6) ersetzen die Größenstufen xs bis 9xl vollständig.
+    // Werte stehen als Variablen in src/styles/global.css; .stimme-lesen setzt einige davon um.
+    // Schriftfamilie und Schreibweise je Rolle: @layer components in global.css.
+    fontSize: {
+      display: ['var(--text-display)', { lineHeight: 'var(--text-display-zeile)', letterSpacing: '0', fontWeight: '800' }],
+      h1: ['var(--text-h1)', { lineHeight: 'var(--text-h1-zeile)', letterSpacing: '0', fontWeight: 'var(--text-h1-gewicht)' }],
+      h2: ['var(--text-h2)', { lineHeight: 'var(--text-h2-zeile)', letterSpacing: '0', fontWeight: 'var(--text-h2-gewicht)' }],
+      h3: ['var(--text-h3)', { lineHeight: 'var(--text-h3-zeile)', letterSpacing: '0', fontWeight: '600' }],
+      lead: ['var(--text-lead)', { lineHeight: 'var(--text-lead-zeile)', letterSpacing: '0' }],
+      body: ['var(--text-body)', { lineHeight: 'var(--text-body-zeile)', letterSpacing: '0' }],
+      ui: ['var(--text-ui)', { lineHeight: 'var(--text-ui-zeile)', letterSpacing: '0' }],
+      caption: ['var(--text-caption)', { lineHeight: 'var(--text-caption-zeile)', letterSpacing: '0' }],
+      meta: ['var(--text-meta)', { lineHeight: 'var(--text-meta-zeile)', letterSpacing: '0' }],
+      label: ['var(--text-label)', { lineHeight: 'var(--text-label-zeile)', letterSpacing: 'var(--text-label-laufweite)', fontWeight: '600' }],
+      kennzahl: ['var(--text-kennzahl)', { lineHeight: 'var(--text-kennzahl-zeile)', letterSpacing: '0', fontWeight: 'var(--text-kennzahl-gewicht)' }],
+    },
+
+    // Schnitte (guidelines.md §7.5): Fira Sans hat 400, 600 und 800, Vollkorn 400 und 600.
+    fontWeight: {
+      normal: '400',
+      semibold: '600',
+      extrabold: '800',
+    },
+
     extend: {
       // Custom color palette — values come from the CSS custom properties
       // defined in src/styles/global.css (single source of truth).
@@ -46,44 +70,15 @@ export default {
         },
       },
 
-      // IBM Plex font stack
+      // Schriftrollen (guidelines.md §7.5): Die Schriftlisten stehen nur in
+      // src/styles/global.css, hier wird nur auf die Variablen verwiesen.
       fontFamily: {
-        sans: [
-          'IBM Plex Sans',
-          'system-ui',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          'Segoe UI',
-          'Roboto',
-          'sans-serif',
-        ],
-        serif: [
-          'IBM Plex Serif',
-          'Georgia',
-          'Cambria',
-          'Times New Roman',
-          'serif',
-        ],
-        mono: [
-          'IBM Plex Mono',
-          'ui-monospace',
-          'SFMono-Regular',
-          'Consolas',
-          'monospace',
-        ],
-      },
-
-      // Typography scale (fluid)
-      fontSize: {
-        xs: ['clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem)', { lineHeight: '1.5' }],
-        sm: ['clamp(0.875rem, 0.8rem + 0.35vw, 1rem)', { lineHeight: '1.5' }],
-        base: ['clamp(1rem, 0.9rem + 0.5vw, 1.125rem)', { lineHeight: '1.7' }],
-        lg: ['clamp(1.125rem, 1rem + 0.6vw, 1.25rem)', { lineHeight: '1.6' }],
-        xl: ['clamp(1.25rem, 1.1rem + 0.75vw, 1.5rem)', { lineHeight: '1.5' }],
-        '2xl': ['clamp(1.5rem, 1.25rem + 1.25vw, 2rem)', { lineHeight: '1.4' }],
-        '3xl': ['clamp(1.875rem, 1.5rem + 1.875vw, 2.5rem)', { lineHeight: '1.3' }],
-        '4xl': ['clamp(2.25rem, 1.75rem + 2.5vw, 3rem)', { lineHeight: '1.2' }],
-        '5xl': ['clamp(3rem, 2rem + 5vw, 4rem)', { lineHeight: '1.1' }],
+        sans: 'var(--font-sans)',
+        serif: 'var(--font-serif)',
+        // Keine Webschrift: Code, IBAN und BIC nehmen die Monospace-Schrift des Systems
+        mono: 'var(--font-mono)',
+        parole: 'var(--font-parole)',
+        notiz: 'var(--font-notiz)',
       },
 
       // Spacing
@@ -96,8 +91,8 @@ export default {
       // Max widths for content
       maxWidth: {
         'content': '72rem',
-        'prose': '65ch',
-        'narrow': '45ch',
+        // Zeilenlänge für längeren Text (§7.7): etwa 70 Zeichen, in em der eigenen Schriftgröße
+        'zeile': 'var(--zeilenlaenge)',
       },
 
       // Border radius
@@ -126,7 +121,5 @@ export default {
     },
   },
 
-  plugins: [
-    require('@tailwindcss/typography'),
-  ],
+  plugins: [],
 };

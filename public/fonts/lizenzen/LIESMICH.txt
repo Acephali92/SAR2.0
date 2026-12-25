@@ -1,0 +1,33 @@
+Schriften auf stoppramstein.de
+==============================
+
+Alle Schriften sind selbst gehostet. Sie werden nicht von fremden Servern geladen.
+Die vollständigen Lizenztexte liegen in diesem Ordner.
+
+Vollkorn (Vollkorn-Regular, -Italic, -SemiBold)
+  Friedrich Althausen und The Vollkorn Project Authors
+  https://github.com/FAlthausen/Vollkorn-Typeface
+  SIL Open Font License 1.1, siehe Vollkorn-OFL.txt
+  Auf lateinische Zeichen zugeschnitten und als WOFF2 gespeichert.
+
+Fira Sans (FiraSans-Regular, -Italic, -SemiBold, -ExtraBold)
+  Carrois Corporate und Edenspiekermann; Copyright The Mozilla Foundation und Telefonica S.A.
+  „Fira Sans“ ist laut Schriftdatei eine Marke der Mozilla Corporation.
+  https://github.com/google/fonts/tree/main/ofl/firasans (Quelle: https://github.com/googlefonts/FiraGFVersion)
+  SIL Open Font License 1.1, siehe FiraSans-OFL.txt
+  Auf lateinische Zeichen zugeschnitten und als WOFF2 gespeichert, ohne Hinting und
+  ohne Mediävalziffern (die Seite nutzt nur die Standard-Versalziffern).
+
+Knewave (Knewave-Regular)
+  Tyler Finck
+  https://github.com/googlefonts/knewave
+  SIL Open Font License 1.1 mit Reserved Font Name „Knewave“, siehe Knewave-OFL.txt
+  Unverändert, nur WOFF2-komprimiert ohne Umbau der Tabellen (OFL-FAQ 2.2).
+  Entfallen ist nur die digitale Signatur (DSIG), die bei jeder Umwandlung ungültig wird.
+
+Permanent Marker (PermanentMarker-Regular)
+  Font Diner, Inc.
+  https://github.com/googlefonts/permanentmarker
+  Apache License 2.0, siehe PermanentMarker-Apache-2.0.txt
+  Änderung im Sinne von Abschnitt 4 (b): nur in das Format WOFF2 umgewandelt,
+  ohne Umbau der Tabellen. Glyphen und Namen sind unverändert.

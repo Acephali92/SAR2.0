@@ -149,6 +149,7 @@ const accent = accentClasses[config.accentColor];
   description={description}
   canonicalUrl={canonicalUrl}
   ogImage={ogImage}
+  stimme="lesen"
 >
   <div class="flex min-h-screen flex-col">
     <Header />
@@ -278,7 +279,7 @@ const accent = accentClasses[config.accentColor];
 
           <!-- Article Body -->
           <div
-            class="prose-argument"
+            class="prose-argument lesetext"
             data-accent={config.accentColor}
             data-vertiefung={vertiefungen.length > 0 ? JSON.stringify(vertiefungen) : undefined}
           >
@@ -378,10 +379,11 @@ const accent = accentClasses[config.accentColor];
   }
 
   .toc-label {
-    font-size: 0.6875rem;
+    font-size: var(--text-label);
+    line-height: var(--text-label-zeile);
+    letter-spacing: var(--text-label-laufweite);
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
     color: #94a3b8;
     margin-bottom: 0.875rem;
   }
@@ -395,10 +397,10 @@ const accent = accentClasses[config.accentColor];
   .toc-content :global(.toc-link) {
     display: block;
     padding: 0.375rem 0;
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #64748b;
     text-decoration: none;
-    line-height: 1.4;
     transition: color 0.15s ease;
   }
 
@@ -408,14 +410,13 @@ const accent = accentClasses[config.accentColor];
 
   .toc-content :global(.toc-link-sub) {
     padding-left: 0.75rem;
-    font-size: 0.75rem;
     color: #94a3b8;
     border-left: 1px solid #f1f5f9;
   }
 
   .toc-content :global(.toc-link.is-active) {
     color: #0f172a;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   /* Category-specific active colors */
@@ -442,14 +443,16 @@ const accent = accentClasses[config.accentColor];
   .toc-nummer {
     flex-shrink: 0;
     min-width: 1.75rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    line-height: 1.6;
+    font-family: var(--font-zahlen);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #64748b;
   }
 
   .toc-empty {
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #94a3b8;
     font-style: italic;
   }
@@ -461,7 +464,8 @@ const accent = accentClasses[config.accentColor];
     margin-top: 1.5rem;
     padding-top: 1.25rem;
     border-top: 1px solid #f1f5f9;
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #64748b;
     text-decoration: none;
     transition: color 0.15s ease;
@@ -499,8 +503,9 @@ const accent = accentClasses[config.accentColor];
     width: 100%;
     padding: 0.875rem 1rem;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-zeile);
+    font-weight: 600;
     color: #334155;
     cursor: pointer;
     list-style: none;
@@ -532,7 +537,8 @@ const accent = accentClasses[config.accentColor];
   .toc-mobile-content :global(.toc-mobile-link) {
     display: block;
     padding: 0.5rem 0;
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-zeile);
     color: #475569;
     text-decoration: none;
     border-bottom: 1px solid #f1f5f9;
@@ -544,7 +550,8 @@ const accent = accentClasses[config.accentColor];
 
   .toc-mobile-content :global(.toc-mobile-link-sub) {
     padding-left: 1rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #64748b;
   }
 
@@ -607,8 +614,9 @@ const accent = accentClasses[config.accentColor];
     padding: 0.375rem 0.75rem;
     border-radius: 9999px;
     border: 1px solid;
-    font-size: 0.75rem;
-    font-weight: 500;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
+    font-weight: 600;
     margin-bottom: 1rem;
   }
 
@@ -616,26 +624,24 @@ const accent = accentClasses[config.accentColor];
     flex-shrink: 0;
   }
 
+  /* Schrift, Größe und Stärke aus der Textrolle H1 (Stimme „Lesen“) */
   .article-title {
-    font-family: var(--font-serif);
-    font-size: clamp(1.75rem, 1.5rem + 1.25vw, 2.75rem);
-    font-weight: 400;
     color: #0f172a;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
     margin-bottom: 1rem;
   }
 
   .article-lead {
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    max-width: var(--zeilenlaenge);
+    font-family: var(--font-einleitung);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead-zeile);
     color: #475569;
-    line-height: 1.6;
-    max-width: 42rem;
   }
 
   .article-meta {
     margin-top: 1.25rem;
-    font-size: 0.875rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #94a3b8;
   }
 
@@ -657,9 +663,10 @@ const accent = accentClasses[config.accentColor];
   .dossier-kicker {
     margin-bottom: 1rem;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: var(--text-label);
+    line-height: var(--text-label-zeile);
+    letter-spacing: var(--text-label-laufweite);
     font-weight: 600;
-    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: #64748b;
   }
@@ -679,9 +686,10 @@ const accent = accentClasses[config.accentColor];
 
   .volltext-kicker {
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: var(--text-label);
+    line-height: var(--text-label-zeile);
+    letter-spacing: var(--text-label-laufweite);
     font-weight: 600;
-    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: #64748b;
   }
@@ -692,8 +700,9 @@ const accent = accentClasses[config.accentColor];
     border-radius: 0.375rem;
     background: #ffffff;
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
+    font-weight: 600;
     color: #334155;
     cursor: pointer;
   }
@@ -712,74 +721,9 @@ const accent = accentClasses[config.accentColor];
      Prose Styling
      ======================================== */
 
+  /* Schrift, Größe, Zeilenlänge, Überschriften, Absätze und Listen: .lesetext (global.css) */
   .prose-argument {
-    font-family: var(--font-serif);
-    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
-    line-height: 1.8;
     color: #334155;
-  }
-
-  .prose-argument :global(h2) {
-    font-family: var(--font-sans);
-    font-size: 1.5rem;
-    font-weight: 600;
-    color: #0f172a;
-    margin-top: 2.5rem;
-    margin-bottom: 1rem;
-    scroll-margin-top: 5rem;
-  }
-
-  .prose-argument :global(h3) {
-    font-family: var(--font-sans);
-    font-size: 1.125rem;
-    font-weight: 600;
-    color: #1e293b;
-    margin-top: 2rem;
-    margin-bottom: 0.75rem;
-    scroll-margin-top: 5rem;
-  }
-
-  .prose-argument :global(p) {
-    margin-bottom: 1.25rem;
-  }
-
-  .prose-argument :global(ul),
-  .prose-argument :global(ol) {
-    margin-bottom: 1.25rem;
-    padding-left: 1.5rem;
-  }
-
-  /* Aufzählungszeichen (der Tailwind-Preflight setzt list-style: none) */
-  .prose-argument :global(ul) {
-    list-style: disc;
-  }
-
-  .prose-argument :global(ol) {
-    list-style: decimal;
-  }
-
-  .prose-argument :global(li::marker) {
-    color: #64748b;
-  }
-
-  .prose-argument :global(li) {
-    margin-bottom: 0.5rem;
-  }
-
-  .prose-argument :global(strong) {
-    font-weight: 600;
-    color: #0f172a;
-  }
-
-  .prose-argument :global(a) {
-    color: #0369a1;
-    text-decoration: underline;
-    text-underline-offset: 2px;
-    transition: color 0.15s ease;
-  }
-
-  .prose-argument :global(a:hover) {
-    color: #0f172a;
   }
 
   .prose-argument :global(blockquote) {
@@ -823,7 +767,9 @@ const accent = accentClasses[config.accentColor];
   }
 
   .is-dossier .prose-argument > :global(p:first-child) {
-    font-size: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+    font-family: var(--font-einleitung);
+    font-size: var(--text-lead);
+    line-height: var(--text-lead-zeile);
     color: #1e293b;
   }
 
@@ -833,10 +779,6 @@ const accent = accentClasses[config.accentColor];
     margin-bottom: 1.25rem;
     padding-top: 2.5rem;
     border-top: 1px solid #e2e8f0;
-    font-family: var(--font-serif);
-    font-size: clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem);
-    font-weight: 400;
-    line-height: 1.2;
   }
 
   /* Wie .chapter-number auf /fakten/, aber Slate-500 statt Slate-400 (Kontrast AA) */
@@ -845,9 +787,10 @@ const accent = accentClasses[config.accentColor];
     display: block;
     margin-bottom: 0.75rem;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: var(--text-label);
+    line-height: var(--text-label-zeile);
+    letter-spacing: var(--text-label-laufweite);
     font-weight: 600;
-    letter-spacing: 0.15em;
     text-transform: uppercase;
     color: #64748b;
   }
@@ -864,8 +807,8 @@ const accent = accentClasses[config.accentColor];
   .is-dossier .prose-argument :global(blockquote p + p:last-child) {
     margin-top: 0.75rem;
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    line-height: 1.5;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #64748b;
   }
 
@@ -882,9 +825,9 @@ const accent = accentClasses[config.accentColor];
     gap: 0.625rem;
     padding: 0.75rem 1rem;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 500;
-    line-height: 1.4;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-zeile);
+    font-weight: 600;
     color: #0f172a;
     cursor: pointer;
     list-style: none;
@@ -948,11 +891,11 @@ const accent = accentClasses[config.accentColor];
     background: #ffffff;
     box-shadow: 0 10px 25px -8px rgb(15 23 42 / 0.25);
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     font-style: normal;
     font-weight: 400;
-    line-height: 1.5;
-    letter-spacing: normal;
+    letter-spacing: 0;
     text-align: left;
     text-transform: none;
     white-space: normal;
@@ -965,9 +908,10 @@ const accent = accentClasses[config.accentColor];
     justify-content: space-between;
     gap: 1rem;
     margin-bottom: 0.375rem;
-    font-size: 0.75rem;
+    font-size: var(--text-label);
+    line-height: var(--text-label-zeile);
+    letter-spacing: var(--text-label-laufweite);
     font-weight: 600;
-    letter-spacing: 0.1em;
     text-transform: uppercase;
     color: #64748b;
   }
@@ -980,7 +924,7 @@ const accent = accentClasses[config.accentColor];
     height: 1.75rem;
     margin: -0.375rem -0.5rem -0.375rem 0;
     border-radius: 0.25rem;
-    font-size: 1.125rem;
+    font-size: var(--text-h3);
     line-height: 1;
     color: #475569;
     cursor: pointer;
@@ -1008,20 +952,22 @@ const accent = accentClasses[config.accentColor];
 
   :global(.beleg-vorschau-titel) {
     display: block;
-    font-weight: 500;
+    font-weight: 600;
   }
 
   :global(.beleg-vorschau-host) {
     display: block;
     margin-top: 0.25rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #64748b;
   }
 
   :global(.beleg-vorschau-liste) {
     display: inline-block;
     margin-top: 0.75rem;
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
   }
 
   @media print {
@@ -1045,7 +991,8 @@ const accent = accentClasses[config.accentColor];
 
   .sources-title {
     font-family: var(--font-sans);
-    font-size: 1rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3-zeile);
     font-weight: 600;
     color: #0f172a;
     margin-bottom: 1rem;
@@ -1059,9 +1006,11 @@ const accent = accentClasses[config.accentColor];
 
   .source-item {
     display: flex;
+    max-width: var(--zeilenlaenge);
     gap: 0.5rem;
     padding: 0.375rem 0;
-    font-size: 0.875rem;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     scroll-margin-top: 5rem;
   }
 
@@ -1073,8 +1022,8 @@ const accent = accentClasses[config.accentColor];
   .source-number {
     color: #94a3b8;
     flex-shrink: 0;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-family: var(--font-zahlen);
+    font-variant-numeric: lining-nums tabular-nums;
   }
 
   .source-link {
@@ -1110,8 +1059,9 @@ const accent = accentClasses[config.accentColor];
     align-items: center;
     gap: 0.5rem;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-zeile);
+    font-weight: 600;
     color: #64748b;
     text-decoration: none;
     transition: color 0.15s ease;

@@ -31,7 +31,7 @@ Mehrere Angaben werden mit „;“ getrennt. `scripts/check-docs.mjs` stellt sic
 
 Die öffentliche Seite ist eine statische Website: Astro 7.x erzeugt beim Build HTML, CSS und wenige Skripte in `dist/`. Zur Laufzeit gibt es keinen Server-Code, keine Datenbank und keinen Zugriff auf das CMS. `astro.config.mjs` setzt `output: 'static'` und keinen Adapter.
 
-Stack: Astro 7.x, Tailwind CSS 3.x mit `@tailwindcss/typography`, TypeScript 5.x im strikten Modus, Pagefind 1.x für die Suche, selbst gehostete Schriften (IBM Plex) und Inline-SVG für Icons. Das Redaktionssystem (Payload CMS 3.x mit PostgreSQL) ist ein eigenständiges Projekt in `cms/` und liefert Inhalte nur zur Build-Zeit.
+Stack: Astro 7.x, Tailwind CSS 3.x, TypeScript 5.x im strikten Modus, Pagefind 1.x für die Suche, selbst gehostete Schriften (Fira Sans, Vollkorn, Knewave, Permanent Marker; §7.5) und Inline-SVG für Icons. Das Redaktionssystem (Payload CMS 3.x mit PostgreSQL) ist ein eigenständiges Projekt in `cms/` und liefert Inhalte nur zur Build-Zeit.
 
 **Prüfung:** automatisch – `scripts/check-source.mjs`
 
@@ -221,6 +221,61 @@ Die Seite hat nur ein helles Farbschema. Keine `dark:`-Klassen, kein `prefers-co
 
 **Prüfung:** automatisch – `scripts/check-source.mjs`
 
+### 7.5 Schriften und Schnitte
+
+Die Seite hat vier Schriftfamilien, alle selbst gehostet (§9.5):
+
+| Familie | Klasse | Wofür | Schnitte |
+|---------|--------|-------|----------|
+| Fira Sans | `font-sans` (Standard) | Oberfläche, Überschriften der Kampagnenseiten, Kennzahlen | 400, 400 kursiv, 600, 800 |
+| Vollkorn | `font-serif` | Titel, Einleitung und Lesetext der Lese-Seiten | 400, 400 kursiv, 600 |
+| Knewave | `font-parole` | kurze aktivistische Akzente | 400 |
+| Permanent Marker | `font-notiz` | handschriftliche Randnotizen | 400 |
+
+- **Zwei Stimmen:** `src/layouts/BaseLayout.astro` nimmt `stimme="kampagne"` (Standard) oder `stimme="lesen"`. Lese-Seiten sind Seiten, deren Hauptinhalt langer Text ist: Analysen, Argumente und Dossiers (`ArgumentLayout.astro`), Artikel (`ArticleLayout.astro`), `/fakten/`, Über uns, Presse, Kontakt, Impressum und Datenschutz. Auf ihnen setzt `.stimme-lesen` Titel, Einleitung und Lesetext in Vollkorn.
+- **Schnitte:** Gewichtsklassen gibt es nur als `font-normal`, `font-semibold` und `font-extrabold`. In Style-Blöcken steht `font-weight` nur als 400, 600, 800, `inherit` oder Variable. Für andere Stärken gibt es keine Datei; der Browser würde sie künstlich erzeugen oder auf einen anderen Schnitt ausweichen.
+- **Parole und Notiz** stehen ohne Gewichtsklasse und nie auf Lese-Seiten.
+- Code, IBAN und BIC nutzen die Monospace-Schrift des Systems (`font-mono`), ohne eigene Datei.
+
+**Prüfung:** automatisch – `scripts/check-source.mjs` (Klassen und Style-Blöcke), `scripts/check-dist.mjs` (Parole und Notiz auf Lese-Seiten)
+
+### 7.6 Textrollen
+
+Schriftgröße, Zeilenhöhe, Laufweite und Schnitt kommen aus einer Textrolle. Die Werte stehen einmal als Variablen in `src/styles/global.css`; `tailwind.config.mjs` macht daraus die Klassen `text-display` bis `text-kennzahl`. Die Größen wachsen per `clamp()` zwischen 390 und 1280 px Fensterbreite. „Lesen“ meint Werte der Stimme `lesen` (§7.5).
+
+| Rolle | Klasse | Wofür | Größe in px, 390 → 1280 | Zeilenhöhe | Schnitt |
+|-------|--------|-------|-------------------------|------------|---------|
+| Display | `text-display` | Plakatzeile im Hero der Kampagnenseiten, in Versalien | 40 → 72 | 0,95 | 800 |
+| H1 | `h1`, `text-h1` | Seitentitel | 36 → 56 | 1,1 | 800, Lesen 400 |
+| H2 | `h2`, `text-h2` | Abschnittstitel | 28 → 44, Lesen 26 → 36 | 1,15, Lesen 1,2 | 600, Lesen 400 |
+| H3 | `h3` bis `h6`, `text-h3` | Zwischentitel, Kartentitel | 20 → 24, Lesen 18 → 20 | 1,3 | 600 |
+| Lead | `text-lead` | Einleitung unter einem Titel | 18 → 24, Lesen 20 → 24 | 1,5 | 400 |
+| Body | Standard, `text-body` | Fließtext | 16 → 18, Lesetext Lesen 18 → 20 | 1,6, Lesetext Lesen 1,65 | 400 |
+| UI | `text-ui` | Navigation, Knöpfe, Formulare | 15 → 16 | 1,4 | 400 oder 600 |
+| Caption | `text-caption` | Bildunterschriften | 14 | 1,45 | 400 |
+| Meta | `text-meta` | Datum, Quellen, Inhaltsverzeichnis | 13 → 14 | 1,4 | 400 |
+| Label | `text-label` | Dachzeile, Kapitelnummer, in Versalien mit 0,16 em Laufweite | 12 | 1,3 | 600 |
+| Kennzahl | `text-kennzahl` | Zahlenkästen | 32 → 48 | 1 | 800, Lesen 600 |
+
+- Größe, Zeilenhöhe und Laufweite ändern sich nur über die Rolle. `text-xs` bis `text-9xl`, `text-[…]` mit einem Maß, `leading-*` und `tracking-*` gibt es nicht.
+- In Style-Blöcken steht `font-size` als `var(--text-…)`, relativ in `em` oder `%` oder als `inherit`; `line-height` als Variable, `1`, `normal` oder `inherit`; `letter-spacing` als Variable, `0`, `normal` oder `inherit`.
+- Die Laufweite ist 0, außer bei Label.
+- Keine Schrift ist kleiner als 12 px. Die kleinste Rolle ist Label mit 12 px; relative Größen in `em` oder `%` unterschreiten das nicht.
+- Fett im Text (`strong`, `b`) ist 600.
+
+**Prüfung:** automatisch – `scripts/check-source.mjs`; manuell – Review: relative Größen in `em` oder `%` nicht unter 12 px
+
+### 7.7 Zeilenlänge
+
+Langer Text hat 65 bis 75 Zeichen pro Zeile.
+
+- Fließtext, der über ein paar Zeilen hinausgeht, steht in einem Element mit der Klasse `lesetext` oder trägt `max-w-zeile`. Eigene Klassen in Style-Blöcken setzen `max-width: var(--zeilenlaenge)`.
+- `--zeilenlaenge` steht in `em`, damit die Zeichenzahl bei jeder Schriftgröße gleich bleibt: 35 em für Fira Sans, 33 em für Vollkorn auf Lese-Seiten. Im Browser gemessen ergibt das im Median 66 bis 72 Zeichen pro Zeile.
+- Keine Breiten in `ch` und kein `max-w-prose`: Die Null ist breiter als ein mittlerer Buchstabe, `65ch` ergibt 77 bis 88 Zeichen.
+- Bilder, Tabellen und Grafiken dürfen breiter sein als der Text.
+
+**Prüfung:** automatisch – `scripts/check-source.mjs` (Einheiten), `scripts/check-dist.mjs` (Absätze ab 300 Zeichen); manuell – Messung im Browser bei neuen Layouts (Zeichen pro Zeile bei 768 und 1280 px)
+
 ---
 
 ## 8. Barrierefreiheit
@@ -296,6 +351,9 @@ Ziele: Performance ≥ 90, Barrierefreiheit ≥ 95, Best Practices ≥ 95, SEO �
 
 Schriften liegen unter `public/fonts/`, nur als WOFF2, jede `@font-face`-Regel setzt `font-display: swap`. Keine Schriften von fremden Servern.
 
+- Stärke (`font-weight`) und Stil (`font-style`) jeder `@font-face`-Regel passen zur Datei, also zu `usWeightClass` und Kursiv-Bit in deren OS/2-Tabelle. So fällt eine Datei mit falschem Schnitt auf.
+- Für jede Schriftfamilie liegt die Lizenz in `public/fonts/lizenzen/` (Dateiname beginnt wie die Schriftdatei, z. B. `FiraSans-OFL.txt`). Herkunft und Bearbeitung stehen in `public/fonts/lizenzen/LIESMICH.txt`.
+
 **Prüfung:** automatisch – `scripts/check-dist.mjs`
 
 ---
@@ -313,7 +371,6 @@ Die Website hat nur diese direkten Abhängigkeiten, exakt gepinnt (ohne `^` oder
 | `@astrojs/sitemap` | Sitemap | `dependencies` | vorhanden |
 | `typescript` | Typprüfung, von `@astrojs/check` genutzt | `dependencies` | vorhanden |
 | `tailwindcss` | CSS-Framework | `dependencies` | vorhanden |
-| `@tailwindcss/typography` | Textformatierung (`prose`) | `dependencies` | vorhanden |
 | `autoprefixer` | PostCSS-Plugin für Tailwind CSS 3 | `dependencies` | vorhanden |
 | `pagefind` | Statischer Suchindex | `devDependencies` | vorhanden |
 | `sharp` | Bildverarbeitung (Favicons, Bildformate) | `devDependencies` | vorhanden |

@@ -52,11 +52,12 @@ const { grafik } = Astro.props;
   .gruppe-name {
     margin-bottom: 0.75rem;
     font-family: var(--font-sans);
-    font-size: 0.75rem;
+    font-size: var(--text-label);
     font-weight: 600;
-    letter-spacing: 0.12em;
+    letter-spacing: var(--text-label-laufweite);
     text-transform: uppercase;
     color: #64748b;
+    line-height: var(--text-label-zeile);
   }
 
   .orte-liste {
@@ -77,9 +78,10 @@ const { grafik } = Astro.props;
     gap: 0.5rem;
     margin-bottom: 0.25rem;
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
+    font-size: var(--text-ui);
     font-weight: 600;
     color: #0f172a;
+    line-height: var(--text-ui-zeile);
   }
 
   /* Schematischer Ortspunkt, Sky-600 (Kontrast 4,1:1 auf Weiß) */
@@ -95,14 +97,15 @@ const { grafik } = Astro.props;
   .ort-funktion {
     margin: 0 0 0.25rem 1rem;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.5;
+    font-size: var(--text-meta);
+    line-height: var(--text-meta-zeile);
     color: #334155;
   }
 
   .orte-legende {
     font-family: var(--font-sans);
-    font-size: 0.8125rem;
+    font-size: var(--text-meta);
     color: #64748b;
+    line-height: var(--text-meta-zeile);
   }
 </style>
