@@ -112,6 +112,14 @@ Die Regeln stehen in `guidelines.md` §7.5 (Schriften und Schnitte), §7.6 (Text
 - **Textrollen:** Für jede Rolle stehen in `src/styles/global.css` die Variablen `--text-<rolle>` und `--text-<rolle>-zeile`, bei einigen auch `-gewicht` oder `-laufweite`. `tailwind.config.mjs` ersetzt die Tailwind-Größen (`theme.fontSize`) durch die Rollen (`text-display` bis `text-kennzahl`) und die Stärken (`theme.fontWeight`) durch `normal`, `semibold` und `extrabold`. `h1` bis `h6` bekommen ihre Rolle in der Basisebene von `global.css`.
 - **Lesetext:** `.lesetext` in `global.css` setzt Schrift, Größe und Zeilenlänge (`--zeilenlaenge`, in em) sowie die Abstände der direkten Kinder: Absätze, Listen, Zwischentitel, Zitate. Markdown-Inhalte stehen in einem Element mit `lesetext`. Einzelne Absätze außerhalb davon begrenzt `max-w-zeile`.
 
+## Abstände
+
+Die Regel steht in `guidelines.md` §7.8: ein 8-px-Raster, 4 und 12 px nur für feine Abstände.
+
+- **Benannte Abstände:** `src/styles/global.css` setzt `--abstand-rand`, `--abstand-abschnitt`, `--abstand-block`, `--abstand-karten` und `--abstand-titel` und erhöht sie ab 768 und 1024 px Fensterbreite. `tailwind.config.mjs` macht daraus Abstandsklassen (`px-rand`, `py-abschnitt`, `mt-block`, `gap-karten`, `mb-titel`). Die Standardstufen von Tailwind bleiben erhalten, weil Größen wie `w-5` sie brauchen. Welche Stufen für Abstände erlaubt sind, prüft `scripts/check-source.mjs`.
+- **Seitenrand:** `.container` in `global.css` setzt den Rand mit `var(--abstand-rand)`. Vorlagen setzen am Container kein eigenes `px-*`. Die Kopfzeile, `ArgumentLayout.astro` und `/fakten/` haben eigene Breiten und nutzen denselben Abstand.
+- **Abschnitte:** Bänder über die volle Breite (eigener Hintergrund, Kampagnenseiten) haben oben und unten `abschnitt`, am `<section>` oder an dessen Container. Abschnitte innerhalb einer Textspalte (Über uns, Aktionen, Warum Ramstein) stehen 48 oder 64 px auseinander, wie die Zwischentitel im Lesetext. Kartenraster nutzen `gap-karten`; die Einleitung unter einem Titel folgt mit `mb-titel`.
+
 ## Request-Flow (statische Seite)
 
 ```mermaid

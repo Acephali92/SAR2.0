@@ -27,9 +27,9 @@ const formatDate = (date: Date) => {
   title="Analysen"
   description="Geopolitische Analysen und Hintergrundartikel zur Air Base Ramstein und internationaler Friedenspolitik."
 >
-  <div class="container mx-auto px-4 py-8 md:px-6 lg:py-12">
+  <div class="container mx-auto py-8 lg:py-12">
     <header class="mb-12 max-w-2xl">
-      <h1 class="mb-4">Analysen</h1>
+      <h1 class="mb-titel">Analysen</h1>
       <p class="text-lead text-content-secondary">
         Geopolitische Hintergründe und aktuelle Entwicklungen rund um die Air Base Ramstein,
         US-Militärpolitik und internationale Friedensbewegung.
@@ -37,14 +37,14 @@ const formatDate = (date: Date) => {
     </header>
 
     {sortedBeitraege.length > 0 ? (
-      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-karten md:grid-cols-2 lg:grid-cols-3">
         {sortedBeitraege.map((artikel: BeitragEntry) => (
           <article class="group rounded-lg border border-surface-700 bg-surface-800 p-6 transition-colors hover:border-surface-600">
             <a href={`/analysen/${artikel.id}/`} class="block">
               {artikel.data.tags && artikel.data.tags.length > 0 && (
                 <div class="mb-3 flex flex-wrap gap-2">
                   {artikel.data.tags.slice(0, 2).map((tag: string) => (
-                    <span class="rounded-full bg-surface-700 px-2 py-0.5 text-meta text-content-muted">
+                    <span class="rounded-full bg-surface-700 px-2 py-1 text-meta text-content-muted">
                       {tag}
                     </span>
                   ))}

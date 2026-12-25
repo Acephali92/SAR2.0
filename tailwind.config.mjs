@@ -81,18 +81,23 @@ export default {
         notiz: 'var(--font-notiz)',
       },
 
-      // Spacing
-      spacing: {
-        '18': '4.5rem',
-        '88': '22rem',
-        '128': '32rem',
-      },
-
       // Max widths for content
       maxWidth: {
         'content': '72rem',
         // Zeilenlänge für längeren Text (§7.7): etwa 70 Zeichen, in em der eigenen Schriftgröße
         'zeile': 'var(--zeilenlaenge)',
+      },
+
+      // Abstände (guidelines.md §7.8): Die Tailwind-Stufen bleiben, weil Größen (w-5, h-5) sie
+      // brauchen; für Abstände sind nur die Rasterstufen erlaubt (scripts/check-source.mjs).
+      // Dazu benannte Abstände, Werte je Fensterbreite in src/styles/global.css:
+      // px-rand, py-abschnitt, mt-block, gap-karten, mb-titel
+      spacing: {
+        rand: 'var(--abstand-rand)',
+        abschnitt: 'var(--abstand-abschnitt)',
+        block: 'var(--abstand-block)',
+        karten: 'var(--abstand-karten)',
+        titel: 'var(--abstand-titel)',
       },
 
       // Border radius

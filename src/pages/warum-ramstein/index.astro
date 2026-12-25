@@ -63,7 +63,7 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
   <!-- Hero Section with Image -->
   <section class="mb-12 grid gap-8 lg:grid-cols-2 lg:items-center">
     <div>
-      <h1 class="mb-6 text-slate-900 text-balance">
+      <h1 class="mb-titel text-slate-900 text-balance">
         Warum Stopp Air Base Ramstein?
       </h1>
       <p class="text-lead text-slate-600">
@@ -99,7 +99,7 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
   </section>
 
   <!-- Topic Cards with Images -->
-  <section class="grid gap-6 md:grid-cols-2">
+  <section class="grid gap-karten md:grid-cols-2">
     {
       topics.map((topic: TopicEntry) => {
         const config = categoryConfig[topic.data.category] || {
@@ -163,7 +163,7 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
       />
     </picture>
     <div>
-      <h2 class="mb-4 text-slate-900">Unsere Forderung</h2>
+      <h2 class="mb-titel text-slate-900">Unsere Forderung</h2>
       <p class="mx-auto mb-6 max-w-xl text-lead text-slate-700 md:mx-0">
         Von deutschem Boden darf nie wieder Krieg ausgehen!
       </p>

@@ -152,7 +152,7 @@ const heroSlides: Array<{
               <a
                 href={slide.ctaHref}
                 class:list={[
-                  'hero-cta inline-flex items-center gap-3 rounded-full px-10 py-5 text-h3 text-white no-underline shadow-2xl transition-all duration-300 hover:scale-110 md:px-12 md:py-6',
+                  'hero-cta inline-flex items-center gap-3 rounded-full px-8 py-4 text-h3 text-white no-underline shadow-2xl transition-all duration-300 hover:scale-110 md:px-12 md:py-6',
                   slide.ctaColor === 'cyan'
                     ? 'bg-brand-cyan hover:bg-brand-cyan-hover hover:shadow-[0_20px_50px_-12px_rgb(var(--color-brand-cyan)/0.5)]'
                     : 'bg-brand-red hover:bg-brand-red-hover hover:shadow-[0_20px_50px_-12px_rgb(var(--color-brand-red)/0.5)]'
@@ -216,12 +216,12 @@ const heroSlides: Array<{
 
   <!-- Erfolgsband: erster Aufruf abgeschlossen, Hinweis auf den neuen Aufruf (Vorstandsbeschluss) -->
   <section
-    class="relative isolate overflow-hidden bg-slate-950 py-16 md:py-20"
+    class="relative isolate overflow-hidden bg-slate-950 py-abschnitt"
     aria-labelledby="bilanz-band-title"
   >
     <div class="pointer-events-none absolute -left-40 -top-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -bottom-40 -right-40 -z-10 h-[28rem] w-[28rem] rounded-full bg-brand-red/20 blur-3xl" aria-hidden="true"></div>
-    <div class="container mx-auto px-4 md:px-6">
+    <div class="container mx-auto">
       <div class="grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
         <div class="lg:col-span-7">
           <AufrufBilanz variant="band" headingId="bilanz-band-title" />
@@ -232,13 +232,13 @@ const heroSlides: Array<{
   </section>
 
   <!-- Key Facts Section -->
-  <section class="py-20 md:py-28">
-    <div class="container mx-auto px-4 md:px-6">
+  <section class="py-abschnitt">
+    <div class="container mx-auto">
       <h2 class="mb-12 text-center text-slate-900">Warum Ramstein?</h2>
-      <div class="grid gap-8 md:grid-cols-2 lg:grid-cols-3">
+      <div class="grid gap-karten md:grid-cols-2 lg:grid-cols-3">
         <!-- Fact Card: Drone Warfare -->
         <article class="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-          <div class="mb-5 inline-flex rounded-xl bg-amber-100 p-3 text-amber-600">
+          <div class="mb-4 inline-flex rounded-xl bg-amber-100 p-3 text-amber-600">
             <svg aria-hidden="true" class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
             </svg>
@@ -261,7 +261,7 @@ const heroSlides: Array<{
 
         <!-- Fact Card: Environment -->
         <article class="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-          <div class="mb-5 inline-flex rounded-xl bg-emerald-100 p-3 text-emerald-600">
+          <div class="mb-4 inline-flex rounded-xl bg-emerald-100 p-3 text-emerald-600">
             <svg aria-hidden="true" class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
@@ -284,7 +284,7 @@ const heroSlides: Array<{
 
         <!-- Fact Card: International Law -->
         <article class="group rounded-2xl border border-slate-200 bg-white p-8 shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1">
-          <div class="mb-5 inline-flex rounded-xl bg-red-100 p-3 text-red-600">
+          <div class="mb-4 inline-flex rounded-xl bg-red-100 p-3 text-red-600">
             <svg aria-hidden="true" class="h-8 w-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 6l3 1m0 0l-3 9a5.002 5.002 0 006.001 0M6 7l3 9M6 7l6-2m6 2l3-1m-3 1l-3 9a5.002 5.002 0 006.001 0M18 7l3 9m-3-9l-6-2m0-2v2m0 16V5m0 16H9m3 0h3" />
             </svg>
@@ -310,14 +310,14 @@ const heroSlides: Array<{
 
   <!-- Next Event Section: entfällt, wenn kein Termin ansteht -->
   {naechsteAktion && (
-    <section class="bg-gradient-to-r from-amber-50 to-orange-50 py-16 md:py-20">
-      <div class="container mx-auto px-4 md:px-6">
+    <section class="bg-gradient-to-r from-amber-50 to-orange-50 py-abschnitt">
+      <div class="container mx-auto">
         <div class="flex flex-col items-center gap-8 text-center md:flex-row md:justify-between md:text-left">
           <div>
             <p class="mb-2 text-label text-amber-600">
               Nächste Aktion
             </p>
-            <h2 class="mb-2 text-slate-900">{naechsteAktion.data.title}</h2>
+            <h2 class="mb-titel text-slate-900">{naechsteAktion.data.title}</h2>
             <p class="text-lead text-slate-600">
               {formatTerminDatum(naechsteAktion.data.startDate, naechsteAktion.data.endDate)}
               · {naechsteAktion.data.location.city ?? naechsteAktion.data.location.name}
@@ -325,7 +325,7 @@ const heroSlides: Array<{
           </div>
           <a
             href={`/aktionen/${naechsteAktion.id}/`}
-            class="inline-flex items-center gap-2 rounded-full bg-amber-500 px-10 py-4 text-h3 text-white no-underline shadow-lg transition-all duration-300 hover:bg-amber-400 hover:shadow-xl hover:scale-105"
+            class="inline-flex items-center gap-2 rounded-full bg-amber-500 px-8 py-4 text-h3 text-white no-underline shadow-lg transition-all duration-300 hover:bg-amber-400 hover:shadow-xl hover:scale-105"
           >
             Mehr erfahren
           </a>
@@ -335,10 +335,10 @@ const heroSlides: Array<{
   )}
 
   <!-- Call to Action Section -->
-  <section class="py-20 md:py-28">
-    <div class="container mx-auto px-4 text-center md:px-6">
-      <h2 class="mb-4 text-slate-900">Unterstütze die Kampagne</h2>
-      <p class="mx-auto mb-10 max-w-xl text-lead text-slate-600">
+  <section class="py-abschnitt">
+    <div class="container mx-auto text-center">
+      <h2 class="mb-titel text-slate-900">Unterstütze die Kampagne</h2>
+      <p class="mx-auto mb-8 max-w-xl text-lead text-slate-600">
         Gemeinsam können wir ein Zeichen setzen. Unterzeichne den Aufruf, werde
         Mitglied oder unterstütze uns mit einer Spende.
       </p>
@@ -368,14 +368,14 @@ const heroSlides: Array<{
   <!-- Documentary Section (two-click player, see VideoConsent.astro) -->
   <section
     id="film"
-    class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 py-20 text-white md:py-28"
+    class="relative overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-800 py-abschnitt text-white"
     aria-labelledby="film-title"
   >
     <div class="pointer-events-none absolute -right-40 -top-40 h-[28rem] w-[28rem] rounded-full bg-brand-red/20 blur-3xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -bottom-48 -left-40 h-[28rem] w-[28rem] rounded-full bg-sky-500/10 blur-3xl" aria-hidden="true"></div>
 
-    <div class="container relative mx-auto px-4 md:px-6">
-      <div class="grid items-center gap-10 lg:grid-cols-5 lg:gap-14">
+    <div class="container relative mx-auto">
+      <div class="grid items-center gap-block lg:grid-cols-5">
         <VideoConsent
           class="lg:col-span-3"
           embedSrc={film.odyseeEmbed}
@@ -394,10 +394,10 @@ const heroSlides: Array<{
           <p class="mb-3 text-label text-red-400">
             Dokumentarfilm · {film.year}
           </p>
-          <h2 id="film-title" class="mb-2 text-white">{film.title}</h2>
+          <h2 id="film-title" class="mb-titel text-white">{film.title}</h2>
           <p class="mb-6 text-lead text-slate-300">Ein Film von {film.director}</p>
 
-          <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-1.5 text-ui font-semibold text-amber-300">
+          <p class="mb-6 inline-flex items-center gap-2 rounded-full border border-amber-400/40 bg-amber-400/10 px-4 py-2 text-ui font-semibold text-amber-300">
             <svg class="h-4 w-4 flex-none" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 21h8m-4-4v4m-5-17h10v5a5 5 0 01-10 0V4zM7 6H4a3 3 0 003 4m10-4h3a3 3 0 01-3 4" />
             </svg>
@@ -432,7 +432,7 @@ const heroSlides: Array<{
               href={film.nuoflixUrl}
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-2 rounded-full bg-brand-red px-7 py-3 font-semibold text-white no-underline shadow-lg transition-all duration-200 hover:bg-brand-red-hover hover:shadow-xl focus-ring"
+              class="inline-flex items-center gap-2 rounded-full bg-brand-red px-8 py-3 font-semibold text-white no-underline shadow-lg transition-all duration-200 hover:bg-brand-red-hover hover:shadow-xl focus-ring"
             >
               Auf NuoFlix ansehen
               <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

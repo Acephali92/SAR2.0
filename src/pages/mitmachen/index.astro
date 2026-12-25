@@ -120,7 +120,7 @@ const icons = {
     <main id="main-content" class="flex-1">
       <!-- Hero Section: poster style as on the homepage (black uppercase type, red bar), no decoration -->
       <section class="relative overflow-hidden bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-white" aria-labelledby="hero-heading">
-        <div class="relative container mx-auto px-4 pt-16 pb-24 md:pt-24 md:pb-32 lg:pt-28 lg:pb-36 lg:grid lg:grid-cols-12 lg:items-end lg:gap-12">
+        <div class="relative container mx-auto pt-16 pb-24 md:pt-24 md:pb-32 lg:grid lg:grid-cols-12 lg:items-end lg:gap-12">
           <div class="lg:col-span-7">
             <p class="mb-6 text-label text-slate-300">
               Gemeinsam für den Frieden
@@ -140,7 +140,7 @@ const icons = {
           </div>
 
           <!-- Impact stats: the signatures as the poster figure, the other two below -->
-          <dl class="mt-12 border-t border-white/15 pt-8 lg:col-span-5 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+          <dl class="mt-12 border-t border-white/15 pt-8 lg:col-span-5 lg:mt-0 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">
             <div class="flex flex-col-reverse">
               <dt class="mt-3 text-body text-slate-300">Unterschriften <span class="whitespace-nowrap">2015–2026</span></dt>
               <dd class="m-0 text-display tabular-nums text-white">{zahl(aufruf2015.unterschriften)}</dd>
@@ -167,10 +167,10 @@ const icons = {
       </section>
 
       <!-- Engagement Options -->
-      <section class="py-16 md:py-24 bg-white" aria-labelledby="engagement-heading">
-        <div class="container mx-auto px-4">
+      <section class="py-abschnitt bg-white" aria-labelledby="engagement-heading">
+        <div class="container mx-auto">
           <div class="text-center mb-12 md:mb-16">
-            <h2 id="engagement-heading" class="text-slate-900 mb-4">
+            <h2 id="engagement-heading" class="text-slate-900 mb-titel">
               So können Sie helfen
             </h2>
             <p class="text-lead text-slate-600 max-w-2xl mx-auto">
@@ -179,7 +179,7 @@ const icons = {
             </p>
           </div>
 
-          <div class="grid gap-6 md:gap-8 md:grid-cols-2 max-w-5xl mx-auto">
+          <div class="grid gap-karten md:grid-cols-2 max-w-5xl mx-auto">
             {sortedEntries.map((entry: CollectionEntry<'mitmachen'>, index: number) => (
                 <a
                   href={`/mitmachen/${entry.id}/`}
@@ -197,7 +197,7 @@ const icons = {
                     <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent"></div>
 
                     <!-- Badge -->
-                    <div class={`absolute top-4 left-4 px-3 py-1.5 rounded-full text-ui font-semibold ${ctaConfig[entry.data.ctaType].bgColor} ${ctaConfig[entry.data.ctaType].color} ${ctaConfig[entry.data.ctaType].borderColor} border`}>
+                    <div class={`absolute top-4 left-4 px-3 py-2 rounded-full text-ui font-semibold ${ctaConfig[entry.data.ctaType].bgColor} ${ctaConfig[entry.data.ctaType].color} ${ctaConfig[entry.data.ctaType].borderColor} border`}>
                       {ctaConfig[entry.data.ctaType].badge}
                     </div>
 
@@ -237,10 +237,10 @@ const icons = {
 
       <!-- Quick Actions Banner -->
       <section class="bg-gradient-to-r from-sky-600 to-sky-700 text-white">
-        <div class="container mx-auto px-4 py-10 md:py-12">
+        <div class="container mx-auto py-8 md:py-12">
           <div class="flex flex-col lg:flex-row items-center justify-between gap-6 text-center lg:text-left">
             <div>
-              <h2 class="mb-2 text-white">
+              <h2 class="mb-titel text-white">
                 Direkt loslegen?
               </h2>
               <p class="text-sky-100 text-lead">
@@ -270,11 +270,11 @@ const icons = {
       </section>
 
       <!-- Why Engage Section -->
-      <section class="py-16 md:py-24 bg-slate-50" aria-labelledby="why-engage-heading">
-        <div class="container mx-auto px-4">
+      <section class="py-abschnitt bg-slate-50" aria-labelledby="why-engage-heading">
+        <div class="container mx-auto">
           <div class="max-w-5xl mx-auto">
             <div class="text-center mb-12 md:mb-16">
-              <h2 class="text-slate-900 mb-4">
+              <h2 class="text-slate-900 mb-titel">
                 Warum Ihr Engagement wichtig ist
               </h2>
               <p class="text-lead text-slate-600 max-w-2xl mx-auto">
@@ -282,7 +282,7 @@ const icons = {
               </p>
             </div>
 
-            <div class="grid md:grid-cols-3 gap-8">
+            <div class="grid md:grid-cols-3 gap-karten">
               <!-- Card 1 -->
               <div class="bg-white rounded-2xl p-8 shadow-sm border border-slate-100 hover:shadow-lg hover:border-slate-200 transition-all duration-300">
                 <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-100 to-amber-50 flex items-center justify-center mb-6">
@@ -345,7 +345,7 @@ const icons = {
 
       <!-- Quote Section: poster style -->
       <section class="bg-slate-900 text-white" aria-label="Zitat">
-        <div class="container mx-auto px-4 pt-10 pb-14 md:pt-14 md:pb-20">
+        <div class="container mx-auto pt-abschnitt pb-block">
           <figure class="max-w-4xl mx-auto">
             <blockquote class="mb-8 border-l-0 pl-0 text-h2 font-extrabold uppercase not-italic text-white">
               „Von deutschem Boden darf nie wieder Krieg ausgehen. Gemeinsam kämpfen wir für eine friedlichere Welt.“
@@ -360,9 +360,9 @@ const icons = {
 
       <!-- Contact Section -->
       <section class="bg-slate-900 text-white" aria-labelledby="contact-heading">
-        <div class="container mx-auto px-4 pb-14 md:pb-20">
-          <div class="max-w-4xl mx-auto border-t border-white/10 pt-12 md:pt-14">
-            <h2 id="contact-heading" class="mb-4 text-white">
+        <div class="container mx-auto pb-abschnitt">
+          <div class="max-w-4xl mx-auto border-t border-white/10 pt-block">
+            <h2 id="contact-heading" class="mb-titel text-white">
               Haben Sie Fragen?
             </h2>
             <p class="max-w-2xl text-lead text-slate-300 mb-6">

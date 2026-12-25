@@ -121,7 +121,7 @@ const closingImage: MitmachenBild = {
 
 // Ohne JavaScript ausgeblendet (`hidden`); copy-text.js tauscht `hidden` gegen `inline-flex`.
 const copyButton =
-  'hidden items-center gap-1.5 rounded border border-white/30 px-2.5 py-1 text-ui font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none';
+  'hidden items-center gap-2 rounded border border-white/30 px-3 py-1 text-ui font-semibold text-white transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 motion-reduce:transition-none';
 const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber}, IBAN ${iban}, Verwendungszweck „${spendenkonto.verwendungszweck}“`;
 ---
 
@@ -151,8 +151,8 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
       <!-- ================================================================
            Was Ihre Spende bewirkt
            ================================================================ -->
-      <section class="py-16 md:py-24" aria-labelledby="wofuer-title">
-        <div class="container mx-auto max-w-content px-4">
+      <section class="py-abschnitt" aria-labelledby="wofuer-title">
+        <div class="container mx-auto max-w-content">
           <div class="grid gap-6 lg:grid-cols-12 lg:gap-12">
             <div class="lg:col-span-5">
               <p class="mb-3 text-label text-brand-red">Wofür wir Spenden einsetzen</p>
@@ -160,13 +160,13 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
                 Was Ihre Spende bewirkt
               </h2>
             </div>
-            <p class="text-lead text-slate-700 lg:col-span-7 lg:pt-9">
+            <p class="text-lead text-slate-700 lg:col-span-7 lg:pt-8">
               Jede kleine und große Spende hilft, die Aktionen der Kampagne erfolgreich zu gestalten. Die Kampagne ist
               unabhängig. Damit das so bleibt, braucht sie Menschen, die ihre Arbeit aus eigener Überzeugung mittragen.
             </p>
           </div>
 
-          <ol class="mt-12 grid list-none gap-10 p-0 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">
+          <ol class="mt-block grid list-none gap-block p-0 md:grid-cols-3">
             {pillars.map((pillar, i) => (
               <li class="m-0 border-t-2 border-slate-900 pt-6">
                 <span class="mb-3 block text-label tabular-nums text-brand-red" aria-hidden="true">
@@ -178,7 +178,7 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
             ))}
           </ol>
 
-          <p class="mt-12 max-w-zeile border-l-2 border-slate-300 pl-5 text-slate-700 md:mt-16">
+          <p class="mt-12 max-w-zeile border-l-2 border-slate-300 pl-6 text-slate-700 md:mt-16">
             <strong class="font-semibold text-slate-900">Regelmäßig unterstützen?</strong>
             Wer die Kampagne dauerhaft fördern möchte, kann Fördermitglied im Verein werden:
             <a href="/mitmachen/mitglied-werden/" class={textLink}>Mitglied werden</a>.
@@ -193,18 +193,18 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
            ================================================================ -->
       <section
         id="spendenkonto"
-        class="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-16 md:py-24"
+        class="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-abschnitt"
         aria-labelledby="so-title"
       >
-        <div class="container mx-auto max-w-content px-4">
+        <div class="container mx-auto max-w-content">
           <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div class="min-w-0 lg:col-span-6">
               <p class="mb-3 text-label text-brand-red">Per Überweisung</p>
-              <h2 id="so-title" class="mb-10 text-slate-900">So spenden Sie</h2>
+              <h2 id="so-title" class="mb-8 text-slate-900">So spenden Sie</h2>
 
-              <ol class="list-none space-y-10 p-0">
+              <ol class="list-none space-y-8 p-0">
                 {steps.map((step, i) => (
-                  <li class="m-0 grid grid-cols-[auto_1fr] gap-x-5">
+                  <li class="m-0 grid grid-cols-[auto_1fr] gap-x-4">
                     <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-semibold text-white" aria-hidden="true">{i + 1}</span>
                     <div>
                       <h3 class="mb-2 text-slate-900">{step.title}</h3>
@@ -220,11 +220,11 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
               <div class="rounded-lg bg-slate-900 p-6 text-white shadow-xl sm:p-8 lg:sticky lg:top-28">
                 <h3 id="konto-title" class="mb-6 text-label text-slate-300">Spendenkonto</h3>
                 <dl class="divide-y divide-white/15">
-                  <div class="pb-5">
+                  <div class="pb-4">
                     <dt class="mb-1 text-ui text-slate-300">Kontoinhaber</dt>
                     <dd class="m-0 text-h3">{spendenkonto.inhaber}</dd>
                   </div>
-                  <div class="py-5">
+                  <div class="py-4">
                     <dt class="mb-1 text-ui text-slate-300">IBAN</dt>
                     <dd class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                       <span class="font-mono text-h3 tabular-nums">{ibanHaelften.map((teil, i) => <>{i > 0 && ' '}<span class="inline-block whitespace-nowrap">{teil}</span></>)}</span>
@@ -234,11 +234,11 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
                       </button>
                     </dd>
                   </div>
-                  <div class="py-5">
+                  <div class="py-4">
                     <dt class="mb-1 text-ui text-slate-300">BIC</dt>
                     <dd class="m-0 font-mono text-h3">{spendenkonto.bic}</dd>
                   </div>
-                  <div class="pt-5">
+                  <div class="pt-4">
                     <dt class="mb-1 text-ui text-slate-300">Verwendungszweck</dt>
                     <dd class="m-0 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
                       <span class="text-h3">{spendenkonto.verwendungszweck}</span>
@@ -253,7 +253,7 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
                 <p class="sr-only" aria-live="polite" data-copy-status></p>
 
                 <!-- GiroCode: ab md direkt sichtbar, auf dem Handy aufklappbar (dort scannt man ihn selten vom selben Gerät) -->
-                <figure class="m-0 mt-6 hidden items-center gap-5 border-t border-white/15 pt-6 md:flex">
+                <figure class="m-0 mt-6 hidden items-center gap-6 border-t border-white/15 pt-6 md:flex">
                   <img src={spendenkonto.girocode} width="144" height="144" alt={giroCodeAlt} class="h-36 w-36 flex-shrink-0 rounded bg-white p-1" loading="lazy" decoding="async" />
                   <figcaption class="text-ui text-slate-300">
                     <span class="mb-1 block font-semibold text-white">GiroCode</span>
@@ -277,7 +277,7 @@ const giroCodeAlt = `GiroCode für eine Überweisung an ${spendenkonto.inhaber},
           </div>
 
           <!-- Gut zu wissen (aus Markdown) -->
-          <div class="mt-16 border-t border-slate-200 pt-12 md:mt-20">
+          <div class="mt-block border-t border-slate-200 pt-block">
             <h2 class="mb-2 text-slate-900">Gut zu wissen</h2>
             <article class="lesetext text-slate-700">
               <Content />
