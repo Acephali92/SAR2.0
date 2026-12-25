@@ -27,6 +27,8 @@ interface Props {
   showBreadcrumbs?: boolean;
   /** Seite nicht indexieren (z. B. 404), ohne Canonical und nicht in der Sitemap */
   noIndex?: boolean;
+  /** Stimme der Seite (§7.6): 'lesen' für Seiten, deren Hauptinhalt langer Text ist */
+  stimme?: 'kampagne' | 'lesen';
 }
 
 const {
@@ -38,6 +40,7 @@ const {
   heroOverlap = false,
   showBreadcrumbs = false,
   noIndex = false,
+  stimme = 'kampagne',
 } = Astro.props;
 ---
 
@@ -47,6 +50,7 @@ const {
   canonicalUrl={canonicalUrl}
   ogImage={ogImage}
   noIndex={noIndex}
+  stimme={stimme}
 >
   <div class:list={['flex min-h-screen flex-col', heroOverlap && 'hero-overlap']}>
     <Header />

@@ -55,7 +55,6 @@ const lock = (project) => readJson(projects[project].lock);
 const TOOLS = [
   { name: 'Astro', aliases: ['Astro'], version: () => dep('root', 'astro') },
   { name: 'Tailwind CSS', aliases: ['Tailwind CSS', 'Tailwind'], version: () => dep('root', 'tailwindcss') },
-  { name: '@tailwindcss/typography', aliases: ['@tailwindcss/typography'], version: () => dep('root', '@tailwindcss/typography') },
   { name: 'TypeScript', aliases: ['TypeScript'], version: () => dep('root', 'typescript') },
   { name: 'Pagefind', aliases: ['Pagefind'], version: () => dep('root', 'pagefind') },
   { name: 'sharp', aliases: ['sharp'], version: () => dep('root', 'sharp') },
@@ -65,8 +64,8 @@ const TOOLS = [
 ];
 // Dieselben Namen wie die aliases oben, längere Varianten zuerst.
 // „Astro 7“, „Astro 7.x“, „Astro-7-Standard“, „Payload-Stand (3.89)“; nicht „@astrojs“
-const PROSE_REGEX = /(?<![\w@/.-])(@tailwindcss\/typography|Tailwind CSS|Payload CMS|TypeScript|Tailwind|Pagefind|Next\.js|Payload|Astro|sharp|Vite)(?:[ -]|-Stand \(|-Version \(| \()(\d+(?:\.\d+)*(?:\.x)?)(?![\d.])/g;
-const CELL_REGEX = /^(?:@tailwindcss\/typography|Tailwind CSS|Payload CMS|TypeScript|Tailwind|Pagefind|Next\.js|Payload|Astro|sharp|Vite)$/;
+const PROSE_REGEX = /(?<![\w@/.-])(Tailwind CSS|Payload CMS|TypeScript|Tailwind|Pagefind|Next\.js|Payload|Astro|sharp|Vite)(?:[ -]|-Stand \(|-Version \(| \()(\d+(?:\.\d+)*(?:\.x)?)(?![\d.])/g;
+const CELL_REGEX = /^(?:Tailwind CSS|Payload CMS|TypeScript|Tailwind|Pagefind|Next\.js|Payload|Astro|sharp|Vite)$/;
 const VERSION_CELL = /^\d+(?:\.\d+)*(?:\.x)?$/;
 const NODE_REGEX = /\bNode\.js\s*(≥|>=)?\s*(\d+(?:\.\d+)*)(?:\.x)?/g;
 

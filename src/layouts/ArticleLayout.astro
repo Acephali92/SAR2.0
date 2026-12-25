@@ -73,6 +73,7 @@ const readingTime = '5 Min. Lesezeit';
   description={description}
   canonicalUrl={canonicalUrl}
   ogImage={ogImage || image?.src}
+  stimme="lesen"
 >
   <div class="flex min-h-screen flex-col">
     <Header />
@@ -80,13 +81,13 @@ const readingTime = '5 Min. Lesezeit';
     <main id="main-content" class="flex-1">
       <article class="container mx-auto px-4 py-8 md:px-6 lg:py-12">
         <!-- Article Header -->
-        <header class="mx-auto mb-8 max-w-prose lg:mb-12">
+        <header class="lesetext mx-auto mb-8 lg:mb-12">
           <!-- Tags -->
           {
             tags.length > 0 && (
               <div class="mb-4 flex flex-wrap gap-2">
                 {tags.map((tag) => (
-                  <span class="rounded-full bg-surface-800 px-3 py-1 text-xs font-medium text-content-secondary">
+                  <span class="rounded-full bg-surface-800 px-3 py-1 text-meta font-semibold text-content-secondary">
                     {tag}
                   </span>
                 ))}
@@ -95,17 +96,17 @@ const readingTime = '5 Min. Lesezeit';
           }
 
           <!-- Title -->
-          <h1 class="mb-4 text-3xl font-bold text-balance md:text-4xl lg:text-5xl">
+          <h1 class="mb-4 text-balance">
             {title}
           </h1>
 
           <!-- Description / Lead -->
-          <p class="mb-6 text-lg text-content-secondary md:text-xl">
+          <p class="mb-6 text-lead text-content-secondary">
             {description}
           </p>
 
           <!-- Meta Information -->
-          <div class="flex flex-wrap items-center gap-4 text-sm text-content-muted">
+          <div class="flex flex-wrap items-center gap-4 text-meta text-content-muted">
             {
               author && (
                 <span class="flex items-center gap-1">
@@ -141,15 +142,15 @@ const readingTime = '5 Min. Lesezeit';
         <!-- Article Content -->
         <div class="lg:grid lg:grid-cols-[1fr_250px] lg:gap-12">
           <!-- Main Content -->
-          <div class="prose-custom mx-auto max-w-prose font-serif">
+          <div class="lesetext mx-auto" data-toc-quelle>
             <slot />
 
             <!-- Sources Section -->
             {
               sources.length > 0 && (
                 <section class="mt-12 border-t border-surface-700 pt-8">
-                  <h2 class="mb-4 font-sans text-lg font-semibold">Quellen</h2>
-                  <ol class="list-decimal space-y-2 pl-4 text-sm">
+                  <h2 class="mb-4 text-h3">Quellen</h2>
+                  <ol class="list-decimal space-y-2 pl-4 text-ui">
                     {sources.map((source) => (
                       <li>
                         <a
@@ -174,7 +175,7 @@ const readingTime = '5 Min. Lesezeit';
             {
               relatedTermine.length > 0 && (
                 <aside class="mt-12 rounded-lg border border-surface-700 bg-surface-800 p-6">
-                  <h2 class="mb-3 font-sans text-lg font-semibold">Verknüpfter Termin</h2>
+                  <h2 class="mb-3 text-h3">Verknüpfter Termin</h2>
                   <ul class="space-y-2">
                     {relatedTermine.map((termin) => (
                       <li>
@@ -193,10 +194,10 @@ const readingTime = '5 Min. Lesezeit';
           <aside class="hidden lg:block">
             <div class="sticky top-20">
               <nav class="rounded-lg border border-surface-700 bg-surface-800 p-4" aria-label="Inhaltsverzeichnis">
-                <h2 class="mb-3 text-sm font-semibold uppercase tracking-wider text-content-muted">
+                <h2 class="mb-3 text-label text-content-muted">
                   Inhalt
                 </h2>
-                <div id="toc" class="space-y-2 text-sm">
+                <div id="toc" class="space-y-2 text-ui">
                   <!-- ToC is populated by JavaScript -->
                   <p class="text-content-muted italic">Wird geladen...</p>
                 </div>
@@ -206,7 +207,7 @@ const readingTime = '5 Min. Lesezeit';
               <div class="mt-6 space-y-3">
                 <button
                   type="button"
-                  class="flex w-full items-center justify-center gap-2 rounded-md border border-surface-700 px-4 py-2 text-sm font-medium text-content-secondary transition-colors hover:bg-surface-800 hover:text-content-primary"
+                  class="flex w-full items-center justify-center gap-2 rounded-md border border-surface-700 px-4 py-2 text-ui font-semibold text-content-secondary transition-colors hover:bg-surface-800 hover:text-content-primary"
                   data-copy-link
                 >
                   <svg aria-hidden="true" class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -222,11 +223,11 @@ const readingTime = '5 Min. Lesezeit';
         <!-- Tags Footer -->
         {
           tags.length > 0 && (
-            <footer class="mx-auto mt-12 max-w-prose border-t border-surface-700 pt-8">
+            <footer class="lesetext mx-auto mt-12 border-t border-surface-700 pt-8">
               <div class="flex flex-wrap items-center gap-2">
-                <span class="text-sm text-content-muted">Themen:</span>
+                <span class="text-meta text-content-muted">Themen:</span>
                 {tags.map((tag) => (
-                  <span class="rounded-full border border-surface-700 px-3 py-1 text-xs font-medium text-content-secondary">
+                  <span class="rounded-full border border-surface-700 px-3 py-1 text-meta font-semibold text-content-secondary">
                     {tag}
                   </span>
                 ))}
@@ -245,57 +246,8 @@ const readingTime = '5 Min. Lesezeit';
 <script type="module" src="/scripts/copy-link.js"></script>
 
 <style>
-  /* Prose styling for article content */
-  .prose-custom :global(h2) {
-    @apply mt-10 mb-4 text-2xl font-semibold font-sans;
-  }
-
-  .prose-custom :global(h3) {
-    @apply mt-8 mb-3 text-xl font-semibold font-sans;
-  }
-
-  .prose-custom :global(p) {
-    @apply mb-6;
-  }
-
-  .prose-custom :global(ul),
-  .prose-custom :global(ol) {
-    @apply mb-6 pl-6;
-  }
-
-  .prose-custom :global(li) {
-    @apply mb-2;
-  }
-
-  .prose-custom :global(blockquote) {
-    @apply border-l-4 border-accent-amber pl-4 italic text-content-secondary my-6;
-  }
-
-  .prose-custom :global(a) {
-    @apply text-accent-sky underline underline-offset-2 hover:text-content-primary;
-  }
-
-  .prose-custom :global(strong) {
-    @apply font-semibold text-content-primary;
-  }
-
-  .prose-custom :global(code) {
-    @apply bg-surface-800 px-1.5 py-0.5 rounded text-sm font-mono;
-  }
-
-  .prose-custom :global(pre) {
-    @apply bg-surface-800 p-4 rounded-lg overflow-x-auto my-6;
-  }
-
-  .prose-custom :global(img) {
-    @apply rounded-lg my-6;
-  }
-
-  .prose-custom :global(figure) {
-    @apply my-8;
-  }
-
-  .prose-custom :global(figcaption) {
-    @apply text-sm text-content-muted mt-2 text-center;
+  /* Bilder im Artikel mit runden Ecken; Abstände regelt .lesetext (global.css) */
+  .lesetext :global(img) {
+    border-radius: 0.5rem;
   }
 </style>

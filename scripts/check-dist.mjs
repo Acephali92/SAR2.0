@@ -11,7 +11,8 @@
  */
 
 import { readdirSync, readFileSync, statSync, existsSync } from 'fs';
-import { relative, sep } from 'path';
+import { basename, dirname, relative, sep } from 'path';
+import { brotliDecompressSync } from 'zlib';
 import { ausnahmen, createReporter, guidelineSections, backticked, markdownTable, isMain, readText, repoPath } from './lib/regelwerk.mjs';
 
 const DIST = repoPath('dist');
@@ -135,6 +136,85 @@ function resources(page) {
   return out;
 }
 
+// Gesamtes CSS des Builds: Dateien unter dist/ und <style>-Blöcke der Seiten
+let cssCache;
+const allCss = () =>
+  (cssCache ??= walk()
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(f, 'utf8'))
+    .concat(pages().flatMap((p) => [...p.html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1])))
+    .join('\n'));
+
+// Klassen, deren CSS-Regel die Zeilenlänge begrenzt (max-width: var(--zeilenlaenge)), z. B. lesetext,
+// max-w-zeile oder tafel-text. Maßgeblich ist der letzte Teil jedes Selektors.
+function zeilenKlassen() {
+  const klassen = new Set();
+  for (const m of allCss().matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+    if (!/max-width:\s*var\(--zeilenlaenge\)/.test(m[2])) continue;
+    for (const selektor of m[1].split(',')) {
+      const letzter = selektor.trim().split(/[\s>+~]+/).pop() ?? '';
+      for (const k of letzter.matchAll(/\.((?:\\.|[\w-])+)/g)) klassen.add(k[1].replace(/\\(.)/g, '$1'));
+    }
+  }
+  return klassen;
+}
+
+// Jedes <p> eines HTML-Abschnitts mit sichtbarem Text und den Klassen aller Vorfahren (inklusive sich selbst)
+const LEERE_ELEMENTE = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr']);
+function* absaetze(html) {
+  const stapel = [];
+  for (const m of html.matchAll(/<(\/?)([a-z][a-z0-9-]*)\b([^>]*?)(\/?)>/gi)) {
+    const [, zu, roh, attrs, selbst] = m;
+    const name = roh.toLowerCase();
+    if (!zu) {
+      if (!LEERE_ELEMENTE.has(name) && !selbst) stapel.push({ name, klassen: (parseAttrs(attrs).class ?? '').split(/\s+/).filter(Boolean), start: m.index + m[0].length });
+      continue;
+    }
+    let i = stapel.length - 1;
+    while (i >= 0 && stapel[i].name !== name) i--;
+    if (i < 0) continue;
+    if (name === 'p') yield { text: textOf(html.slice(stapel[i].start, m.index)), klassen: stapel.slice(0, i + 1).flatMap((e) => e.klassen) };
+    stapel.length = i;
+  }
+}
+
+// usWeightClass und Kursiv-Bit aus der OS/2-Tabelle einer WOFF2-Datei. Die Tabellen liegen hintereinander
+// in einem Brotli-Strom; OS/2 wird nie transformiert (WOFF2-Spezifikation, Abschnitt 5).
+function woff2Os2(buf) {
+  if (buf.toString('latin1', 0, 4) !== 'wOF2') throw new Error('keine WOFF2-Datei');
+  if (buf.toString('latin1', 4, 8) === 'ttcf') throw new Error('Schriftsammlungen werden nicht unterstützt');
+  const anzahl = buf.readUInt16BE(12);
+  const komprimiert = buf.readUInt32BE(20);
+  let pos = 48;
+  const base128 = () => {
+    let wert = 0;
+    for (let i = 0; i < 5; i++) {
+      const b = buf[pos++];
+      wert = wert * 128 + (b & 0x7f);
+      if (!(b & 0x80)) return wert;
+    }
+    throw new Error('UIntBase128 zu lang');
+  };
+  const tabellen = [];
+  for (let i = 0; i < anzahl; i++) {
+    const flags = buf[pos++];
+    const index = flags & 0x3f;
+    const version = flags >> 6;
+    const tag = index === 63 ? buf.toString('latin1', pos, (pos += 4)) : ({ 6: 'OS/2', 10: 'glyf', 11: 'loca' }[index] ?? `#${index}`);
+    const laenge = base128();
+    // glyf und loca sind mit Version 0 transformiert, alle anderen mit Version ungleich 0
+    const transformiert = tag === 'glyf' || tag === 'loca' ? version !== 3 : version !== 0;
+    tabellen.push({ tag, laenge: transformiert ? base128() : laenge });
+  }
+  const daten = brotliDecompressSync(buf.subarray(pos, pos + komprimiert));
+  let offset = 0;
+  for (const t of tabellen) {
+    if (t.tag === 'OS/2') return { gewicht: daten.readUInt16BE(offset + 4), kursiv: Boolean(daten.readUInt16BE(offset + 62) & 1) };
+    offset += t.laenge;
+  }
+  throw new Error('OS/2-Tabelle fehlt');
+}
+
 // ---------- Prüfungen ----------
 
 const ZIELGRUPPEN_ABSCHNITT = '§16.1';
@@ -143,6 +223,7 @@ const PLATZHALTER = /lorem ipsum|\[bitte ergänzen\]|platzhalter|\btodo\b|\bxxx\
 const RASTER = /\.(jpe?g|png|webp|avif|gif)$/i;
 const BILDGRENZE = 200 * 1024;
 const JS_BUDGET = 50 * 1024;
+const LANGER_ABSATZ = 300;
 
 export const PRUEFUNGEN = [
   {
@@ -182,6 +263,36 @@ export const PRUEFUNGEN = [
         }
         for (const m of page.visible.matchAll(/<[a-z][\w-]*\b[^>]*\s(on[a-z]+)\s*=/gi)) report('§6.2', page.url, `Event-Attribut ${m[1]}= verstößt gegen script-src 'self'.`);
         for (const m of page.visible.matchAll(/\s(?:href|src|action|formaction)\s*=\s*["']\s*javascript:/gi)) report('§6.2', page.url, `javascript:-Adresse „${m[0].trim()}“.`);
+      }
+    },
+  },
+  {
+    regel: '§7.5',
+    titel: 'Parole und Notiz nicht auf Lese-Seiten',
+    run(report) {
+      for (const page of pages()) {
+        const body = tags(page.html, 'body')[0];
+        if (!(body?.attrs.class ?? '').split(/\s+/).includes('stimme-lesen')) continue;
+        const gefunden = new Set();
+        for (const m of page.visible.matchAll(/\sclass="([^"]*)"/g)) {
+          for (const k of m[1].split(/\s+/)) if (/^(?:[\w-]+:)*font-(parole|notiz)$/.test(k)) gefunden.add(k);
+        }
+        for (const k of gefunden) report('§7.5', page.url, `${k} auf einer Lese-Seite (stimme="lesen").`);
+      }
+    },
+  },
+  {
+    regel: '§7.7',
+    titel: 'Lange Absätze mit begrenzter Zeilenlänge',
+    run(report) {
+      const begrenzt = zeilenKlassen();
+      for (const k of ['lesetext', 'max-w-zeile']) if (!begrenzt.has(k)) report('§7.7', '/', `Keine CSS-Regel setzt .${k} auf max-width: var(--zeilenlaenge).`);
+      for (const page of pages()) {
+        const main = /<main\b[\s\S]*<\/main>/i.exec(page.visible)?.[0] ?? '';
+        for (const { text, klassen } of absaetze(main)) {
+          if (text.length < LANGER_ABSATZ || klassen.some((k) => begrenzt.has(k))) continue;
+          report('§7.7', page.url, `Absatz mit ${text.length} Zeichen ohne begrenzte Zeilenlänge (lesetext oder max-w-zeile): „${text.slice(0, 50)}…“`);
+        }
       }
     },
   },
@@ -323,9 +434,34 @@ export const PRUEFUNGEN = [
         for (const m of css.matchAll(/@font-face\s*{([^}]*)}/g)) {
           const body = m[1];
           if (!/font-display:\s*swap/.test(body)) report('§9.5', ort, '@font-face ohne font-display: swap.');
+          const familie = /font-family:\s*["']?([^;"'}]+)/.exec(body)?.[1]?.trim() ?? '?';
+          const gewichtText = (/font-weight:\s*([^;}]+)/.exec(body)?.[1] ?? '400').trim();
+          const gewicht = { normal: 400, bold: 700 }[gewichtText] ?? Number(gewichtText);
+          const kursiv = /font-style:\s*(italic|oblique)/.test(body);
           for (const u of body.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)) {
             if (isExternal(u[1])) report('§9.5', ort, `Schrift von fremdem Server: ${u[1]}`);
             else if (!/\.woff2$/.test(u[1])) report('§9.5', ort, `Schrift nicht als WOFF2: ${u[1]}`);
+            else {
+              const pfad = new URL(u[1], `${ORIGIN}${ort}`).pathname;
+              const datei = fileFor(pfad);
+              if (!datei) {
+                report('§9.5', ort, `Schriftdatei fehlt: ${pfad}`);
+                continue;
+              }
+              let os2;
+              try {
+                os2 = woff2Os2(readFileSync(datei));
+              } catch (fehler) {
+                report('§9.5', pfad, `OS/2-Tabelle nicht lesbar: ${fehler.message}`);
+                continue;
+              }
+              if (os2.gewicht !== gewicht) report('§9.5', pfad, `${familie}: @font-face sagt font-weight ${gewichtText}, die Datei hat usWeightClass ${os2.gewicht}.`);
+              if (os2.kursiv !== kursiv) report('§9.5', pfad, `${familie}: @font-face sagt ${kursiv ? 'kursiv' : 'nicht kursiv'}, die Datei ist ${os2.kursiv ? 'kursiv' : 'nicht kursiv'}.`);
+              const praefix = basename(datei).split('-')[0];
+              const lizenzen = `${dirname(datei)}${sep}lizenzen`;
+              const vorhanden = existsSync(lizenzen) ? readdirSync(lizenzen) : [];
+              if (!vorhanden.some((n) => n.startsWith(`${praefix}-`))) report('§9.5', pfad, `Lizenz fehlt: keine Datei ${praefix}-… in ${urlOf(lizenzen)}/.`);
+            }
           }
         }
       }

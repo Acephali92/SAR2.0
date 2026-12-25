@@ -70,6 +70,34 @@ function* matches(text, regex) {
   for (const m of text.matchAll(regex)) yield { match: m, zeile: lineAt(text, m.index) };
 }
 
+// Nur das CSS einer Datei: bei .astro der Inhalt der <style>-Blöcke, bei .css die ganze Datei.
+// Kommentare und alles außerhalb der Blöcke werden zu Leerzeichen, Zeilennummern bleiben gleich.
+const leer = (s) => s.replace(/[^\n]/g, ' ');
+function cssOf(f) {
+  const text = readText(f);
+  let css = text;
+  if (f.endsWith('.astro')) {
+    css = leer(text);
+    for (const m of text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/g)) {
+      const start = m.index + m[0].indexOf('>') + 1;
+      css = css.slice(0, start) + m[1] + css.slice(start + m[1].length);
+    }
+  }
+  return css.replace(/\/\*[\s\S]*?\*\//g, leer);
+}
+
+// Deklarationen „eigenschaft: wert“ im CSS einer Datei, ohne @font-face-Regeln
+function* deklarationen(f, eigenschaften) {
+  const css = cssOf(f).replace(/@font-face\s*{[^}]*}/g, leer);
+  for (const { match, zeile } of matches(css, /(?<![\w-])([a-z-]+)\s*:\s*([^;{}]+)/g)) {
+    if (eigenschaften.includes(match[1])) yield { eigenschaft: match[1], wert: match[2].trim(), zeile };
+  }
+}
+
+// Dateien, in denen Tailwind-Klassen stehen können (Vorlagen, Klassenlisten in TS, Skripte, @apply)
+const klassenDateien = () => under('src/', '.astro', '.ts', '.css').concat(under('public/scripts/', '.js'));
+const stilDateien = () => under('src/', '.astro', '.css');
+
 const KEBAB = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PASCAL = /^[A-Z][A-Za-z0-9]*$/;
 
@@ -306,6 +334,94 @@ export const PRUEFUNGEN = [
           text = text.slice(0, m.index) + text.slice(m.index, i).replace(/[^\n]/g, ' ') + text.slice(i);
         }
         for (const { zeile } of matches(text, /!important/g)) report('§7.4', f, '!important ist nur im prefers-reduced-motion-Block erlaubt.', zeile);
+      }
+    },
+  },
+  {
+    regel: '§7.5',
+    titel: 'Schriften und Schnitte',
+    run(report) {
+      const GEWICHT_VERBOTEN = /(?<![\w-])font-(thin|extralight|light|medium|bold|black)(?![\w-])/g;
+      const GEWICHT = /(?<![\w-])font-(normal|semibold|extrabold)(?![\w-])/;
+      const AKZENT = /(?<![\w-])font-(parole|notiz)(?![\w-])/;
+      for (const f of klassenDateien()) {
+        const text = readText(f);
+        for (const { match, zeile } of matches(text, GEWICHT_VERBOTEN)) {
+          report('§7.5', f, `„${match[0]}“: Für diese Stärke gibt es keine Schriftdatei. font-normal, font-semibold oder font-extrabold verwenden.`, zeile);
+        }
+        for (const { line, text: zeile } of lines(text)) {
+          if (AKZENT.test(zeile) && GEWICHT.test(zeile)) report('§7.5', f, 'font-parole und font-notiz haben nur einen Schnitt und stehen ohne Gewichtsklasse.', line);
+        }
+      }
+      for (const f of stilDateien()) {
+        for (const { eigenschaft, wert, zeile } of deklarationen(f, ['font-weight', 'font-family', 'font'])) {
+          if (eigenschaft === 'font') report('§7.5', f, 'Kurzform „font:“ umgeht Schriftrollen und Textrollen. Einzelne Eigenschaften mit Variablen setzen.', zeile);
+          else if (eigenschaft === 'font-weight' && !/^(400|600|800|inherit|var\(--[\w-]+\))$/.test(wert)) {
+            report('§7.5', f, `font-weight: ${wert}. Erlaubt sind 400, 600, 800, inherit oder eine Variable.`, zeile);
+          } else if (eigenschaft === 'font-family' && !/^(var\(--font-[\w-]+\)|inherit)$/.test(wert)) {
+            report('§7.5', f, `font-family: ${wert}. Schriftfamilien nur über var(--font-…) aus src/styles/global.css.`, zeile);
+          }
+        }
+      }
+    },
+  },
+  {
+    regel: '§7.6',
+    titel: 'Textrollen',
+    run(report) {
+      const KLASSE = /(?<![\w-])(text-(?:xs|sm|base|lg|[2-9]?xl)|leading-[\w.[\]/-]+|tracking-[\w.[\]/-]+)(?![\w-])/g;
+      const BELIEBIG = /(?<![\w-])text-\[([^\]]+)\]/g;
+      for (const f of klassenDateien()) {
+        const text = readText(f);
+        for (const { match, zeile } of matches(text, KLASSE)) {
+          report('§7.6', f, `„${match[1]}“: Größe, Zeilenhöhe und Laufweite kommen aus der Textrolle (text-display bis text-kennzahl).`, zeile);
+        }
+        for (const { match, zeile } of matches(text, BELIEBIG)) {
+          if (/^(#|rgba?\(|hsla?\(|color:)/.test(match[1])) continue; // beliebige Farbe: §7.1
+          report('§7.6', f, `„${match[0]}“: beliebige Schriftgröße. Eine Textrolle verwenden.`, zeile);
+        }
+      }
+      const ERLAUBT = {
+        'font-size': [/^(var\(--text-[\w-]+\)|[\d.]+(em|%)|inherit)$/, 'var(--text-…), em, % oder inherit'],
+        'line-height': [/^(var\(--[\w-]+\)|1|normal|inherit)$/, 'eine Variable, 1, normal oder inherit'],
+        'letter-spacing': [/^(var\(--[\w-]+\)|0|normal|inherit)$/, 'eine Variable, 0, normal oder inherit'],
+      };
+      for (const f of stilDateien()) {
+        for (const { eigenschaft, wert, zeile } of deklarationen(f, Object.keys(ERLAUBT))) {
+          const [regex, text] = ERLAUBT[eigenschaft];
+          if (!regex.test(wert)) report('§7.6', f, `${eigenschaft}: ${wert}. Erlaubt ist ${text}.`, zeile);
+        }
+      }
+      // Kleinste Schrift 12 px: Untergrenze jeder Rolle in global.css
+      const css = cssOf('src/styles/global.css');
+      for (const { match, zeile } of matches(css, /--text-([\w-]+):\s*([^;]+);/g)) {
+        if (/-(zeile|gewicht|laufweite)$/.test(match[1]) || /^var\(/.test(match[2].trim())) continue;
+        const min = /^(?:clamp\(\s*)?([\d.]+)(rem|px)\b/.exec(match[2].trim());
+        if (!min) report('§7.6', 'src/styles/global.css', `--text-${match[1]}: Untergrenze nicht in rem oder px lesbar.`, zeile);
+        else if (Number(min[1]) * (min[2] === 'rem' ? 16 : 1) < 12) report('§7.6', 'src/styles/global.css', `--text-${match[1]}: kleiner als 12 px.`, zeile);
+      }
+    },
+  },
+  {
+    regel: '§7.7',
+    titel: 'Zeilenlänge',
+    run(report) {
+      for (const f of klassenDateien()) {
+        const text = readText(f);
+        for (const { match, zeile } of matches(text, /(?<![\w-])max-w-prose(?![\w-])|(?<![\w-])[\w-]+-\[[\d.]+ch\]/g)) {
+          report('§7.7', f, `„${match[0]}“: Zeilenlänge über lesetext oder max-w-zeile (em), nicht in ch.`, zeile);
+        }
+      }
+      for (const f of stilDateien()) {
+        for (const { eigenschaft, wert, zeile } of deklarationen(f, ['max-width', 'width', 'min-width', 'max-inline-size', 'inline-size'])) {
+          if (/(^|[\s(,])[\d.]+ch\b/.test(wert)) report('§7.7', f, `${eigenschaft}: ${wert}. Zeilenlänge über var(--zeilenlaenge) in em, nicht in ch.`, zeile);
+        }
+      }
+      const css = cssOf('src/styles/global.css');
+      const werte = [...matches(css, /--zeilenlaenge:\s*([^;]+);/g)];
+      if (werte.length === 0) report('§7.7', 'src/styles/global.css', '--zeilenlaenge fehlt.');
+      for (const { match, zeile } of werte) {
+        if (!/^[\d.]+em$/.test(match[1].trim())) report('§7.7', 'src/styles/global.css', `--zeilenlaenge: ${match[1].trim()}. Die Zeilenlänge steht in em.`, zeile);
       }
     },
   },

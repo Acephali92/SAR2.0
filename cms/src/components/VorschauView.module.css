@@ -1,6 +1,8 @@
 /* Bildet Typografie und Abstaende der oeffentlichen Seite grob nach (src/styles/global.css,
    tailwind.config.mjs im Astro-Root). Bewusst keine Pixelkopie und keine Schrift-Dateien:
-   die Schriftfamilien werden nur benannt, nichts wird von einem CDN nachgeladen. */
+   die Schriftfamilien werden nur benannt, nichts wird von einem CDN nachgeladen.
+   Werte der Textrollen in der Stimme „Lesen“ (guidelines.md §7.6): Titel, Einleitung und
+   Lesetext in Vollkorn, Zwischentitel H3 und Bedienung in Fira Sans. */
 
 .seite {
   --vorschau-text: #0f172a;
@@ -10,8 +12,8 @@
 
   background: #ffffff;
   color: var(--vorschau-text);
-  font-family: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
-  line-height: 1.7;
+  font-family: 'Fira Sans', system-ui, -apple-system, sans-serif;
+  line-height: 1.6;
   margin: 0 auto;
   max-width: 48rem;
   padding: 1.5rem 1.5rem 6rem;
@@ -54,16 +56,20 @@
 }
 
 .titel {
-  font-family: 'IBM Plex Serif', Georgia, serif;
-  font-size: clamp(1.875rem, 1.5rem + 1.875vw, 2.5rem);
-  line-height: 1.3;
+  font-family: 'Vollkorn', Georgia, serif;
+  font-size: clamp(2.25rem, 1.7022rem + 2.2472vw, 3.5rem);
+  font-weight: 400;
+  line-height: 1.1;
   margin: 0;
 }
 
 .anriss {
   color: var(--vorschau-text-leise);
-  font-size: 1.125rem;
+  font-family: 'Vollkorn', Georgia, serif;
+  font-size: clamp(1.25rem, 1.1404rem + 0.4494vw, 1.5rem);
+  line-height: 1.5;
   margin: 0.75rem 0 0;
+  max-width: 31em;
 }
 
 .eckdaten {
@@ -102,26 +108,39 @@
 }
 
 .altHinweis {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: ui-monospace, monospace;
   font-size: 0.75rem;
 }
 
 .inhalt {
-  font-size: 1.0625rem;
-  max-width: 65ch;
+  font-family: 'Vollkorn', Georgia, serif;
+  font-size: clamp(1.125rem, 1.0702rem + 0.2247vw, 1.25rem);
+  font-variant-numeric: lining-nums;
+  line-height: 1.65;
+  /* etwa 70 Zeichen pro Zeile in Vollkorn (§7.7) */
+  max-width: 31em;
 }
 
-.inhalt h2,
+.inhalt h2 {
+  font-family: 'Vollkorn', Georgia, serif;
+  font-size: clamp(1.625rem, 1.3511rem + 1.1236vw, 2.25rem);
+  font-weight: 400;
+  line-height: 1.2;
+  margin: 3rem 0 1rem;
+}
+
 .inhalt h3 {
-  font-family: 'IBM Plex Serif', Georgia, serif;
+  font-family: 'Fira Sans', system-ui, sans-serif;
+  font-size: clamp(1.125rem, 1.0702rem + 0.2247vw, 1.25rem);
+  font-weight: 600;
   line-height: 1.3;
-  margin: 2rem 0 0.75rem;
+  margin: 2rem 0 0.5rem;
 }
 
 .inhalt p,
 .inhalt ul,
 .inhalt ol {
-  margin: 0 0 1.25rem;
+  margin: 0 0 1.5rem;
 }
 
 .inhalt blockquote {
@@ -143,8 +162,9 @@
 }
 
 .block h2 {
-  font-family: 'IBM Plex Serif', Georgia, serif;
-  font-size: 1.25rem;
+  font-family: 'Fira Sans', system-ui, sans-serif;
+  font-size: clamp(1.125rem, 1.0702rem + 0.2247vw, 1.25rem);
+  font-weight: 600;
   margin: 0 0 0.75rem;
 }
 

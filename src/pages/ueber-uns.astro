@@ -68,14 +68,15 @@ const activities = [
 <PageLayout
   title="Über uns"
   description="Die Kampagne Stopp Air Base Ramstein – wer wir sind, was wir wollen und wie wir arbeiten."
+  stimme="lesen"
 >
-  <article class="max-w-prose mx-auto">
+  <article class="mx-auto max-w-2xl">
     <!-- Page Header -->
     <header class="mb-12">
-      <h1 class="text-3xl md:text-4xl font-semibold text-slate-900 mb-4 text-balance">
+      <h1 class="text-slate-900 mb-4 text-balance">
         Über uns
       </h1>
-      <p class="text-lg text-slate-600 leading-relaxed">
+      <p class="text-lead text-slate-600">
         Die Kampagne <strong>Stopp Air Base Ramstein</strong> setzt sich seit 2015 für Frieden,
         Abrüstung und die Schließung der US-Militärbasis ein. Wir sind Teil der deutschen und
         internationalen Friedensbewegung.
@@ -83,7 +84,7 @@ const activities = [
     </header>
 
     <!-- Trust indicators -->
-    <aside class="flex flex-wrap gap-4 mb-12 text-sm text-slate-500" aria-label="Eckdaten">
+    <aside class="flex flex-wrap gap-4 mb-12 text-meta text-slate-500" aria-label="Eckdaten">
       <span class="inline-flex items-center gap-1.5">
         <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
@@ -107,10 +108,10 @@ const activities = [
 
     <!-- Who we are -->
     <section class="mb-12" aria-labelledby="wer-wir-sind">
-      <h2 id="wer-wir-sind" class="text-2xl font-semibold text-slate-900 mb-4">
+      <h2 id="wer-wir-sind" class="text-slate-900 mb-4">
         Wer wir sind
       </h2>
-      <div class="space-y-4 text-slate-700 leading-relaxed">
+      <div class="lesetext text-slate-700">
         <p>
           Viele von uns sind bereits langjährig in der Friedensbewegung tätig. Immer mehr
           Aktive in unseren Reihen haben sich aber erst in den letzten Jahren politisiert
@@ -125,14 +126,14 @@ const activities = [
 
     <!-- Our principles -->
     <section class="mb-12" aria-labelledby="grundprinzipien">
-      <h2 id="grundprinzipien" class="text-2xl font-semibold text-slate-900 mb-6">
+      <h2 id="grundprinzipien" class="text-slate-900 mb-6">
         Unsere Grundprinzipien
       </h2>
       <ul class="grid gap-4 sm:grid-cols-2" role="list">
         {principles.map((principle) => (
           <li class="p-4 rounded-lg bg-slate-50 border border-slate-100">
-            <h3 class="font-semibold text-slate-900 mb-1">{principle.title}</h3>
-            <p class="text-sm text-slate-600">{principle.description}</p>
+            <h3 class="text-slate-900 mb-1">{principle.title}</h3>
+            <p class="text-ui text-slate-600">{principle.description}</p>
           </li>
         ))}
       </ul>
@@ -140,16 +141,16 @@ const activities = [
 
     <!-- How we work -->
     <section class="mb-12" aria-labelledby="wie-wir-arbeiten">
-      <h2 id="wie-wir-arbeiten" class="text-2xl font-semibold text-slate-900 mb-4">
+      <h2 id="wie-wir-arbeiten" class="text-slate-900 mb-4">
         Wie wir arbeiten
       </h2>
-      <p class="text-slate-700 leading-relaxed mb-6">
+      <p class="lesetext mb-6 text-slate-700">
         Unsere Aktivitäten planen wir mit einem größeren Orga-Team, in dem wir in
         familiärer Atmosphäre kreative Ideen entwickeln. Wir arbeiten basisdemokratisch
         und transparent.
       </p>
 
-      <h3 class="text-lg font-semibold text-slate-800 mb-4">Unsere Hauptaktivitäten</h3>
+      <h3 class="text-slate-800 mb-4">Unsere Hauptaktivitäten</h3>
       <ul class="space-y-3" role="list">
         {activities.map((activity) => (
           <li class="flex gap-3 items-start">
@@ -157,7 +158,7 @@ const activities = [
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
             <div>
-              <span class="font-medium text-slate-900">{activity.title}</span>
+              <span class="font-semibold text-slate-900">{activity.title}</span>
               <span class="text-slate-600"> – {activity.description}</span>
             </div>
           </li>
@@ -167,15 +168,15 @@ const activities = [
 
     <!-- Our demands -->
     <section class="mb-12" aria-labelledby="forderungen">
-      <h2 id="forderungen" class="text-2xl font-semibold text-slate-900 mb-4">
+      <h2 id="forderungen" class="text-slate-900 mb-4">
         Unsere Forderungen
       </h2>
 
       <div class="p-5 rounded-lg bg-amber-50 border border-amber-100 mb-6">
-        <h3 class="text-sm font-semibold text-amber-900 uppercase tracking-wide mb-3">
+        <h3 class="text-label text-amber-900 mb-3">
           Fakten zur Air Base Ramstein
         </h3>
-        <ul class="space-y-2 text-sm text-amber-800">
+        <ul class="space-y-2 text-ui text-amber-800">
           <li class="flex gap-2 items-start">
             <span class="text-amber-600" aria-hidden="true">•</span>
             <span>Größter US-Militärstützpunkt außerhalb der USA</span>
@@ -227,10 +228,10 @@ const activities = [
 
     <!-- International Advisory Board -->
     <section class="mb-12" aria-labelledby="beirat">
-      <h2 id="beirat" class="text-2xl font-semibold text-slate-900 mb-4">
+      <h2 id="beirat" class="text-slate-900 mb-4">
         Internationaler Beirat
       </h2>
-      <p class="text-slate-700 leading-relaxed mb-6">
+      <p class="lesetext mb-6 text-slate-700">
         Der internationale Beirat berät die Kampagne Stopp Air Base Ramstein und
         verbindet uns mit der weltweiten Friedensbewegung.
       </p>
@@ -238,12 +239,12 @@ const activities = [
       <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {advisoryBoard.map((member) => (
           <div class="flex items-center gap-3 p-3 rounded-lg bg-slate-50 border border-slate-100">
-            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-sm font-medium text-slate-600 shrink-0">
+            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-200 text-ui font-semibold text-slate-600 shrink-0">
               {member.name.split(' ').map((n) => n[0]).join('').slice(0, 2)}
             </div>
             <div class="min-w-0">
-              <p class="font-medium text-slate-900 truncate">{member.name}</p>
-              <p class="text-sm text-slate-500">{member.country}</p>
+              <p class="font-semibold text-slate-900 truncate">{member.name}</p>
+              <p class="text-meta text-slate-500">{member.country}</p>
             </div>
           </div>
         ))}
@@ -254,7 +255,7 @@ const activities = [
 
     <!-- Contact -->
     <section aria-labelledby="kontakt">
-      <h2 id="kontakt" class="text-2xl font-semibold text-slate-900 mb-4">
+      <h2 id="kontakt" class="text-slate-900 mb-4">
         Kontakt
       </h2>
 
@@ -282,7 +283,7 @@ const activities = [
       <div class="mt-6">
         <a
           href="/kontakt/"
-          class="inline-flex items-center gap-1 text-sky-700 font-medium hover:text-sky-900"
+          class="inline-flex items-center gap-1 text-sky-700 hover:text-sky-900"
         >
           Zur Kontaktseite
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

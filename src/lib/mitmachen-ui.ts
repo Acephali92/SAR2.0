@@ -7,11 +7,11 @@
 
 /** Hauptknopf: Markenrot, weißer Text (Kontrast ca. 4,8:1). Fokusring-Farbe und Offset setzt die Seite passend zum Grund. */
 export const primaryButton =
-  'inline-flex items-center justify-center gap-2 rounded-md bg-brand-red px-7 py-4 text-lg font-bold text-white no-underline shadow-lg transition-colors hover:bg-brand-red-active focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 motion-reduce:transition-none';
+  'inline-flex items-center justify-center gap-2 rounded-md bg-brand-red px-7 py-4 text-h3 text-white no-underline shadow-lg transition-colors hover:bg-brand-red-active focus:outline-none focus-visible:ring-4 focus-visible:ring-offset-2 motion-reduce:transition-none';
 
 /** Zweitknopf auf dunklem Grund: weiße Kontur, gleiche Höhe wie der Hauptknopf. */
 export const secondaryButtonDark =
-  'inline-flex items-center justify-center gap-2 rounded-md border-2 border-white/30 px-7 py-[14px] text-lg font-bold text-white no-underline transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none';
+  'inline-flex items-center justify-center gap-2 rounded-md border-2 border-white/30 px-7 py-[14px] text-h3 text-white no-underline transition-colors hover:bg-white/10 focus:outline-none focus-visible:ring-4 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950 motion-reduce:transition-none';
 
 /** Textlink auf hellem Grund. */
 export const textLink =

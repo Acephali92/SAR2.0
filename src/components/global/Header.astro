@@ -50,7 +50,7 @@ const currentPath = Astro.url.pathname;
                   <a
                     href={item.href}
                     class:list={[
-                      'nav-link px-4 py-1.5 text-sm font-bold no-underline transition-all duration-200',
+                      'nav-link px-4 py-1.5 text-ui font-semibold no-underline transition-all duration-200',
                       isActive
                         ? 'text-brand-red'
                         : 'text-slate-800 hover:text-brand-red',
@@ -73,7 +73,7 @@ const currentPath = Astro.url.pathname;
       <div class="relative z-10 hidden lg:block">
         <a
           href="/mitmachen/spenden/"
-          class="spenden-btn inline-flex items-center gap-2 rounded-full bg-brand-red px-7 py-3 text-sm font-bold text-white no-underline shadow-lg transition-all duration-200 hover:bg-brand-red-hover hover:shadow-xl hover:scale-105"
+          class="spenden-btn inline-flex items-center gap-2 rounded-full bg-brand-red px-7 py-3 text-ui font-semibold text-white no-underline shadow-lg transition-all duration-200 hover:bg-brand-red-hover hover:shadow-xl hover:scale-105"
         >
           Spenden
         </a>
@@ -136,7 +136,7 @@ const currentPath = Astro.url.pathname;
                 <a
                   href={item.href}
                   class:list={[
-                    'block px-4 py-3 text-lg font-bold no-underline rounded-xl transition-all',
+                    'block px-4 py-3 text-h3 no-underline rounded-xl transition-all',
                     isActive
                       ? 'text-brand-red bg-red-50'
                       : 'text-slate-900 hover:text-brand-red hover:bg-red-50/50',
@@ -152,7 +152,7 @@ const currentPath = Astro.url.pathname;
         <li class="pt-4">
           <a
             href="/mitmachen/spenden/"
-            class="block rounded-full bg-brand-red px-4 py-3.5 text-center text-lg font-bold text-white no-underline transition-all hover:bg-brand-red-hover"
+            class="block rounded-full bg-brand-red px-4 py-3.5 text-center text-h3 text-white no-underline transition-all hover:bg-brand-red-hover"
           >
             Spenden
           </a>

@@ -35,9 +35,10 @@ const { grafik } = Astro.props;
   .vergleich-titel {
     margin-bottom: 0.875rem;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
     font-weight: 600;
     color: #334155;
+    line-height: var(--text-ui-zeile);
   }
 
   .vergleich-seiten {
@@ -61,15 +62,16 @@ const { grafik } = Astro.props;
 
   .seite-name {
     margin-bottom: 0.375rem;
-    font-family: var(--font-serif);
-    font-size: 1.25rem;
+    font-family: var(--font-titel);
+    font-size: var(--text-h3);
     color: #0f172a;
+    line-height: var(--text-h3-zeile);
   }
 
   .seite-text {
     font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.55;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-zeile);
     color: #334155;
   }
 </style>

@@ -2,6 +2,29 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-25
+
+### Schriften und Textrollen: Fira Sans und Vollkorn statt IBM Plex
+
+`IBMPlexSans-SemiBold.woff2` und `IBMPlexSerif-SemiBold.woff2` enthielten den Schnitt Light (`usWeightClass` 300). Alles, was halbfett sein sollte, erschien deshalb dünner als der Fließtext. Dazu kamen 16 Größenklassen, rund 20 feste Schriftgrößen in Style-Blöcken (bis hinunter zu 11 px), 7 verschiedene Laufweiten, vier parallele Lesetext-Systeme und Zeilen mit bis zu 88 Zeichen. Die Schriften hat der Betreiber in einer lokalen Werkbank auf der echten Seite gewählt.
+
+- *Schriften:* Fira Sans 400, 400 kursiv, 600 und 800 für die Oberfläche, Vollkorn 400, 400 kursiv und 600 für den Lesetext, beide unter der SIL Open Font License. Die Dateien sind auf lateinische Zeichen zugeschnitten, ohne Hinting; Fira Sans zusätzlich ohne Mediävalziffern. Je Schnitt sind es 18 bis 20 KB. Die Plex-Dateien sind entfernt; Herkunft und Lizenzen stehen in `public/fonts/lizenzen/`.
+- *Zwei Stimmen:* Neue Prop `stimme` an `BaseLayout.astro`. Lese-Seiten setzen Titel, Einleitung und Lesetext in Vollkorn, Kampagnenseiten bleiben in Fira Sans. Vorgeladen werden nur die Schnitte der jeweiligen Stimme.
+- *Textrollen:* Elf Rollen von Display bis Kennzahl. Sie stehen als Variablen in `src/styles/global.css` und sind die einzigen Schriftgrößen in `tailwind.config.mjs`; als Stärken gibt es nur 400, 600 und 800. Rund 45 Vorlagen sind umgestellt.
+- *Lesetext:* `.lesetext` ersetzt `.prose-custom`, die Grundregeln von `.prose-argument` und `.prose-dossier` sowie das Plugin `@tailwindcss/typography`. Das Plugin ist deinstalliert und mit ihm der Override für `postcss-selector-parser`. Die Zeilenlänge beträgt 35 em in Fira Sans und 33 em in Vollkorn.
+- *Regeln:* `guidelines.md` §7.5 bis §7.7 sind neu, §9.5 ist erweitert.
+  - `scripts/check-source.mjs` prüft Klassen und Style-Blöcke.
+  - `scripts/check-dist.mjs` prüft lange Absätze und Parole/Notiz auf Lese-Seiten.
+  - `scripts/check-dist.mjs` vergleicht außerdem Stärke und Stil jeder Schriftdatei (OS/2-Tabelle) mit ihrer `@font-face`-Regel und prüft, ob die Lizenz vorhanden ist.
+- *CMS-Vorschau:* `cms/src/components/VorschauView.module.css` nutzt dieselben Schriftnamen und Lesetext-Werte wie die Lese-Seiten.
+- *Nachweis:*
+  - Lokaler Vergleich mit dem Stand 1d95d17 auf 10 Seiten bei 390, 768 und 1280 px, mit Messungen in Headless-Firefox:
+    - Lesetext im Median 66 bis 72 Zeichen pro Zeile, 90 % der Zeilen höchstens 75;
+    - kein waagerechtes Scrollen;
+    - Schriftlast Kampagnenseiten 47,8 → 55,5 KB, Lese-Seiten 47,8 → 63,4 KB, Startseite 76,4 → 75,2 KB.
+  - Gegenproben schlagen an: verbotene Klassen und Werte in Vorlagen und Style-Blöcken, `font-weight: 700` in `@font-face`, eine fehlende Lizenz, ein langer Absatz ohne `lesetext` und `font-notiz` auf einer Lese-Seite.
+  - Die neue Schriftprüfung liest in der alten Plex-SemiBold-Datei `usWeightClass` 300.
+
 ## 2026-12-24
 
 ### /warum-ramstein/deutschland/ als Dossier mit zwei Ebenen umgebaut

@@ -29,8 +29,8 @@ const formatDate = (date: Date) => {
 >
   <div class="container mx-auto px-4 py-8 md:px-6 lg:py-12">
     <header class="mb-12 max-w-2xl">
-      <h1 class="mb-4 text-3xl font-bold md:text-4xl">Analysen</h1>
-      <p class="text-lg text-content-secondary">
+      <h1 class="mb-4">Analysen</h1>
+      <p class="text-lead text-content-secondary">
         Geopolitische Hintergründe und aktuelle Entwicklungen rund um die Air Base Ramstein,
         US-Militärpolitik und internationale Friedensbewegung.
       </p>
@@ -44,19 +44,19 @@ const formatDate = (date: Date) => {
               {artikel.data.tags && artikel.data.tags.length > 0 && (
                 <div class="mb-3 flex flex-wrap gap-2">
                   {artikel.data.tags.slice(0, 2).map((tag: string) => (
-                    <span class="rounded-full bg-surface-700 px-2 py-0.5 text-xs text-content-muted">
+                    <span class="rounded-full bg-surface-700 px-2 py-0.5 text-meta text-content-muted">
                       {tag}
                     </span>
                   ))}
                 </div>
               )}
-              <h2 class="mb-2 text-xl font-semibold text-content-primary group-hover:text-accent-sky transition-colors">
+              <h2 class="mb-2 text-h3 text-content-primary group-hover:text-accent-sky transition-colors">
                 {artikel.data.title}
               </h2>
-              <p class="mb-4 text-sm text-content-secondary line-clamp-3">
+              <p class="mb-4 text-ui text-content-secondary line-clamp-3">
                 {artikel.data.description}
               </p>
-              <time class="text-xs text-content-muted" datetime={artikel.data.publishedAt.toISOString()}>
+              <time class="text-meta text-content-muted" datetime={artikel.data.publishedAt.toISOString()}>
                 {formatDate(artikel.data.publishedAt)}
               </time>
             </a>

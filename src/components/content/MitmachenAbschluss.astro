@@ -51,18 +51,18 @@ const { kicker, heading, text, image, trust = true } = Astro.props;
     image ? 'pt-[42vw] sm:pt-[38vw] lg:pb-32 lg:pt-[30vw] 2xl:pt-[28vw]' : 'pt-20 md:pt-28',
   ]}>
     <div class="mx-auto max-w-3xl text-center">
-      <p class="mb-4 text-sm font-semibold uppercase tracking-[0.18em] text-white/85">{kicker}</p>
-      <h2 id="abschluss-title" class="mb-6 text-balance text-3xl font-bold leading-tight text-white md:text-5xl">
+      <p class="mb-4 text-label text-white/85">{kicker}</p>
+      <h2 id="abschluss-title" class="mb-6 text-balance text-white">
         {heading}
       </h2>
       {!image && <div class="mx-auto mb-8 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>}
-      <p class="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-slate-100">{text}</p>
+      <p class="mx-auto mb-10 max-w-2xl text-lead text-slate-100">{text}</p>
       <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
         <slot />
       </div>
 
       {trust && (
-        <ul class="mt-14 flex list-none flex-wrap justify-center gap-x-8 gap-y-3 p-0 text-sm text-slate-200" aria-label="Über den Verein">
+        <ul class="mt-14 flex list-none flex-wrap justify-center gap-x-8 gap-y-3 p-0 text-ui text-slate-200" aria-label="Über den Verein">
           {trustIndicators.map((item) => (
             <li class="m-0 flex items-center gap-2">
               <svg class="h-5 w-5 text-white/70" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons[item.icon]} />

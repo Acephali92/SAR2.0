@@ -165,21 +165,21 @@ const hero = heroBild
             <div class={hero.text}>
             <!-- Event Type Badge -->
             <div class={`mb-4 flex items-center gap-3 ${hero.justify}`}>
-              <span class={`rounded-full px-3 py-1 text-xs font-medium uppercase tracking-wider ${hero.typeBadge}`}>
+              <span class={`rounded-full px-3 py-1 text-label ${hero.typeBadge}`}>
                 {eventTypeLabels[eventType]}
               </span>
-              <span class={`rounded-full px-3 py-1 text-xs font-medium ${currentStatus.class}`}>
+              <span class={`rounded-full px-3 py-1 text-meta font-semibold ${currentStatus.class}`}>
                 {currentStatus.label}
               </span>
             </div>
 
             <!-- Title -->
-            <h1 id="event-title" class={`mb-6 text-4xl font-bold text-balance md:text-5xl lg:text-6xl ${hero.title}`}>
+            <h1 id="event-title" class={`mb-6 text-balance ${hero.title}`}>
               {title}
             </h1>
 
             <!-- Description -->
-            <p class={`mb-8 text-lg md:text-xl ${hero.description}`}>
+            <p class={`mb-8 text-lead ${hero.description}`}>
               {description}
             </p>
 
@@ -190,7 +190,7 @@ const hero = heroBild
                 <svg class={`h-5 w-5 ${hero.icon}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span class="font-medium">{formatDateRange(startDate, endDate)}</span>
+                <span class="font-semibold">{formatDateRange(startDate, endDate)}</span>
               </div>
 
               <!-- Location -->
@@ -199,7 +199,7 @@ const hero = heroBild
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                 </svg>
-                <span class="font-medium">
+                <span class="font-semibold">
                   {location.name}{location.city && `, ${location.city}`}
                 </span>
               </div>
@@ -255,7 +255,7 @@ const hero = heroBild
                       />
                     </picture>
                   </div>
-                  <figcaption class="relative mt-2 text-center text-xs text-violet-200 lg:text-right">
+                  <figcaption class="relative mt-2 text-center text-meta text-violet-200 lg:text-right">
                     Grafik:{' '}
                     <a href={heroBild.nachweisUrl} target="_blank" rel="noopener noreferrer" class="text-violet-100 underline decoration-1 underline-offset-2 hover:text-white">
                       {heroBild.nachweis}<span class="sr-only"> (öffnet in neuem Tab)</span>
@@ -275,7 +275,7 @@ const hero = heroBild
       <article class="container mx-auto px-4 py-12 md:px-6 lg:py-16">
         <div class="mx-auto max-w-3xl">
           <!-- Event content slot -->
-          <div class="prose-custom font-serif">
+          <div class="lesetext">
             <slot />
           </div>
 
@@ -283,14 +283,14 @@ const hero = heroBild
           {
             location.address && (
               <section class="mt-12 rounded-lg border border-surface-700 bg-surface-800 p-6">
-                <h2 class="mb-4 font-sans text-lg font-semibold">Veranstaltungsort</h2>
+                <h2 class="mb-4 text-h3">Veranstaltungsort</h2>
                 <div class="flex items-start gap-4">
                   <svg aria-hidden="true" class="mt-1 h-5 w-5 shrink-0 text-accent-amber" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
                   <div>
-                    <p class="font-medium">{location.name}</p>
+                    <p class="font-semibold">{location.name}</p>
                     <p class="text-content-secondary">{location.address}</p>
                     {location.city && <p class="text-content-secondary">{location.city}</p>}
                   </div>
@@ -303,7 +303,7 @@ const hero = heroBild
           {
             relatedBeitraege.length > 0 && (
               <section class="mt-12 rounded-lg border border-surface-700 bg-surface-800 p-6">
-                <h2 class="mb-4 font-sans text-lg font-semibold">Zugehöriger Beitrag</h2>
+                <h2 class="mb-4 text-h3">Zugehöriger Beitrag</h2>
                 <ul class="space-y-2">
                   {relatedBeitraege.map((beitrag) => (
                     <li>
@@ -320,11 +320,11 @@ const hero = heroBild
           <!-- Share Section -->
           <section class="mt-12 border-t border-surface-700 pt-8">
             <div class="flex flex-wrap items-center justify-between gap-4">
-              <p class="text-sm text-content-muted">Teile diese Veranstaltung:</p>
+              <p class="text-meta text-content-muted">Teile diese Veranstaltung:</p>
               <div class="flex gap-2">
                 <button
                   type="button"
-                  class="rounded-md border border-surface-700 px-4 py-2 text-sm font-medium text-content-secondary transition-colors hover:bg-surface-800 hover:text-content-primary"
+                  class="rounded-md border border-surface-700 px-4 py-2 text-ui font-semibold text-content-secondary transition-colors hover:bg-surface-800 hover:text-content-primary"
                   data-copy-link
                 >
                   Link kopieren
@@ -338,26 +338,26 @@ const hero = heroBild
       <!-- Related Events / CTA Section -->
       <section class="border-t border-surface-700 bg-surface-800 py-12 lg:py-16">
         <div class="container mx-auto px-4 text-center md:px-6">
-          <h2 class="mb-4 text-2xl font-semibold">Werde aktiv</h2>
+          <h2 class="mb-4">Werde aktiv</h2>
           <p class="mx-auto mb-8 max-w-xl text-content-secondary">
             Unterstütze die Kampagne und hilf uns, ein Zeichen für den Frieden zu setzen.
           </p>
           <div class="flex flex-wrap justify-center gap-4">
             <a
               href="/aktionen/"
-              class="rounded-md border border-surface-600 px-5 py-2 text-sm font-medium no-underline transition-colors hover:bg-surface-700"
+              class="rounded-md border border-surface-600 px-5 py-2 text-ui font-semibold no-underline transition-colors hover:bg-surface-700"
             >
               Alle Aktionen
             </a>
             <a
               href="/mitmachen/ehrenamt/"
-              class="rounded-md border border-surface-600 px-5 py-2 text-sm font-medium no-underline transition-colors hover:bg-surface-700"
+              class="rounded-md border border-surface-600 px-5 py-2 text-ui font-semibold no-underline transition-colors hover:bg-surface-700"
             >
               Ehrenamtlich helfen
             </a>
             <a
               href="/mitmachen/spenden/"
-              class="rounded-md bg-accent-emerald px-5 py-2 text-sm font-medium text-white no-underline transition-colors hover:bg-emerald-600"
+              class="rounded-md bg-accent-emerald px-5 py-2 text-ui font-semibold text-white no-underline transition-colors hover:bg-emerald-600"
             >
               Spenden
             </a>
@@ -371,35 +371,3 @@ const hero = heroBild
 </BaseLayout>
 
 <script type="module" src="/scripts/copy-link.js"></script>
-
-<style>
-  /* Prose styling for event content */
-  .prose-custom :global(h2) {
-    @apply mt-10 mb-4 text-2xl font-semibold font-sans;
-  }
-
-  .prose-custom :global(h3) {
-    @apply mt-8 mb-3 text-xl font-semibold font-sans;
-  }
-
-  .prose-custom :global(p) {
-    @apply mb-6;
-  }
-
-  .prose-custom :global(ul),
-  .prose-custom :global(ol) {
-    @apply mb-6 pl-6;
-  }
-
-  .prose-custom :global(li) {
-    @apply mb-2;
-  }
-
-  .prose-custom :global(a) {
-    @apply text-accent-sky underline underline-offset-2 hover:text-content-primary;
-  }
-
-  .prose-custom :global(strong) {
-    @apply font-semibold text-content-primary;
-  }
-</style>

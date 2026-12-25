@@ -9,7 +9,6 @@ Technischer Überblick über SAR2.0: Datenfluss, Komponenten-Hierarchie, Content
 | Framework | Astro | 7.x | Statische Seitengenerierung, kein JS by default |
 | Content | Astro Content Collections | — | Typsicheres Markdown mit Zod-Validierung (`z` aus `astro/zod`) |
 | Styling | Tailwind CSS | 3.x | Utility-first CSS, eingebunden über `postcss.config.mjs` (mit `autoprefixer`) |
-| Typografie | `@tailwindcss/typography` | 0.5.x | Prose-Styling für Artikel |
 | Typsicherheit | TypeScript | 5.x | Strict Mode |
 | Suche | Pagefind | 1.x | Statischer, clientseitiger Suchindex |
 | Bildoptimierung | sharp | 0.35.x | Für `scripts/generate-assets.mjs` |
@@ -17,7 +16,7 @@ Technischer Überblick über SAR2.0: Datenfluss, Komponenten-Hierarchie, Content
 
 Die Tabelle nennt nur Hauptversionen. Die exakten Versionen stehen ausschließlich in `package.json` bzw. `cms/package.json` und den Lock-Dateien, die Node.js-Mindestversion in deren `engines.node` (siehe [`guidelines.md`](../guidelines.md) §2.2). `npm run check-docs` prüft, dass diese Tabelle dazu passt.
 
-Selbst gehostete Schriften: IBM Plex Sans/Serif/Mono unter `public/fonts/`. Keine Google Fonts, keine externen CDNs (siehe CLAUDE.md).
+Selbst gehostete Schriften: Fira Sans, Vollkorn, Knewave und Permanent Marker unter `public/fonts/` (siehe Abschnitt [Typografie](#typografie)). Keine Google Fonts, keine externen CDNs (siehe CLAUDE.md).
 
 Zwei bewusste Einstellungen in `astro.config.mjs`:
 - **`compressHTML: true`:** Der Astro-7-Standard (`'jsx'`) würde Leerzeichen zwischen Inline-Elementen entfernen.
@@ -103,6 +102,15 @@ Komponenten unter `src/components/`:
 | `global/` | Header, Footer | – |
 | `ui/` | Button | Card, Badge |
 | `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo aus `public/videos/`, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`); unter `dossier/` die Übersicht „Auf einen Blick“ der Kernargumente: DossierUeberblick, DossierTafel, Belege und die Grafiken DossierOrte, DossierBalken, DossierFristen, DossierVergleich, DossierZeitleiste (Schema und Build-Prüfung in `src/lib/dossier.ts`) | Callout, PersonCard, SourceLink |
+
+## Typografie
+
+Die Regeln stehen in `guidelines.md` §7.5 (Schriften und Schnitte), §7.6 (Textrollen), §7.7 (Zeilenlänge) und §9.5 (Schriftdateien).
+
+- **Schriften:** Fira Sans für die Oberfläche, Vollkorn für den Lesetext, Knewave und Permanent Marker für Akzente. Alle liegen als WOFF2 unter `public/fonts/`, Fira Sans und Vollkorn auf lateinische Zeichen zugeschnitten. Herkunft, Lizenzen und Bearbeitung: `public/fonts/lizenzen/LIESMICH.txt`.
+- **Zwei Stimmen:** `BaseLayout.astro` nimmt die Prop `stimme` (`kampagne` oder `lesen`, durchgereicht von `PageLayout.astro`). `lesen` setzt die Klasse `stimme-lesen` am `<body>`. Sie stellt Titel, Einleitung und Lesetext auf Vollkorn um und passt deren Größen an. Vorgeladen werden Fira Sans 400 und 600, dazu Fira Sans 800 auf Kampagnenseiten oder Vollkorn 400 auf Lese-Seiten.
+- **Textrollen:** Für jede Rolle stehen in `src/styles/global.css` die Variablen `--text-<rolle>` und `--text-<rolle>-zeile`, bei einigen auch `-gewicht` oder `-laufweite`. `tailwind.config.mjs` ersetzt die Tailwind-Größen (`theme.fontSize`) durch die Rollen (`text-display` bis `text-kennzahl`) und die Stärken (`theme.fontWeight`) durch `normal`, `semibold` und `extrabold`. `h1` bis `h6` bekommen ihre Rolle in der Basisebene von `global.css`.
+- **Lesetext:** `.lesetext` in `global.css` setzt Schrift, Größe und Zeilenlänge (`--zeilenlaenge`, in em) sowie die Abstände der direkten Kinder: Absätze, Listen, Zwischentitel, Zitate. Markdown-Inhalte stehen in einem Element mit `lesetext`. Einzelne Absätze außerhalb davon begrenzt `max-w-zeile`.
 
 ## Request-Flow (statische Seite)
 

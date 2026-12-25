@@ -35,9 +35,10 @@ const { grafik } = Astro.props;
   .zeitleiste-titel {
     margin-bottom: 1rem;
     font-family: var(--font-sans);
-    font-size: 0.875rem;
+    font-size: var(--text-ui);
     font-weight: 600;
     color: #334155;
+    line-height: var(--text-ui-zeile);
   }
 
   .schritte {
@@ -105,15 +106,17 @@ const { grafik } = Astro.props;
   }
 
   .schritt-jahr {
-    font-family: var(--font-mono);
-    font-size: 1rem;
+    font-family: var(--font-zahlen);
+    font-variant-numeric: lining-nums tabular-nums;
+    font-size: var(--text-body);
     color: #0369a1;
+    line-height: var(--text-body-zeile);
   }
 
   .schritt-text {
     font-family: var(--font-sans);
-    font-size: 0.875rem;
-    line-height: 1.55;
+    font-size: var(--text-ui);
+    line-height: var(--text-ui-zeile);
     color: #334155;
   }
 

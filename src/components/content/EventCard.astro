@@ -109,12 +109,12 @@ const statusInfo = statusConfig[eventStatus];
   <div class="p-5">
     <!-- Badges -->
     <div class="mb-3 flex flex-wrap items-center gap-2">
-      <span class={`rounded-full px-2.5 py-1 text-xs font-medium ${typeInfo.color}`}>
+      <span class={`rounded-full px-2.5 py-1 text-meta font-semibold ${typeInfo.color}`}>
         {typeInfo.label}
       </span>
       {statusInfo.show && eventStatus !== 'completed' && (
         <span class:list={[
-          'rounded-full px-2.5 py-1 text-xs font-medium',
+          'rounded-full px-2.5 py-1 text-meta font-semibold',
           eventStatus === 'cancelled' ? 'bg-accent-red/20 text-accent-red' : 'bg-surface-700 text-content-muted',
         ]}>
           {statusInfo.label}
@@ -123,19 +123,19 @@ const statusInfo = statusConfig[eventStatus];
     </div>
 
     <!-- Title -->
-    <h3 class="mb-2 text-lg font-semibold text-content-primary group-hover:text-accent-sky transition-colors">
+    <h3 class="mb-2 text-content-primary group-hover:text-accent-sky transition-colors">
       {title}
     </h3>
 
     <!-- Description -->
     {description && (
-      <p class="mb-4 text-sm text-content-secondary line-clamp-2">
+      <p class="mb-4 text-ui text-content-secondary line-clamp-2">
         {description}
       </p>
     )}
 
     <!-- Meta info -->
-    <div class="flex flex-wrap items-center gap-4 text-sm text-content-muted">
+    <div class="flex flex-wrap items-center gap-4 text-meta text-content-muted">
       <!-- Date -->
       <span class="flex items-center gap-1.5">
         <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">

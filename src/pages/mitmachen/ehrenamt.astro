@@ -161,9 +161,9 @@ const closingImage: MitmachenBild = {
           Mithelfen
           <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.arrowDown} />
         </a>
-        <p class="m-0 border-l-2 border-white/40 pl-4 leading-snug">
-          <span class="block text-xl font-bold text-white">Keine Vorkenntnisse nötig</span>
-          <span class="block text-sm text-slate-200">ob viel oder wenig Zeit</span>
+        <p class="m-0 border-l-2 border-white/40 pl-4">
+          <span class="block text-h3 text-white">Keine Vorkenntnisse nötig</span>
+          <span class="block text-ui text-slate-200">ob viel oder wenig Zeit</span>
         </p>
       </MitmachenHero>
 
@@ -174,12 +174,12 @@ const closingImage: MitmachenBild = {
         <div class="container mx-auto max-w-content px-4">
           <div class="grid gap-6 lg:grid-cols-12 lg:gap-12">
             <div class="lg:col-span-5">
-              <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">Aufgaben</p>
-              <h2 id="bereiche-title" class="text-balance text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+              <p class="mb-3 text-label text-brand-red">Aufgaben</p>
+              <h2 id="bereiche-title" class="text-balance text-slate-900">
                 Wo Sie mithelfen können
               </h2>
             </div>
-            <p class="text-lg leading-relaxed text-slate-700 lg:col-span-7 lg:pt-9">
+            <p class="max-w-zeile text-lead text-slate-700 lg:col-span-7 lg:pt-9">
               Es gibt viele Möglichkeiten, sich einzubringen: einige Tage im Jahr bei der Friedenswoche, regelmäßig von
               zu Hause aus oder bei Ihnen vor Ort. Suchen Sie sich aus, was zu Ihnen passt.
             </p>
@@ -188,16 +188,16 @@ const closingImage: MitmachenBild = {
           <ol class="mt-12 grid list-none gap-12 p-0 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">
             {bereiche.map((bereich, i) => (
               <li class="m-0 border-t-2 border-slate-900 pt-6">
-                <span class="mb-3 block font-mono text-sm font-semibold text-brand-red" aria-hidden="true">
+                <span class="mb-3 block text-label tabular-nums text-brand-red" aria-hidden="true">
                   {String(i + 1).padStart(2, '0')}
                 </span>
-                <h3 class="mb-2 text-xl font-bold text-slate-900">{bereich.title}</h3>
-                <p class="mb-5 leading-relaxed text-slate-700">{bereich.intro}</p>
+                <h3 class="mb-2 text-slate-900">{bereich.title}</h3>
+                <p class="mb-5 text-slate-700">{bereich.intro}</p>
                 <ul class="m-0 list-none divide-y divide-slate-200 border-y border-slate-200 p-0">
                   {bereich.aufgaben.map((aufgabe) => (
-                    <li class="m-0 py-3 leading-snug text-slate-700">
+                    <li class="m-0 py-3 text-slate-700">
                       <strong class="font-semibold text-slate-900">{aufgabe.name}</strong>
-                      <span class="block text-[15px] text-slate-600">{aufgabe.text}</span>
+                      <span class="block text-ui text-slate-600">{aufgabe.text}</span>
                     </li>
                   ))}
                 </ul>
@@ -218,16 +218,16 @@ const closingImage: MitmachenBild = {
         <div class="container mx-auto max-w-content px-4">
           <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-7">
-              <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">In drei Schritten</p>
-              <h2 id="einsteigen-title" class="mb-10 text-3xl font-bold leading-tight text-slate-900 md:text-4xl">So steigen Sie ein</h2>
+              <p class="mb-3 text-label text-brand-red">In drei Schritten</p>
+              <h2 id="einsteigen-title" class="mb-10 text-slate-900">So steigen Sie ein</h2>
 
               <ol class="list-none space-y-10 p-0">
                 {steps.map((step, i) => (
                   <li class="m-0 grid grid-cols-[auto_1fr] gap-x-5">
                     <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-semibold text-white" aria-hidden="true">{i + 1}</span>
                     <div>
-                      <h3 class="mb-2 text-xl font-bold text-slate-900">{step.title}</h3>
-                      <p class="leading-relaxed text-slate-700">{step.text}</p>
+                      <h3 class="mb-2 text-slate-900">{step.title}</h3>
+                      <p class="max-w-zeile text-slate-700">{step.text}</p>
                     </div>
                   </li>
                 ))}
@@ -237,12 +237,12 @@ const closingImage: MitmachenBild = {
             <!-- Vorbereitete E-Mail -->
             <aside class="lg:col-span-5" aria-labelledby="nachricht-title">
               <div class="rounded-lg bg-slate-900 p-8 text-white shadow-xl lg:sticky lg:top-28">
-                <h3 id="nachricht-title" class="mb-6 text-sm font-semibold uppercase tracking-[0.18em] text-slate-300">Ihre Nachricht an uns</h3>
+                <h3 id="nachricht-title" class="mb-6 text-label text-slate-300">Ihre Nachricht an uns</h3>
                 <p class="mb-4 text-slate-200">Drei Angaben helfen uns, die passende Aufgabe für Sie zu finden:</p>
                 <ol class="mb-8 list-none divide-y divide-white/15 border-y border-white/15 p-0">
                   {questions.map((q, i) => (
                     <li class="m-0 flex gap-4 py-4">
-                      <span class="font-mono text-sm font-semibold text-slate-400" aria-hidden="true">{i + 1}</span>
+                      <span class="text-ui font-semibold tabular-nums text-slate-400" aria-hidden="true">{i + 1}</span>
                       <span class="font-semibold text-white">{q}</span>
                     </li>
                   ))}
@@ -251,7 +251,7 @@ const closingImage: MitmachenBild = {
                   E-Mail schreiben
                   <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.mail} />
                 </a>
-                <p class="mt-3 text-center text-sm text-slate-400">öffnet Ihr E-Mail-Programm, die Fragen sind schon eingetragen</p>
+                <p class="mt-3 text-center text-meta text-slate-400">öffnet Ihr E-Mail-Programm, die Fragen sind schon eingetragen</p>
               </div>
             </aside>
           </div>
@@ -265,20 +265,17 @@ const closingImage: MitmachenBild = {
         <div class="container mx-auto max-w-content px-4">
           <div class="grid gap-6 lg:grid-cols-12 lg:gap-12">
             <div class="lg:col-span-5">
-              <p class="mb-3 text-sm font-semibold uppercase tracking-[0.18em] text-brand-red">Wer wir sind</p>
-              <h2 id="wir-title" class="text-balance text-3xl font-bold leading-tight text-slate-900 md:text-4xl">
+              <p class="mb-3 text-label text-brand-red">Wer wir sind</p>
+              <h2 id="wir-title" class="text-balance text-slate-900">
                 Erfahrene und Neue, alle Generationen
               </h2>
             </div>
-            <article class="prose prose-slate prose-lg max-w-none lg:col-span-7 lg:pt-9
-              prose-p:leading-relaxed prose-p:text-slate-700
-              prose-strong:font-semibold prose-strong:text-slate-900
-              prose-li:my-1 prose-li:text-slate-700 prose-li:marker:text-brand-red">
+            <article class="lesetext text-slate-700 marker:text-brand-red lg:col-span-7 lg:pt-9">
               <Content />
             </article>
           </div>
 
-          <p class="mt-12 max-w-3xl border-l-2 border-slate-300 pl-5 text-slate-700 md:mt-16">
+          <p class="mt-12 max-w-zeile border-l-2 border-slate-300 pl-5 text-slate-700 md:mt-16">
             <strong class="font-semibold text-slate-900">Lieber finanziell unterstützen?</strong>
             Auch das hilft der Kampagne:
             <a href="/mitmachen/spenden/" class={textLink}>Spenden</a> oder
