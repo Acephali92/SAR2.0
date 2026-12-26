@@ -102,7 +102,7 @@ const heroImage = {
           <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950 to-transparent xl:h-48" aria-hidden="true"></div>
           <div class="absolute inset-0 hidden bg-gradient-to-r from-slate-950/90 via-slate-950/50 via-45% to-transparent to-65% xl:block" aria-hidden="true"></div>
 
-          <p class="absolute bottom-2 right-3 z-10 m-0 rounded bg-slate-950/70 px-2 py-0.5 text-meta text-slate-200 xl:bottom-auto xl:right-4 xl:top-4">
+          <p class="absolute bottom-2 right-3 z-10 m-0 rounded bg-slate-950/70 px-2 py-1 text-meta text-slate-200 xl:bottom-auto xl:right-4 xl:top-4">
             Foto: {heroImage.nachweis},
             <a href={heroImage.lizenzUrl} target="_blank" rel="noopener noreferrer license" class="text-slate-100 underline decoration-1 underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{heroImage.lizenz}<span class="sr-only"> (öffnet in neuem Tab)</span></a>,
             bearbeitet
@@ -111,9 +111,9 @@ const heroImage = {
 
         <HeroBrotkrumen title={title} />
 
-        <div class="container relative mx-auto px-4 pb-12 pt-4 xl:flex xl:flex-1 xl:items-center xl:pb-16 xl:pt-28">
+        <div class="container relative mx-auto pb-12 pt-4 xl:flex xl:flex-1 xl:items-center xl:pb-16 xl:pt-24">
           <div class="max-w-2xl xl:max-w-xl 2xl:max-w-2xl">
-            <p class="mb-5 inline-flex items-center gap-2 rounded-full bg-brand-red px-3 py-1 text-label text-white">
+            <p class="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-red px-3 py-1 text-label text-white">
               Neu <span aria-hidden="true">·</span> Aufruf {aufrufNeu.stand}
             </p>
             <h1 id="hero-title" class="mb-6 text-display text-white">
@@ -147,12 +147,12 @@ const heroImage = {
 
         <!-- Streifen: Bilanz des ersten Aufrufs -->
         <div class="relative border-t border-white/15 bg-slate-950/60 backdrop-blur-sm">
-          <div class="container mx-auto px-4 py-4">
+          <div class="container mx-auto py-4">
             <a
               href="#bilanz"
-              class="group flex flex-wrap items-center gap-x-5 gap-y-2 rounded text-white no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
+              class="group flex flex-wrap items-center gap-x-4 gap-y-2 rounded text-white no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-950"
             >
-              <span class="inline-flex -rotate-2 items-center gap-1.5 rounded border-2 border-amber-400/80 px-2 py-0.5 text-label text-amber-300">
+              <span class="inline-flex -rotate-2 items-center gap-2 rounded border-2 border-amber-400/80 px-2 py-1 text-label text-amber-300">
                 <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.check} />
                 Abgeschlossen
               </span>
@@ -172,13 +172,13 @@ const heroImage = {
       <!-- ================================================================
            Der neue Aufruf im Wortlaut
            ================================================================ -->
-      <section id="wortlaut-neu" class="scroll-mt-24 py-16 md:py-24" aria-labelledby="wortlaut-neu-title">
-        <div class="container mx-auto max-w-content px-4">
+      <section id="wortlaut-neu" class="scroll-mt-24 py-abschnitt" aria-labelledby="wortlaut-neu-title">
+        <div class="container mx-auto max-w-content">
           <div class="lg:grid lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-4">
               <div class="lg:sticky lg:top-28">
                 <p class="mb-3 text-label text-brand-red">Der neue Aufruf</p>
-                <h2 id="wortlaut-neu-title" class="mb-5 text-balance text-slate-900">
+                <h2 id="wortlaut-neu-title" class="mb-titel text-balance text-slate-900">
                   „{aufrufNeu.titel}“ im Wortlaut
                 </h2>
                 <p class="mb-0 text-lead text-slate-700">
@@ -196,9 +196,9 @@ const heroImage = {
                 <p class="mb-6 text-h3 text-slate-900">{wortlaut.these}</p>
                 <p class="mb-6 text-lead">{wortlaut.einleitung}</p>
 
-                <ul class="mb-10 grid list-none gap-3 p-0">
+                <ul class="mb-8 grid list-none gap-3 p-0">
                   {wortlaut.einrichtungen.map((e) => (
-                    <li class="m-0 flex gap-4 rounded-md border border-slate-200 bg-slate-50 px-5 py-4 text-lead text-slate-800">
+                    <li class="m-0 flex gap-4 rounded-md border border-slate-200 bg-slate-50 px-6 py-4 text-lead text-slate-800">
                       <span class="mt-2 h-2 w-2 flex-shrink-0 rounded-sm bg-brand-red" aria-hidden="true"></span>
                       <span>{e}</span>
                     </li>
@@ -207,10 +207,10 @@ const heroImage = {
 
                 <p class="mb-6 text-lead">{wortlaut.begruendung[0]}</p>
                 <p class="mb-2 text-lead font-semibold text-slate-900">{wortlaut.begruendung[1]}</p>
-                <p class="mb-10 text-lead font-semibold text-slate-900">{wortlaut.begruendung[2]}</p>
+                <p class="mb-8 text-lead font-semibold text-slate-900">{wortlaut.begruendung[2]}</p>
 
                 <!-- Die Forderung: hervorgehoben, weil sie den Kern des Aufrufs bildet -->
-                <div class="relative mb-10 overflow-hidden rounded-lg bg-slate-950 p-7 text-white shadow-xl sm:p-9">
+                <div class="relative mb-8 overflow-hidden rounded-lg bg-slate-950 p-8 text-white shadow-xl">
                   <div class="absolute inset-y-0 left-0 w-2 bg-brand-red" aria-hidden="true"></div>
                   <p class="mb-3 text-lead font-semibold text-slate-300">{wortlaut.adressat}</p>
                   <p class="m-0 text-lead font-semibold text-white">{wortlaut.forderung}</p>
@@ -225,7 +225,7 @@ const heroImage = {
                 abgerufen am {datum(aufrufNeu.abgerufen)}.
               </figcaption>
 
-              <div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+              <div class="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
                 <a href={aufrufNeu.url} target="_blank" rel="noopener noreferrer" class={`${primaryButton} focus-visible:ring-brand-red/40`}>
                   Jetzt unterzeichnen
                   <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true" set:html={icons.external} />
@@ -245,11 +245,11 @@ const heroImage = {
            ================================================================ -->
       <section
         id="bilanz"
-        class="relative isolate scroll-mt-24 overflow-hidden bg-slate-950 py-16 md:py-24"
+        class="relative isolate scroll-mt-24 overflow-hidden bg-slate-950 py-abschnitt"
         aria-labelledby="bilanz-title"
       >
         <div class="pointer-events-none absolute -left-40 top-0 -z-10 h-[28rem] w-[28rem] rounded-full bg-amber-500/10 blur-3xl" aria-hidden="true"></div>
-        <div class="container mx-auto px-4">
+        <div class="container mx-auto">
           <AufrufBilanz variant="section" headingId="bilanz-title" />
         </div>
       </section>
@@ -257,11 +257,11 @@ const heroImage = {
       <!-- ================================================================
            Wortlaut des ersten Aufrufs (Archiv)
            ================================================================ -->
-      <section class="border-b border-slate-200 bg-slate-50 py-16 md:py-24" aria-labelledby="wortlaut-title">
-        <div class="container mx-auto max-w-content px-4">
+      <section class="border-b border-slate-200 bg-slate-50 py-abschnitt" aria-labelledby="wortlaut-title">
+        <div class="container mx-auto max-w-content">
           <div class="max-w-3xl">
             <p class="mb-3 text-label text-slate-600">Archiv</p>
-            <h2 id="wortlaut-title" class="mb-4 text-balance text-slate-900">
+            <h2 id="wortlaut-title" class="mb-titel text-balance text-slate-900">
               Der erste Aufruf im Wortlaut
             </h2>
             <p class="mb-8 text-lead text-slate-700">
@@ -287,13 +287,13 @@ const heroImage = {
            ================================================================ -->
       <section class="relative isolate overflow-hidden bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-white" aria-labelledby="abschluss-title">
         <div class="pointer-events-none absolute -right-32 -top-32 -z-10 h-96 w-96 rounded-full bg-brand-red/20 blur-3xl" aria-hidden="true"></div>
-        <div class="container mx-auto px-4 py-20 md:py-28">
+        <div class="container mx-auto py-abschnitt">
           <div class="mx-auto max-w-3xl text-center">
             <p class="mb-6 text-lead italic text-slate-200">„Von deutschem Boden darf nie wieder Krieg ausgehen.“</p>
-            <h2 id="abschluss-title" class="mb-6 text-balance text-white">
+            <h2 id="abschluss-title" class="mb-titel text-balance text-white">
               {zahl(aufruf2015.unterschriften)} Unterschriften waren der Anfang.
             </h2>
-            <p class="mx-auto mb-10 max-w-2xl text-lead text-slate-200">
+            <p class="mx-auto mb-8 max-w-2xl text-lead text-slate-200">
               Jetzt geht es um das Stationierungsabkommen. Unterzeichnen Sie den neuen Aufruf und
               leiten Sie ihn an Bekannte und Freunde weiter.
             </p>

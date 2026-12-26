@@ -276,6 +276,28 @@ Langer Text hat 65 bis 75 Zeichen pro Zeile.
 
 **Prüfung:** automatisch – `scripts/check-source.mjs` (Einheiten), `scripts/check-dist.mjs` (Absätze ab 300 Zeichen); manuell – Messung im Browser bei neuen Layouts (Zeichen pro Zeile bei 768 und 1280 px)
 
+### 7.8 Abstände
+
+Außen- und Innenabstände folgen einem 8-px-Raster: 0, 1 px, 8, 16, 24, 32, 48, 64, 96 und 128 px. In Tailwind sind das die Stufen `0`, `px`, `2`, `4`, `6`, `8`, `12`, `16`, `24` und `32`. Die Zwischenstufen 4 und 12 px (`1`, `3`) sind feinen Abständen vorbehalten: Badges, Icons neben Text, Listenpunkte, Code.
+
+Wiederkehrende Abstände haben einen Namen. Die Werte stehen einmal als Variablen in `src/styles/global.css` und wachsen mit der Fensterbreite; `tailwind.config.mjs` macht daraus Klassen wie `px-rand`, `py-abschnitt`, `mt-block`, `gap-karten` und `mb-titel`.
+
+| Name | Variable | Wofür | Wert in px, bis 767 / ab 768 / ab 1024 |
+|------|----------|-------|----------------------------------------|
+| `rand` | `--abstand-rand` | Inhalt ↔ Seitenrand | 16 / 24 / 24 |
+| `abschnitt` | `--abstand-abschnitt` | zwischen Abschnitten einer Seite | 48 / 64 / 96 |
+| `block` | `--abstand-block` | zwischen Blöcken eines Abschnitts, Text ↔ Bild | 32 / 48 / 48 |
+| `karten` | `--abstand-karten` | zwischen Karten eines Rasters | 16 / 24 / 24 |
+| `titel` | `--abstand-titel` | Überschrift → Einleitung | 16 / 16 / 16 |
+
+- **Seitenrand:** `.container` setzt den Rand selbst. Ein Container trägt kein `px-*`; andere Seitenbreiten (Kopfzeile, Layouts mit eigener Breite) nutzen `px-rand` bzw. `var(--abstand-rand)`.
+- **Lesetext** (`.lesetext`, §7.7): Absätze, Listen und Zitate haben 24 px Abstand; vor H2 stehen 48 px, ab 768 px 64 px, danach 16 px; vor H3 32 px, danach 8 px.
+- **Tailwind-Klassen** für Abstände (`m*`, `p*`, `gap*`, `space-*`) nutzen nur die Stufen des Rasters, `auto` und die Namen. Beliebige Werte in eckigen Klammern gibt es nicht. Einzige Ausnahme sind Polster in `vw` (`pt-[42vw]`), die Platz für ein Bild mit festem Seitenverhältnis freihalten (Bildabschluss in `MitmachenAbschluss.astro`): Sie wachsen mit der Bildbreite und gehören deshalb nicht zum Raster.
+- **Style-Blöcke** setzen `margin`, `padding`, `gap`, `row-gap` und `column-gap` nur auf `0`, `auto`, `inherit`, ±1 px, eine Variable oder eine Rasterstufe in `rem` (0,25 bis 8 rem, also 4 bis 128 px).
+- Nicht zum Raster gehören Größen (`w-*`, `h-*`, `top`, `bottom`), `scroll-margin` und Rahmen.
+
+**Prüfung:** automatisch – `scripts/check-source.mjs`; manuell – Vergleich im Browser bei neuen Layouts (Abstände bei 390, 768 und 1280 px)
+
 ---
 
 ## 8. Barrierefreiheit

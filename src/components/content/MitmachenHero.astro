@@ -80,16 +80,16 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
 
     <HeroBrotkrumen title={title} />
 
-    <div class="container relative mx-auto -mt-12 px-4 pb-14 sm:-mt-16 md:pb-20 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:justify-end lg:py-28">
+    <div class="container relative mx-auto -mt-12 pb-abschnitt sm:-mt-16 lg:mt-0 lg:flex lg:flex-1 lg:items-center lg:justify-end lg:pt-abschnitt">
       <div class="max-w-2xl lg:max-w-md xl:max-w-xl">
         <p class="mb-3 text-label text-white/90 sm:mb-4">
           {kicker.map((part, i) => <>{i > 0 && <>{' '}<span aria-hidden="true">·</span>{' '}</>}{part}</>)}
         </p>
-        <h1 id="hero-title" class="mb-4 text-balance text-white sm:mb-6">
+        <h1 id="hero-title" class="mb-titel text-balance text-white">
           {heading}
         </h1>
         <p class="mb-6 text-lead text-slate-100 sm:mb-8">{lead}</p>
-        <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-6">
           <slot />
         </div>
       </div>
@@ -100,7 +100,7 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
         <!-- Erscheint erst, wenn das Video läuft (hero-video.js tauscht `hidden` gegen `flex`). -->
         <div class="absolute bottom-5 right-5 z-10 hidden items-center gap-3" data-hero-video-controls>
           {video.nachweis && (
-            <p class="m-0 rounded bg-slate-950/70 px-2 py-0.5 text-meta text-slate-200">
+            <p class="m-0 rounded bg-slate-950/70 px-2 py-1 text-meta text-slate-200">
               Video:{' '}
               {video.nachweisUrl ? (
                 <a href={video.nachweisUrl} target="_blank" rel="noopener noreferrer" class="text-slate-100 underline decoration-1 underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{video.nachweis}<span class="sr-only"> (öffnet in neuem Tab)</span></a>
@@ -125,9 +125,9 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
   <section class="relative isolate overflow-hidden bg-slate-950 text-white" aria-labelledby="hero-title">
     <HeroBrotkrumen title={title} />
 
-    <div class="container mx-auto px-4 pb-16 pt-24 md:pb-24 md:pt-32 lg:pb-28 lg:pt-36">
+    <div class="container mx-auto pb-16 pt-24 md:pb-24 md:pt-32">
       <div class="max-w-3xl">
-        <p class="mb-5 text-label text-white/90">
+        <p class="mb-4 text-label text-white/90">
           {kicker.map((part, i) => <>{i > 0 && <>{' '}<span aria-hidden="true">·</span>{' '}</>}{part}</>)}
         </p>
         <h1 id="hero-title" class="mb-6 text-balance text-display text-white">
@@ -135,7 +135,7 @@ const { title, kicker, heading, lead, image, imageClass = 'object-center', video
         </h1>
         <div class="mb-8 h-2 w-36 rounded-full bg-brand-red md:w-48" aria-hidden="true"></div>
         <p class="mb-8 max-w-2xl text-lead text-slate-100">{lead}</p>
-        <div class="flex flex-wrap items-center gap-x-8 gap-y-5">
+        <div class="flex flex-wrap items-center gap-x-8 gap-y-6">
           <slot />
         </div>
       </div>

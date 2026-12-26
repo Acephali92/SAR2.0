@@ -105,12 +105,34 @@
 
   /* Layout */
   --content-max-width: 72rem;
-  --content-padding: 1.5rem;
   --header-height: 4rem;
+
+  /* Abstände (§7.8): 8-px-Raster, 4 und 12 px nur für feine Abstände. Die benannten
+     Abstände wachsen mit der Fensterbreite (Werte ab 768 und 1024 px weiter unten). */
+  --abstand-rand: 1rem; /* Inhalt ↔ Seitenrand: 16 / 24 px */
+  --abstand-abschnitt: 3rem; /* zwischen Abschnitten: 48 / 64 / 96 px */
+  --abstand-block: 2rem; /* zwischen Blöcken eines Abschnitts, Text ↔ Bild: 32 / 48 px */
+  --abstand-karten: 1rem; /* zwischen Karten: 16 / 24 px */
+  --abstand-titel: 1rem; /* Überschrift → Einleitung: 16 px */
 
   /* Transitions */
   --transition-fast: 150ms ease;
   --transition-normal: 250ms ease;
+}
+
+@media (min-width: 768px) {
+  :root {
+    --abstand-rand: 1.5rem;
+    --abstand-abschnitt: 4rem;
+    --abstand-block: 3rem;
+    --abstand-karten: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --abstand-abschnitt: 6rem;
+  }
 }
 
 /* ========================================
@@ -269,7 +291,7 @@
     font-family: var(--font-mono);
     font-size: 0.9em;
     background-color: rgb(var(--color-bg-tertiary));
-    padding: 0.125rem 0.375rem;
+    padding: 0 0.25rem;
     border-radius: 0.25rem;
   }
 
@@ -339,8 +361,8 @@
     max-width: var(--content-max-width);
     margin-left: auto;
     margin-right: auto;
-    padding-left: var(--content-padding);
-    padding-right: var(--content-padding);
+    padding-left: var(--abstand-rand);
+    padding-right: var(--abstand-rand);
   }
 
   /* Schriftfamilie und Schreibweise je Textrolle (§7.6). Größe, Zeilenhöhe, Laufweite

@@ -4,6 +4,29 @@ Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zue
 
 ## 2026-12-25
 
+### Abstände im 8-px-Raster mit benannten Abständen
+
+Die Abstände folgten keinem System. Die neue Prüfung findet auf dem Stand 026c613 243 Verstöße:
+- 143 Tailwind-Klassen außerhalb des Rasters, unter anderem 35-mal die Stufe `5`, 24-mal `10`, je 15-mal `0.5` und `1.5` und 14-mal `20`;
+- 52 Deklarationen in Style-Blöcken mit 2, 6, 10, 14, 18, 20 oder 40 px;
+- 48 eigene Randpolster an Containern.
+
+Alle 34 Container setzten `px-4` selbst, nur 11 davon `md:px-6`. Auf den Mitmachen-Seiten war der Seitenrand bei 768 px deshalb 16 statt 24 px. Abschnitte hatten mobil 64 bis 80 px Polster, Kartenraster je nach Seite 16 bis 32 px Abstand.
+
+- *Raster:* 0, 1 px, 8, 16, 24, 32, 48, 64, 96 und 128 px; 4 und 12 px nur für feine Abstände. Zwischenwerte kamen auf die benachbarte Stufe, die am Ort passt. Abstände zwischen Abschnitten, Blöcken und Karten kamen auf die benannten Abstände.
+- *Benannte Abstände:* `rand`, `abschnitt`, `block`, `karten` und `titel` als Variablen in `src/styles/global.css`, mit Werten je Fensterbreite, und als Klassen in `tailwind.config.mjs`. `.container` setzt den Seitenrand selbst; die Kopfzeile, `ArgumentLayout.astro` und `/fakten/` nutzen denselben Wert.
+- *Aufgeräumt:* Die ungenutzten Tailwind-Stufen `18`, `88` und `128` sind entfernt. Der Menüknopf ist 48 statt 44 px groß. Die beiden Knopfarten in `src/lib/mitmachen-ui.ts` haben denselben 2-px-Rahmen und sind dadurch gleich hoch.
+- *Regel:* `guidelines.md` §7.8 ist neu. `scripts/check-source.mjs` prüft Abstandsklassen, Container, Style-Blöcke und die benannten Abstände. Polster in `vw`, die Platz für ein Bild freihalten, sind Teil der Regel und keine Ausnahme.
+- *Nachweis:*
+  - Lokaler Vergleich mit 026c613 auf 13 Seiten bei 390, 768 und 1280 px in Headless-Firefox:
+    - Startseite und Mitmachen-Seiten mobil 172 bis 276 px kürzer, bei 768 px 185 bis 406 px;
+    - Lese-Seiten bis zu 172 px länger, vor allem durch die Quellenlisten (Dossier);
+    - kein waagerechtes Scrollen;
+    - Hauptknopf weiter im ersten Bildschirm;
+    - das seitliche Inhaltsverzeichnis der Kernargumente passt bei 900 px Fensterhöhe jetzt ganz ins Fenster.
+  - CSS 16,7 → 16,0 KB (gzip).
+  - Gegenproben schlagen an: `mt-5`, `md:gap-10`, `p-[14px]`, `-mt-7`, `mt-[30vw]`, `py-5` in einer Klassenliste, `px-4` an einem Container, `padding: 1.25rem`, `gap: 0.625rem 1rem` und `--abstand-rand: 1.25rem`.
+
 ### Schriften und Textrollen: Fira Sans und Vollkorn statt IBM Plex
 
 `IBMPlexSans-SemiBold.woff2` und `IBMPlexSerif-SemiBold.woff2` enthielten den Schnitt Light (`usWeightClass` 300). Alles, was halbfett sein sollte, erschien deshalb dünner als der Fließtext. Dazu kamen 16 Größenklassen, rund 20 feste Schriftgrößen in Style-Blöcken (bis hinunter zu 11 px), 7 verschiedene Laufweiten, vier parallele Lesetext-Systeme und Zeilen mit bis zu 88 Zeichen. Die Schriften hat der Betreiber in einer lokalen Werkbank auf der echten Seite gewählt.

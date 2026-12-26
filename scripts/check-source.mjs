@@ -426,6 +426,46 @@ export const PRUEFUNGEN = [
     },
   },
   {
+    regel: '§7.8',
+    titel: 'Abstände im 8-px-Raster',
+    run(report) {
+      // Abstandsklasse mit Varianten (md:, hover:) und Minus: Gruppe 1 Utility, Gruppe 2 Wert
+      const KLASSE = /(?<![\w./:[-])(?:[a-z0-9-]+:)*-?(m[trblxyse]?|p[trblxyse]?|gap(?:-[xy])?|space-[xy])-(\[[^\]\s]*\]|[\w.]+)(?![\w[\]-])/g;
+      const STUFE = /^(0|px|1|2|3|4|6|8|12|16|24|32|auto|rand|abschnitt|block|karten|titel)$/;
+      const BILDPOLSTER = /^p[tby]?$/; // Polster in vw für Bilder mit festem Seitenverhältnis (§7.8)
+      const CONTAINER = /(?<![\w-])container(?![\w-])/;
+      const RANDKLASSE = /(?<![\w./:[-])(?:[a-z0-9-]+:)*p[xlrse]?-[\w.[\]]+/g;
+      for (const f of klassenDateien()) {
+        const text = readText(f);
+        for (const { match, zeile } of matches(text, KLASSE)) {
+          const [token, utility, wert] = match;
+          if (STUFE.test(wert)) continue;
+          if (/^\[[\d.]+vw\]$/.test(wert) && BILDPOLSTER.test(utility)) continue;
+          report('§7.8', f, `„${token}“: Abstand außerhalb des 8-px-Rasters. Erlaubt sind 0, px, 1, 2, 3, 4, 6, 8, 12, 16, 24, 32, auto und rand, abschnitt, block, karten, titel.`, zeile);
+        }
+        for (const { line, text: zeile } of lines(text)) {
+          if (!CONTAINER.test(zeile)) continue;
+          for (const m of zeile.matchAll(RANDKLASSE)) {
+            report('§7.8', f, `„${m[0]}“ am Container: .container setzt den Seitenrand selbst (var(--abstand-rand)).`, line);
+          }
+        }
+      }
+      const SEITEN = ['', '-top', '-right', '-bottom', '-left', '-block', '-block-start', '-block-end', '-inline', '-inline-start', '-inline-end'];
+      const EIGENSCHAFTEN = ['margin', 'padding'].flatMap((e) => SEITEN.map((s) => e + s)).concat(['gap', 'row-gap', 'column-gap']);
+      const WERT = /^(0|auto|inherit|-?1px|var\(--[\w-]+\)|-?(0\.25|0\.5|0\.75|1|1\.5|2|3|4|6|8)rem)$/;
+      for (const f of stilDateien()) {
+        for (const { eigenschaft, wert, zeile } of deklarationen(f, EIGENSCHAFTEN)) {
+          if (wert.split(/\s+/).some((teil) => !WERT.test(teil))) {
+            report('§7.8', f, `${eigenschaft}: ${wert}. Erlaubt sind 0, auto, inherit, ±1px, eine Variable oder 0.25 bis 8rem im 8-px-Raster.`, zeile);
+          }
+        }
+        for (const { match, zeile } of matches(cssOf(f), /--abstand-([\w-]+):\s*([^;]+);/g)) {
+          if (!WERT.test(match[2].trim())) report('§7.8', f, `--abstand-${match[1]}: ${match[2].trim()}. Benannte Abstände stehen als Rasterstufe in rem.`, zeile);
+        }
+      }
+    },
+  },
+  {
     regel: '§10.1',
     titel: 'Nur erlaubte direkte Abhängigkeiten, exakt gepinnt',
     run(report) {

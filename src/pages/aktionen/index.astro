@@ -29,7 +29,7 @@ const pastEvents = events.filter(
   description="Friedenswochen, Demonstrationen, Workshops und mehr. Werde aktiv gegen die Air Base Ramstein."
 >
   <section class="mb-12">
-    <h1 class="mb-6 text-balance">
+    <h1 class="mb-titel text-balance">
       Aktionen & Veranstaltungen
     </h1>
     <p class="max-w-2xl text-lead text-content-secondary">
@@ -42,7 +42,7 @@ const pastEvents = events.filter(
     upcomingEvents.length > 0 && (
       <section class="mb-16">
         <h2 class="mb-6">Kommende Veranstaltungen</h2>
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-karten md:grid-cols-2 lg:grid-cols-3">
           {upcomingEvents.map((event: TerminEntry) => (
             <EventCard
               title={event.data.title}
@@ -64,7 +64,7 @@ const pastEvents = events.filter(
     pastEvents.length > 0 && (
       <section>
         <h2 class="mb-6">Vergangene Veranstaltungen</h2>
-        <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div class="grid gap-karten md:grid-cols-2 lg:grid-cols-3">
           {pastEvents.map((event: TerminEntry) => (
             <EventCard
               title={event.data.title}

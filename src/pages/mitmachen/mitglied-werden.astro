@@ -122,8 +122,8 @@ const closingImage: MitmachenBild = {
       <!-- ================================================================
            Warum Ihre Mitgliedschaft zählt
            ================================================================ -->
-      <section class="py-16 md:py-24" aria-labelledby="warum-title">
-        <div class="container mx-auto max-w-content px-4">
+      <section class="py-abschnitt" aria-labelledby="warum-title">
+        <div class="container mx-auto max-w-content">
           <div class="grid gap-6 lg:grid-cols-12 lg:gap-12">
             <div class="lg:col-span-5">
               <p class="mb-3 text-label text-brand-red">Warum Mitglied werden</p>
@@ -131,12 +131,12 @@ const closingImage: MitmachenBild = {
                 Warum Ihre Mitgliedschaft zählt
               </h2>
             </div>
-            <p class="text-lead text-slate-700 lg:col-span-7 lg:pt-9">
+            <p class="text-lead text-slate-700 lg:col-span-7 lg:pt-8">
               Wenn Sie die Kampagne Stopp Air Base Ramstein längerfristig unterstützen möchten, können Sie Fördermitglied im Verein <strong class="font-semibold text-slate-900">Aktiv für den Frieden – Stopp Ramstein e.V.</strong> werden. Ihr Beitrag trägt die Arbeit der Kampagne Jahr für Jahr.
             </p>
           </div>
 
-          <ol class="mt-12 list-none p-0 grid gap-10 md:mt-16 md:grid-cols-3 md:gap-8 lg:gap-12">
+          <ol class="mt-block list-none p-0 grid gap-block md:grid-cols-3">
             {pillars.map((pillar, i) => (
               <li class="m-0 border-t-2 border-slate-900 pt-6">
                 <span class="mb-3 block text-label tabular-nums text-brand-red" aria-hidden="true">
@@ -148,7 +148,7 @@ const closingImage: MitmachenBild = {
             ))}
           </ol>
 
-          <p class="mt-12 max-w-zeile border-l-2 border-slate-300 pl-5 text-slate-700 md:mt-16">
+          <p class="mt-12 max-w-zeile border-l-2 border-slate-300 pl-6 text-slate-700 md:mt-16">
             <strong class="font-semibold text-slate-900">Fördern oder mitanpacken?</strong>
             Eine Fördermitgliedschaft ist eine finanzielle Unterstützung. Wenn Sie darüber hinaus selbst aktiv werden möchten, finden Sie Möglichkeiten unter
             <a href="/mitmachen/ehrenamt/" class="text-brand-cyan underline decoration-1 underline-offset-2 hover:text-brand-cyan-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan">Ehrenamtlich helfen</a>.
@@ -161,17 +161,17 @@ const closingImage: MitmachenBild = {
            ================================================================ -->
       <section
         id="so-werden-sie-mitglied"
-        class="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-16 md:py-24"
+        class="scroll-mt-24 border-t border-slate-200 bg-slate-50 py-abschnitt"
         aria-labelledby="so-title"
       >
-        <div class="container mx-auto max-w-content px-4">
+        <div class="container mx-auto max-w-content">
           <div class="grid gap-12 lg:grid-cols-12 lg:gap-16">
             <div class="lg:col-span-7">
               <p class="mb-3 text-label text-brand-red">In drei Schritten</p>
-              <h2 id="so-title" class="mb-10 text-slate-900">So werden Sie Mitglied</h2>
+              <h2 id="so-title" class="mb-8 text-slate-900">So werden Sie Mitglied</h2>
 
-              <ol class="list-none space-y-10 p-0">
-                <li class="m-0 grid grid-cols-[auto_1fr] gap-x-5">
+              <ol class="list-none space-y-8 p-0">
+                <li class="m-0 grid grid-cols-[auto_1fr] gap-x-4">
                   <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-semibold text-white" aria-hidden="true">1</span>
                   <div>
                     <h3 class="mb-2 text-slate-900">Schreiben Sie uns</h3>
@@ -196,7 +196,7 @@ const closingImage: MitmachenBild = {
                     </dl>
                   </div>
                 </li>
-                <li class="m-0 grid grid-cols-[auto_1fr] gap-x-5">
+                <li class="m-0 grid grid-cols-[auto_1fr] gap-x-4">
                   <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-semibold text-white" aria-hidden="true">2</span>
                   <div>
                     <h3 class="mb-2 text-slate-900">Beitrag wählen</h3>
@@ -205,7 +205,7 @@ const closingImage: MitmachenBild = {
                     </p>
                   </div>
                 </li>
-                <li class="m-0 grid grid-cols-[auto_1fr] gap-x-5">
+                <li class="m-0 grid grid-cols-[auto_1fr] gap-x-4">
                   <span class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-900 font-semibold text-white" aria-hidden="true">3</span>
                   <div>
                     <h3 class="mb-2 text-slate-900">Steuerlich absetzen</h3>
@@ -222,11 +222,11 @@ const closingImage: MitmachenBild = {
               <div class="rounded-lg bg-slate-900 p-8 text-white shadow-xl lg:sticky lg:top-28">
                 <h3 id="beitrag-title" class="mb-6 text-label text-slate-300">Jahresbeitrag</h3>
                 <dl class="divide-y divide-white/15">
-                  <div class="flex items-baseline justify-between gap-4 pb-5">
+                  <div class="flex items-baseline justify-between gap-4 pb-4">
                     <dt class="text-slate-200">Regulär</dt>
                     <dd class="text-kennzahl">120 €</dd>
                   </div>
-                  <div class="flex items-baseline justify-between gap-4 py-5">
+                  <div class="flex items-baseline justify-between gap-4 py-4">
                     <dt class="text-slate-200">
                       Ermäßigt
                       <span class="block text-meta text-slate-400">entspricht 5 € im Monat</span>
@@ -234,7 +234,7 @@ const closingImage: MitmachenBild = {
                     <dd class="text-kennzahl">60 €</dd>
                   </div>
                 </dl>
-                <p class="mb-8 border-t border-white/15 pt-5 text-ui text-slate-300">
+                <p class="mb-8 border-t border-white/15 pt-4 text-ui text-slate-300">
                   Weitere Ermäßigungen sind möglich. Höhere regelmäßige Beiträge sind sehr willkommen.
                 </p>
                 <a href={mailtoHref} target="_blank" rel="noopener noreferrer" class={`${primaryButton} w-full focus-visible:ring-white focus-visible:ring-offset-slate-900`}>
@@ -247,12 +247,12 @@ const closingImage: MitmachenBild = {
           </div>
 
           <!-- Gut zu wissen (aus Markdown) -->
-          <div class="mt-16 border-t border-slate-200 pt-12 md:mt-20">
+          <div class="mt-block border-t border-slate-200 pt-block">
             <h2 class="mb-2 text-slate-900">Gut zu wissen</h2>
             <article class="lesetext text-slate-700">
               <Content />
             </article>
-            <p class="mt-10 text-slate-700">
+            <p class="mt-8 text-slate-700">
               Lieber einmalig unterstützen?
               <a href="/mitmachen/spenden/" class="group inline-flex items-center gap-1 text-brand-cyan underline decoration-1 underline-offset-2 hover:text-brand-cyan-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-cyan">
                 Zur Spendenseite

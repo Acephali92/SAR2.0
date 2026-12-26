@@ -190,10 +190,6 @@ Die Alerts #5–#7 zu `scripts/check-links.mjs` sind mit dessen Ersatz durch `sc
 - **Payload-Pakete:** `payload` und alle `@payloadcms/*` brauchen dieselbe Version. Dependabot-Security-Updates heben nur Pakete mit Advisory. Wird der CI-Job „CMS“ bei so einem PR rot, die übrigen `@payloadcms/*` von Hand nachziehen.
 - **Semgrep-Image:** `semgrep/semgrep:<version>@sha256:…` in `.github/workflows/security.yml` deckt Dependabot nicht ab. Es muss von Hand aktualisiert werden.
 
-### Abstandssystem (Stufe 2 der Typografie)
-
-Schriften, Textrollen und Zeilenlänge sind verbindlich (`guidelines.md` §7.5 bis §7.7). Die Abstände folgen noch keinem Raster: In Vorlagen kommen fast alle Tailwind-Stufen vor, in Style-Blöcken auch 2, 6, 10, 14 und 18 px. Geplant als eigener Pull Request: ein 8-px-Raster (4 px nur für feine Abstände), benannte Abstände für Seitenrand, Abschnitte, Blöcke, Karten und Titel sowie eine neue Regel für Abstände in `guidelines.md` mit Prüfung in `scripts/check-source.mjs`.
-
 ### Titelbild im Artikel anzeigen
 
 Das Titelbild aus dem CMS liegt als `data.image` vor (`src/lib/payload-loader.ts`) und wird bisher nur als `ogImage` genutzt (`src/layouts/ArticleLayout.astro`). Sobald die Redaktion die Platzierung entschieden hat ([`REDAKTION-TODO.md`](./REDAKTION-TODO.md)), muss es im Layout gerendert werden.
