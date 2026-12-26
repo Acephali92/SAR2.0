@@ -2,6 +2,26 @@
 
 Erledigte Fehlerbehebungen, Sicherheitsfixes und größere Umbauten. Neueste zuerst. Jeder Eintrag nennt Problem, Fix und Nachweis. Details stehen in den verlinkten Pull Requests bzw. Commits. Was noch offen ist, steht in [`OFFENE-PUNKTE.md`](./OFFENE-PUNKTE.md).
 
+## 2026-12-26
+
+### Bilder und Video aus dem Film vom Demo-Tag 2023
+
+Die Slides 2–4 der Startseite und die Karten Drohnenkrieg und Völkerrecht auf `/warum-ramstein/` zeigten alte WordPress-Bilder: 1600 × 490 px, ohne Bildmaße und mit einer §9.1-Ausnahme. Der Hero von `/mitmachen/aufruf/` zeigte ein Fremdfoto unter CC BY-NC 2.0, dessen vollständiger Nachweis noch fehlte.
+
+- *Fix:* Standbilder und ein kurzes Video aus dem Film „STOPP AIRBASE RAMSTEIN 24. Juni 2023“ (Die entfesselte Kamera – Dominik Stapf). Jeweils volles Bild 1920 × 1080, unbearbeitet, per Schärfemessung gewählt, ohne Metadaten.
+  - Startseite: Slide 2 Zug mit dem Transparent „STOPP RAMSTEIN“ am Feld, Slide 3 Menge unter blauem Himmel, Slide 4 Herzgirlande „Weltfrieden“/„Freude“ (`public/images/d23-*`, 960 und 1920 px, WebP und JPEG in `<picture>`). Mobil ist Slide 2 nach rechts verschoben, damit „RAMSTEIN“ im Bild bleibt.
+  - Video `public/videos/d23-demozug-1280.mp4`: Zug am Feld, Menge unter Himmel, Ortsschild Ramstein. Die Schleife dauert 7,4 s (1280 × 720 px, 25 fps, H.264, 1,4 MB, ohne Ton). Jede Einstellung läuft in Originalgeschwindigkeit, mit je 1 s Überblendung; das Ende blendet in den Anfang. Das erste Bild ist das Standbild von Slide 2. Es läuft auf Slide 2 und im Hero von `/mitmachen/aufruf/`, dort an Stelle des Drohnenfotos.
+  - `/warum-ramstein/`: Schild „Keinen Drohnenkrieg!“ mit Kampagnenlogo und Ortsschild „Stadt Ramstein-Miesenbach, Stadtteil Ramstein“ über dem Zug (960 px, mit Bildmaßen).
+- *Skript:* `public/scripts/hero-video.js` steuert jetzt mehrere Videos, je Wurzel `[data-hero-video-root]`. Im Karussell spielt das Video nur im aktiven Slide; im inaktiven pausiert es, und die Leiste ist verborgen. Alle bisherigen Regeln bleiben: ab 1024 px, nicht bei „Bewegung reduzieren“ und nicht im Datensparmodus, `preload="none"`, Knopf „Video anhalten“. Der Knopf ist als `HeroVideoKnopf.astro` herausgezogen und wird auch in `MitmachenHero` genutzt.
+- *Aufruf-Hero:* Der Verlauf von links hat jetzt die Stärke von `MitmachenHero`. Mit dem helleren Farbvideo fiel der Lead sonst bei 1920 × 1080 auf 3,4:1. Kleinster Kontrast über die ganze Schleife: Überschrift 6,2:1, Lead 6,0:1 (1920 × 1080); bei 1280 und 1440 px über 7,6:1. Mit dem Drohnenfoto waren es 3,8:1 und 5,2:1.
+- *Aufgeräumt:* `public/images/aufruf-hero-*` sind entfernt, weil keine Seite sie mehr einbindet. Ohne Seite fehlte der Nachweis, den die Lizenz verlangt. Die §9.1-Ausnahmen für `slide2.jpg` bis `slide5.jpg` entfallen.
+- *Rechte:* Die Nutzung ist erlaubt (Auskunft 2026-12-26). Der Nachweis „Video: …“ bzw. „Bild: Dominik Stapf (Die entfesselte Kamera)“ ist immer sichtbar, ohne Link. Fahnen und Parolen anderer Gruppen sowie Kinder oder Einzelporträts als Hauptmotiv sind ausgeschlossen. Deshalb fehlt auch das gewünschte Schild „MORD STREAM“: An beiden Stellen im Film sind Kinder bzw. Porträts das Hauptmotiv.
+- *Offen:* Erlaubnis schriftlich ablegen, Form des Nachweises mit dem Urheber klären, siehe `docs/REDAKTION-TODO.md`.
+- *Nachweis:*
+  - Vergleich mit `origin/master` in Headless-Firefox bei 390, 1280 und 1920 px: alle vier Slides, Aufruf-Hero und Karten.
+  - Verhalten über WebDriver geprüft: Bei 1280 px spielt das Video nur im aktiven Slide 2 und pausiert nach einem Wechsel. Der Knopf hält es mit Maus und Eingabetaste an und startet es wieder. Angehalten bleibt es auch nach einem Wechsel und der Rückkehr angehalten. Im Aufruf pausiert es beim Wegscrollen. Bei schmalem Fenster und mit „Bewegung reduzieren“ wird keine mp4 geladen. Die Videos auf Spenden, Ehrenamt und Mitglied werden laufen unverändert.
+  - `npm run verify` ist grün.
+
 ## 2026-12-25
 
 ### Abstände im 8-px-Raster mit benannten Abständen
