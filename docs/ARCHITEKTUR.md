@@ -101,7 +101,7 @@ Komponenten unter `src/components/`:
 |---|---|---|
 | `global/` | Header, Footer | – |
 | `ui/` | Button | Card, Badge |
-| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo aus `public/videos/`, `public/scripts/hero-video.js`), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`); unter `dossier/` die Übersicht „Auf einen Blick“ der Kernargumente: DossierUeberblick, DossierTafel, Belege und die Grafiken DossierOrte, DossierBalken, DossierFristen, DossierVergleich, DossierZeitleiste (Schema und Build-Prüfung in `src/lib/dossier.ts`) | Callout, PersonCard, SourceLink |
+| `content/` | EventCard, VideoConsent, AufrufBilanz, NeuerAufrufKarte; Bausteine der Mitmachen-Seiten: MitmachenHero (optional mit stummem Hintergrundvideo aus `public/videos/`, `public/scripts/hero-video.js`; dasselbe Skript steuert das Video auf Slide 2 der Startseite und im Hero von `/mitmachen/aufruf/`), HeroVideoKnopf (Knopf „Video anhalten“), MitmachenAbschluss, HeroBrotkrumen, KontaktKarte (Knöpfe, Links und Icons dazu in `src/lib/mitmachen-ui.ts`); unter `dossier/` die Übersicht „Auf einen Blick“ der Kernargumente: DossierUeberblick, DossierTafel, Belege und die Grafiken DossierOrte, DossierBalken, DossierFristen, DossierVergleich, DossierZeitleiste (Schema und Build-Prüfung in `src/lib/dossier.ts`) | Callout, PersonCard, SourceLink |
 
 ## Typografie
 
