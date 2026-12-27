@@ -6,7 +6,7 @@
  *              ersten Aufruf „Kein Drohnenkrieg!“ als erfolgreich abgeschlossene Aktion.
  *              Brotkrumen, Knöpfe und Kontaktkarte teilt sie mit den übrigen Mitmachen-Seiten.
  *
- * Aufbau: Hero (Foto, neuer Aufruf, Streifen zur Bilanz) → neuer Aufruf im Wortlaut → Bilanz
+ * Aufbau: Hero (Standbild mit Video, neuer Aufruf, Streifen zur Bilanz) → neuer Aufruf im Wortlaut → Bilanz
  *         2015–2026 → Wortlaut des ersten Aufrufs (Archiv) → Abschluss → Kontakt.
  *
  * Grundlage: Beschluss von Vorstand und Datenschutzbeauftragtem (Dezember 2026):
@@ -16,11 +16,11 @@
  * Quellen: Zahlen und Wortlaut des neuen Aufrufs in src/data/aufrufe.ts, Wortlaut des ersten Aufrufs in
  * src/content/mitmachen/aufruf.md (aus stoppramstein_content/aufruf.md).
  *
- * Hero-Foto: Defence Images, Lizenz CC BY-NC 2.0 (Nachweis im Hero sichtbar, Pflicht der
- * Lizenz). Bearbeitet mit sharp: Graustufen, leicht abgedunkelt; Desktop-Fassung im Format
- * 2:1 mit der Drohne rechts und einem Verlauf nach slate-950 links (kein erfundener
- * Bildinhalt). Mobil der Originalausschnitt 16:9. Aufnahmeort ist nicht Ramstein, deshalb
- * nennt der Alternativtext keinen Ort.
+ * Hero: Standbild und Video aus dem Film „STOPP AIRBASE RAMSTEIN 24. Juni 2023“ (Die entfesselte
+ * Kamera – Dominik Stapf; Nutzung erlaubt, Auskunft 2026-12-26; Nachweis im Hero sichtbar).
+ * Standbild 0:01,94, volles Bild 1920 × 1080, unbearbeitet: Zug mit dem Transparent
+ * „STOPP RAMSTEIN“ an einem Feld. Das Video (dasselbe wie auf Slide 2 der Startseite, 7,4 s,
+ * ohne Ton) beginnt mit genau diesem Bild. Ab xl steht das Transparent rechts neben dem Text.
  */
 
 import { getEntry, render } from 'astro:content';
@@ -29,6 +29,7 @@ import Header from '@components/global/Header.astro';
 import Footer from '@components/global/Footer.astro';
 import AufrufBilanz from '@components/content/AufrufBilanz.astro';
 import HeroBrotkrumen from '@components/content/HeroBrotkrumen.astro';
+import HeroVideoKnopf from '@components/content/HeroVideoKnopf.astro';
 import KontaktKarte from '@components/content/KontaktKarte.astro';
 import { icons, primaryButton, secondaryButtonDark, textLink } from '@/lib/mitmachen-ui';
 import { aufruf2015, aufrufNeu, zahl, datum, jahr } from '@/data/aufrufe';
@@ -45,19 +46,18 @@ const zeitraumJahre = `${jahr(aufruf2015.beginn)}–${jahr(aufruf2015.ende)}`;
 const { wortlaut } = aufrufNeu;
 
 // ---------------------------------------------------------------------------
-// Hero-Bild (Art Direction: ab lg breite Fassung, darunter 16:9)
+// Hero-Bild und -Video (bis xl 16:9 über dem Text, ab xl vollflächig)
 // ---------------------------------------------------------------------------
 
 const heroImage = {
-  wideWebp: '/images/aufruf-hero-wide-1440.webp 1440w, /images/aufruf-hero-wide-2160.webp 2160w',
-  wideJpg: '/images/aufruf-hero-wide-1440.jpg 1440w, /images/aufruf-hero-wide-2160.jpg 2160w',
-  webp: '/images/aufruf-hero-960.webp 960w, /images/aufruf-hero-1920.webp 1920w',
-  jpg: '/images/aufruf-hero-960.jpg 960w, /images/aufruf-hero-1920.jpg 1920w',
-  src: '/images/aufruf-hero-1920.jpg',
-  alt: 'Bewaffnete Kampfdrohne auf einer Rollbahn, Raketen unter den Tragflächen (Schwarz-Weiß-Foto)',
-  nachweis: 'Defence Images',
-  lizenz: 'CC BY-NC 2.0',
-  lizenzUrl: 'https://creativecommons.org/licenses/by-nc/2.0/deed.de',
+  webp: '/images/d23-zug-feld-960.webp 960w, /images/d23-zug-feld-1920.webp 1920w',
+  jpg: '/images/d23-zug-feld-960.jpg 960w, /images/d23-zug-feld-1920.jpg 1920w',
+  src: '/images/d23-zug-feld-1920.jpg',
+  alt: 'Demonstrationszug mit dem Transparent „STOPP RAMSTEIN“ an einem Feld, Demo am 24. Juni 2023',
+};
+const heroVideo = {
+  mp4: '/videos/d23-demozug-1280.mp4',
+  nachweis: 'Dominik Stapf (Die entfesselte Kamera)',
 };
 
 ---
@@ -71,18 +71,18 @@ const heroImage = {
            Hero: neuer Aufruf
            ================================================================ -->
       <!--
-        Bis xl: Foto oben (16:9), Text darunter auf Dunkel.
-        Ab xl: breite Fassung vollflächig, Drohne rechts, Text links auf dem dunklen Teil.
-        (Erst ab 1280 px, weil schmalere Viewports das 2:1-Bild so beschneiden, dass die Drohne hinter dem Text liegt.)
+        Bis xl: Standbild oben (16:9), Text darunter auf Dunkel.
+        Ab xl: Bild vollflächig, das Transparent rechts, Text links über dem Verlauf.
+        (Erst ab 1280 px, weil schmalere Viewports das Bild so beschneiden, dass das Transparent hinter dem Text liegt.)
+        Ab 1024 px blendet das Video über dem gleichen Standbild ein (public/scripts/hero-video.js).
       -->
       <section
         class="relative isolate overflow-hidden bg-slate-950 text-white xl:flex xl:min-h-[80vh] xl:flex-col"
         aria-labelledby="hero-title"
+        data-hero-video-root
       >
         <div class="relative aspect-[16/9] xl:absolute xl:inset-0 xl:-z-10 xl:aspect-auto">
           <picture>
-            <source media="(min-width: 1280px)" type="image/webp" srcset={heroImage.wideWebp} sizes="100vw" />
-            <source media="(min-width: 1280px)" srcset={heroImage.wideJpg} sizes="100vw" />
             <source type="image/webp" srcset={heroImage.webp} sizes="100vw" />
             <img
               src={heroImage.src}
@@ -97,16 +97,31 @@ const heroImage = {
               decoding="async"
             />
           </picture>
-          <!-- Verläufe: oben für die Brotkrumen, unten Übergang in den Text bzw. den Bilanz-Streifen, ab lg von links -->
+          <video
+            class="absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 motion-reduce:transition-none xl:object-right"
+            data-hero-video
+            muted
+            loop
+            playsinline
+            preload="none"
+            disablepictureinpicture
+            aria-hidden="true"
+            tabindex="-1"
+          >
+            <source src={heroVideo.mp4} type="video/mp4" />
+          </video>
+          <!-- Verläufe: oben für die Brotkrumen, unten Übergang in den Text bzw. den Bilanz-Streifen, ab xl von links -->
           <div class="absolute inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-950/80 to-transparent" aria-hidden="true"></div>
           <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-slate-950 to-transparent xl:h-48" aria-hidden="true"></div>
-          <div class="absolute inset-0 hidden bg-gradient-to-r from-slate-950/90 via-slate-950/50 via-45% to-transparent to-65% xl:block" aria-hidden="true"></div>
+          <div class="absolute inset-0 hidden bg-gradient-to-r from-slate-950/95 from-25% via-slate-950/60 via-50% to-transparent to-70% xl:block" aria-hidden="true"></div>
 
-          <p class="absolute bottom-2 right-3 z-10 m-0 rounded bg-slate-950/70 px-2 py-1 text-meta text-slate-200 xl:bottom-auto xl:right-4 xl:top-4">
-            Foto: {heroImage.nachweis},
-            <a href={heroImage.lizenzUrl} target="_blank" rel="noopener noreferrer license" class="text-slate-100 underline decoration-1 underline-offset-2 hover:text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-white">{heroImage.lizenz}<span class="sr-only"> (öffnet in neuem Tab)</span></a>,
-            bearbeitet
-          </p>
+          <!-- Nachweis immer sichtbar; der Knopf erscheint erst, wenn das Video läuft. -->
+          <div class="absolute bottom-2 right-3 z-10 flex items-center gap-3 xl:bottom-auto xl:right-4 xl:top-4">
+            <p class="m-0 rounded bg-slate-950/70 px-2 py-1 text-meta text-slate-200">Video: {heroVideo.nachweis}</p>
+            <div class="hidden" data-hero-video-controls>
+              <HeroVideoKnopf />
+            </div>
+          </div>
         </div>
 
         <HeroBrotkrumen title={title} />
@@ -317,4 +332,5 @@ const heroImage = {
 
     <Footer />
   </div>
+  <script type="module" src="/scripts/hero-video.js"></script>
 </BaseLayout>

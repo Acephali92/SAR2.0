@@ -23,13 +23,20 @@ const topics = sortedTopics.filter((topic: TopicEntry) => topic.id !== 'index');
 // Quellen-Hinweis, leicht entrauscht (hqdn3d), mit sharp auf 960 px, ohne Metadaten. Umwelt: Tiefflug
 // eines Propellerflugzeugs (1:16,7); Deutschland: zweisprachiges Verkehrsschild (0:30,0).
 // Ort und Flugzeugtyp belegt das Bild nicht, deshalb nennt der Alt-Text sie nicht.
-// width/height nur für Bilder mit bekannten Maßen (§9.1; slide*.jpg sind bis Audit-Paket P6 ausgenommen).
+// Drohnenkrieg und Völkerrecht: Standbilder aus dem Film „STOPP AIRBASE RAMSTEIN 24. Juni 2023“
+// (Die entfesselte Kamera – Dominik Stapf; Nutzung erlaubt, Auskunft 2026-12-26; Nachweis unter den
+// Karten), volles Bild unbearbeitet, mit sharp auf 960 px, ohne Metadaten. Drohnenkrieg: Schild
+// „Keinen Drohnenkrieg!“ mit Kampagnenlogo (0:56,3); Völkerrecht: Ortsschild „Stadt Ramstein-Miesenbach,
+// Stadtteil Ramstein“ über dem Demonstrationszug (5:59,6).
+// width/height nur für Bilder mit bekannten Maßen (§9.1; slide1.jpg im Fallback ist bis Audit-Paket P6 ausgenommen).
 const categoryConfig: Record<string, { label: string; color: string; bgColor: string; image: string; width?: number; height?: number }> = {
   drohnenkrieg: {
     label: 'Drohnenkrieg',
     color: 'text-amber-600',
     bgColor: 'bg-amber-50',
-    image: '/images/slide3.jpg'
+    image: '/images/d23-schild-drohnenkrieg-960.jpg',
+    width: 960,
+    height: 540
   },
   umwelt: {
     label: 'Umwelt',
@@ -43,7 +50,9 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
     label: 'Völkerrecht',
     color: 'text-red-600',
     bgColor: 'bg-red-50',
-    image: '/images/slide5.jpg'
+    image: '/images/d23-ortsschild-960.jpg',
+    width: 960,
+    height: 540
   },
   deutschland: {
     label: 'Deutschland',
@@ -137,6 +146,7 @@ const categoryConfig: Record<string, { label: string; color: string; bgColor: st
       })
     }
   </section>
+  <p class="mt-4 text-meta text-slate-500">Bilder Drohnenkrieg und Völkerrecht: Dominik Stapf (Die entfesselte Kamera)</p>
 
   <!-- Call to Action: links der Wegweiser zur Airbase, rechts die Forderung (auf dem Handy Bild oben) -->
   <section class="mt-16 grid gap-8 rounded-lg border border-amber-200 bg-amber-50 p-8 text-center md:grid-cols-[2fr_3fr] md:items-center md:text-left">

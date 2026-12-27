@@ -9,6 +9,7 @@ import PageLayout from '@layouts/PageLayout.astro';
 import VideoConsent from '@components/content/VideoConsent.astro';
 import AufrufBilanz from '@components/content/AufrufBilanz.astro';
 import NeuerAufrufKarte from '@components/content/NeuerAufrufKarte.astro';
+import HeroVideoKnopf from '@components/content/HeroVideoKnopf.astro';
 import { getCollection } from 'astro:content';
 import { naechsterTermin, formatTerminDatum } from '@/lib/termine';
 
@@ -29,12 +30,24 @@ const film = {
 };
 
 // Hero slides - each with unique content and background
-// width/height nur für Bilder mit bekannten Maßen (§9.1; slide*.jpg sind bis Audit-Paket P6 ausgenommen).
+// Slides 2–4: Standbilder und Video aus dem Film „STOPP AIRBASE RAMSTEIN 24. Juni 2023“
+// (Die entfesselte Kamera – Dominik Stapf; Nutzung erlaubt, Auskunft 2026-12-26; Nachweis sichtbar).
+// Jeweils volles Bild 1920 × 1080, unbearbeitet, ohne Metadaten.
+const nachweisFilm2023 = 'Dominik Stapf (Die entfesselte Kamera)';
 const heroSlides: Array<{
   id: string;
+  /** JPEG-Fallback */
   image: string;
-  width?: number;
-  height?: number;
+  /** WebP- und JPEG-srcset; dann wird das Bild als <picture> ausgegeben (§9.2) */
+  srcset?: { webp: string; jpg: string };
+  width: number;
+  height: number;
+  /** object-position für Bild und Video, vor allem für schmale Hochformat-Bildschirme */
+  position?: string;
+  /** Stummes Hintergrundvideo (mp4) über dem Bild, gesteuert von public/scripts/hero-video.js */
+  video?: string;
+  /** Bildnachweis, sichtbar unten rechts im Slide */
+  nachweis?: string;
   headline: string;
   subline: string;
   ctaLine: string;
@@ -59,7 +72,20 @@ const heroSlides: Array<{
   },
   {
     id: 'friedenscamp',
-    image: '/images/slide2.jpg',
+    // Standbild 0:01,94: Zug mit dem Transparent „STOPP RAMSTEIN“ an einem Feld. Das Video
+    // (7,4 s, ohne Ton, 1280 × 720) beginnt mit genau diesem Bild: Zug am Feld → Menge unter
+    // blauem Himmel (0:05,9) → Ortsschild Ramstein (5:59,5); je 1 s Überblendung, Schleife.
+    // Mobil verschoben, damit „RAMSTEIN“ im Hochformat im Bild bleibt.
+    image: '/images/d23-zug-feld-1920.jpg',
+    srcset: {
+      webp: '/images/d23-zug-feld-960.webp 960w, /images/d23-zug-feld-1920.webp 1920w',
+      jpg: '/images/d23-zug-feld-960.jpg 960w, /images/d23-zug-feld-1920.jpg 1920w',
+    },
+    width: 1920,
+    height: 1080,
+    position: 'object-[95%_50%] lg:object-center',
+    video: '/videos/d23-demozug-1280.mp4',
+    nachweis: `Video: ${nachweisFilm2023}`,
     headline: 'Komm ins Friedenscamp',
     subline: 'Jedes Jahr friedlicher Widerstand direkt vor der Airbase.',
     ctaLine: 'Vernetz dich, protestiere, werde Teil der Bewegung.',
@@ -69,7 +95,15 @@ const heroSlides: Array<{
   },
   {
     id: 'newsletter',
-    image: '/images/slide3.jpg',
+    // Standbild 0:06,0: breite Menge mit Fahnen unter blauem Himmel.
+    image: '/images/d23-menge-himmel-1920.jpg',
+    srcset: {
+      webp: '/images/d23-menge-himmel-960.webp 960w, /images/d23-menge-himmel-1920.webp 1920w',
+      jpg: '/images/d23-menge-himmel-960.jpg 960w, /images/d23-menge-himmel-1920.jpg 1920w',
+    },
+    width: 1920,
+    height: 1080,
+    nachweis: `Bild: ${nachweisFilm2023}`,
     headline: 'Bleib informiert',
     subline: 'Erhalte aktuelle News, Aktionen und Termine.',
     ctaLine: 'Melde dich per E-Mail an.',
@@ -79,7 +113,15 @@ const heroSlides: Array<{
   },
   {
     id: 'spenden',
-    image: '/images/slide4.jpg',
+    // Standbild 5:30,22: Herzgirlande „Weltfrieden“, „Freude“ mit Friedenszeichen.
+    image: '/images/d23-herzen-1920.jpg',
+    srcset: {
+      webp: '/images/d23-herzen-960.webp 960w, /images/d23-herzen-1920.webp 1920w',
+      jpg: '/images/d23-herzen-960.jpg 960w, /images/d23-herzen-1920.jpg 1920w',
+    },
+    width: 1920,
+    height: 1080,
+    nachweis: `Bild: ${nachweisFilm2023}`,
     headline: 'Unterstütze uns',
     subline: 'Mit deiner Spende finanzieren wir Aktionen und das Friedenscamp.',
     ctaLine: 'Jeder Beitrag zählt.',
@@ -111,17 +153,53 @@ const heroSlides: Array<{
           ]}
           data-slide={index}
           data-slide-id={slide.id}
+          data-hero-video-root={slide.video ? '' : undefined}
         >
           <!-- Background Image -->
-          <img
-            src={slide.image}
-            alt=""
-            width={slide.width}
-            height={slide.height}
-            class="absolute inset-0 h-full w-full object-cover"
-            aria-hidden="true"
-            loading={index === 0 ? 'eager' : 'lazy'}
-          />
+          {slide.srcset ? (
+            <picture>
+              <source type="image/webp" srcset={slide.srcset.webp} sizes="100vw" />
+              <img
+                src={slide.image}
+                srcset={slide.srcset.jpg}
+                sizes="100vw"
+                alt=""
+                width={slide.width}
+                height={slide.height}
+                class={`absolute inset-0 h-full w-full object-cover ${slide.position ?? 'object-center'}`}
+                aria-hidden="true"
+                loading={index === 0 ? 'eager' : 'lazy'}
+                decoding="async"
+              />
+            </picture>
+          ) : (
+            <img
+              src={slide.image}
+              alt=""
+              width={slide.width}
+              height={slide.height}
+              class={`absolute inset-0 h-full w-full object-cover ${slide.position ?? 'object-center'}`}
+              aria-hidden="true"
+              loading={index === 0 ? 'eager' : 'lazy'}
+            />
+          )}
+
+          <!-- Hintergrundvideo: blendet über dem gleichen Standbild ein, sobald es läuft (hero-video.js) -->
+          {slide.video && (
+            <video
+              class={`absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-700 motion-reduce:transition-none ${slide.position ?? 'object-center'}`}
+              data-hero-video
+              muted
+              loop
+              playsinline
+              preload="none"
+              disablepictureinpicture
+              aria-hidden="true"
+              tabindex="-1"
+            >
+              <source src={slide.video} type="video/mp4" />
+            </video>
+          )}
 
           <!-- Dark overlay gradient -->
           <div
@@ -162,6 +240,18 @@ const heroSlides: Array<{
               </a>
             </div>
           </div>
+
+          <!-- Bildnachweis; mobil über den Punkten. Der Knopf erscheint erst, wenn das Video läuft. -->
+          {slide.nachweis && (
+            <div class="absolute bottom-16 right-4 z-20 flex items-center gap-3 md:bottom-5 md:right-5">
+              <p class="m-0 rounded bg-slate-950/70 px-2 py-1 text-meta text-slate-200">{slide.nachweis}</p>
+              {slide.video && (
+                <div class="hidden" data-hero-video-controls>
+                  <HeroVideoKnopf />
+                </div>
+              )}
+            </div>
+          )}
         </div>
       ))}
     </div>
@@ -502,4 +592,5 @@ const heroSlides: Array<{
 </style>
 
 <script type="module" src="/scripts/homepage.js"></script>
+<script type="module" src="/scripts/hero-video.js"></script>
 <script type="module" src="/scripts/video-consent.js"></script>
